@@ -3,7 +3,7 @@ import { ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AFFILIATE_DISCLOSURE_SHORT } from '@faroway/constants';
-import { borderRadius, colors, shadows } from '../../constants/theme';
+import { borderRadius, colors, fontFamilies, shadows } from '../../constants/theme';
 import {
   formatAffiliatePartnerName,
   type ConfirmAffiliateOpenParams,
@@ -46,9 +46,11 @@ export function AffiliateHandoffCard({
           </View>
           <TouchableOpacity
             onPress={onClose}
-            style={styles.closeButton}
+            disabled={opening}
+            style={[styles.closeButton, opening && styles.closeButtonDisabled]}
             accessibilityRole="button"
             accessibilityLabel="Close partner handoff"
+            accessibilityState={{ disabled: opening }}
           >
             <Ionicons name="close" size={22} color="#0F172A" />
           </TouchableOpacity>
@@ -210,7 +212,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  closeButtonDisabled: {
+    opacity: 0.45,
+  },
   title: {
+    fontFamily: fontFamilies.display,
     fontSize: 22,
     fontWeight: '700',
     color: '#0F172A',

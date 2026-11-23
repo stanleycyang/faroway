@@ -31,6 +31,10 @@ jest.mock('expo-router', () => ({
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+jest.mock('../../constants/api', () => ({
+  API_BASE_URL: 'https://faroway.ai',
+  WEB_BASE_URL: 'https://www.faroway.ai',
+}));
 jest.mock('../../components/ui', () => ({
   PlacesAutocomplete: 'PlacesAutocomplete',
   DestinationCard: 'DestinationCard',

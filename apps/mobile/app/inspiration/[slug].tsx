@@ -311,7 +311,13 @@ export default function InspirationDetailScreen() {
       </TouchableOpacity>
 
       {/* Bottom Sticky CTA */}
-      <Animated.View style={[styles.bottomCta, makeSectionStyle(sectionAnims[2])]}>
+      <Animated.View
+        style={[
+          styles.bottomCta,
+          { paddingBottom: Math.max(insets.bottom, 16) },
+          makeSectionStyle(sectionAnims[2]),
+        ]}
+      >
         <TouchableOpacity
           style={[
             styles.surpriseButton,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   ExternalLink,
   Hotel,
@@ -297,17 +297,16 @@ export function buildTripBookingItems({
         if (!meal || typeof meal !== "object") continue;
         const resUrl = meal.reservationInfo?.url;
         const taUrl = meal.tripadvisorUrl;
-        const targetUrl =
-          resUrl && isAllowedAffiliateUrl(resUrl)
-            ? resUrl
-            : taUrl && isAllowedAffiliateUrl(taUrl)
-              ? taUrl
-              : null;
+        const allowedResUrl =
+          resUrl && isAllowedAffiliateUrl(resUrl) ? resUrl : null;
+        const allowedTaUrl =
+          taUrl && isAllowedAffiliateUrl(taUrl) ? taUrl : null;
+        const targetUrl = allowedResUrl ?? allowedTaUrl;
         if (!targetUrl) continue;
 
         const partner =
           resolveAffiliatePartnerByUrl(targetUrl) ??
-          (resUrl ? "opentable" : "tripadvisor");
+          (allowedResUrl ? "opentable" : "tripadvisor");
         const price = readPrice(
           meal.estimatedCost?.amount,
           meal.estimatedCost?.currency,
@@ -325,7 +324,7 @@ export function buildTripBookingItems({
           itemType: "restaurant",
           date: day.date,
           dateLabel: day.date,
-          ctaLabel: resUrl ? "Reserve table" : "View dining",
+          ctaLabel: allowedResUrl ? "Reserve table" : "View dining",
         });
       }
     }
@@ -388,15 +387,6 @@ export function BookingsSheet({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useModalFocusTrap({ open, dialogRef, onClose });
-
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
 
   if (!open) return null;
 

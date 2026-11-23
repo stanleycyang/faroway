@@ -4,22 +4,31 @@ import { GoBackButton } from "@/components/GoBackButton";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-primary-50 flex items-center justify-center p-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen bg-[#FAF8F3] flex items-center justify-center p-4"
+    >
       <div className="max-w-lg w-full text-center">
         {/* Animated Map Pin */}
         <div className="relative mb-8">
           <div className="w-32 h-32 mx-auto bg-white rounded-full shadow-lg flex items-center justify-center">
-            <MapPin className="w-16 h-16 text-primary animate-bounce" />
+            <MapPin
+              className="w-16 h-16 text-primary-700 animate-bounce"
+              aria-hidden="true"
+            />
           </div>
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-20 h-4 bg-black/10 rounded-full blur-md" />
         </div>
 
         {/* Error Message */}
-        <h1 className="text-6xl font-bold text-gray-900 mb-4">404</h1>
-        <h2 className="text-2xl font-semibold text-gray-800 mb-3">
+        <h1 className="font-editorial text-6xl font-bold text-slate-900 mb-4">
+          404
+        </h1>
+        <h2 className="font-editorial text-2xl font-semibold text-slate-800 mb-3">
           Looks like you&apos;re lost!
         </h2>
-        <p className="text-gray-600 mb-8 max-w-md mx-auto">
+        <p className="text-slate-600 mb-8 max-w-md mx-auto">
           This destination doesn&apos;t exist in our travel guide. Let&apos;s
           get you back on track to plan your perfect trip.
         </p>
@@ -28,16 +37,16 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary-600 transition-all shadow-lg shadow-primary/25 hover:shadow-xl"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-full font-semibold hover:bg-primary-800 transition-all shadow-lg shadow-primary-900/20 hover:shadow-xl"
           >
-            <Home className="w-5 h-5" />
+            <Home className="w-5 h-5" aria-hidden="true" />
             Back to Home
           </Link>
           <Link
             href="/create"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 rounded-full font-semibold border border-gray-200 hover:border-primary hover:text-primary transition-all"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-white text-slate-700 rounded-full font-semibold border border-slate-300 hover:border-primary-700 hover:text-primary-700 transition-all"
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-5 h-5" aria-hidden="true" />
             Plan a Trip
           </Link>
         </div>
@@ -46,8 +55,8 @@ export default function NotFound() {
         <GoBackButton />
 
         {/* Popular Destinations Suggestion */}
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <p className="text-sm text-gray-500 mb-4">
+        <div className="mt-12 pt-8 border-t border-slate-200">
+          <p className="text-sm text-slate-600 mb-4">
             Popular destinations to explore:
           </p>
           <div className="flex flex-wrap justify-center gap-2">
@@ -55,7 +64,7 @@ export default function NotFound() {
               <Link
                 key={city}
                 href={`/create?destination=${encodeURIComponent(city)}`}
-                className="px-4 py-2 bg-white rounded-full text-sm text-gray-600 hover:text-primary hover:border-primary border border-gray-200 transition-colors"
+                className="px-4 py-2 bg-white rounded-full text-sm text-slate-700 hover:text-primary-700 hover:border-primary-700 border border-slate-200 transition-colors"
               >
                 {city}
               </Link>
@@ -63,6 +72,6 @@ export default function NotFound() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -142,7 +142,7 @@ export function CountrySearch({ onPick }: Props) {
   return (
     <div ref={containerRef} className="relative">
       {open ? (
-        <div className="flex items-center gap-2 bg-white rounded-full ring-1 ring-slate-200 px-2 py-1 shadow-sm min-w-[240px]">
+        <div className="flex items-center gap-2 bg-white rounded-full ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-primary-700 px-2 py-1 shadow-sm min-w-[240px]">
           <Search className="w-4 h-4 text-slate-600 ml-1" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -179,11 +179,11 @@ export function CountrySearch({ onPick }: Props) {
           onClick={() => {
             setOpen(true);
           }}
-          className="inline-flex items-center gap-2 bg-white ring-1 ring-slate-200 hover:ring-slate-300 text-slate-500 px-3 py-2 rounded-full text-sm font-medium transition-all"
+          className="inline-flex items-center gap-2 bg-white ring-1 ring-slate-200 hover:ring-slate-300 text-slate-600 px-3 py-2 rounded-full text-sm font-medium transition-all"
         >
-          <Search className="w-4 h-4" />
+          <Search className="w-4 h-4" aria-hidden="true" />
           <span className="hidden md:inline">Search</span>
-          <kbd className="hidden md:inline-block text-[10px] font-mono bg-slate-100 text-slate-500 rounded px-1.5 py-0.5 ml-1">
+          <kbd className="hidden md:inline-block text-[10px] font-mono bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 ml-1">
             /
           </kbd>
         </button>

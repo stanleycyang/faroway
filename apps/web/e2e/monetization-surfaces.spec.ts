@@ -357,7 +357,7 @@ test("in-browser @faroway/constants contract: all 17 partner subIDs, preservedPa
   expect(report.safetywingExistingRef).toContain("referenceID=existing_ref");
   expect(report.safetywingExistingRef).toContain("click_id=clk_sw_99");
   expect(report.expediaExistingAffcid).toContain("affcid=existing_affcid");
-  expect(report.expediaExistingAffcid).toContain("click_id=clk_exp_99");
+  expect(report.expediaExistingAffcid).toContain("pubref=clk_exp_99");
   expect(report.protoPartnerRejects.every((v) => v === undefined)).toBe(true);
   expect(report.protoVibeRejects).toEqual([]);
   expect(report.protoBudgetRejects.every((v) => v === undefined)).toBe(true);
@@ -541,6 +541,7 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
   await expect(dialog).toContainText("Your next step, with Viator");
   await expect(dialog).toContainText("Senso-ji Morning Cultural Walk");
 
+  const viatorPopupPromise = page.waitForEvent("popup");
   await dialog.getByRole("button", { name: "Continue to Viator" }).click();
   await expect.poll(() => clickPosts.length).toBe(1);
 
@@ -551,10 +552,15 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
     placement: "activity_card",
   });
   expect(checkoutRequests).toHaveLength(0);
-  await expect(page).toHaveURL(/viator\.com.*campaign=e2e-clk-1/);
+  const viatorPopup = await viatorPopupPromise;
+  await expect
+    .poll(() => viatorPopup.url())
+    .toMatch(/viator\.com.*campaign=e2e-clk-1/);
+  await viatorPopup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
+  await expect(dialog).toHaveCount(0);
 
-  // 2. Return to shared trip, open "Book this trip" (BookingsSheet), and trigger an item inside it
-  await page.goto(fixtureUrl);
+  // 2. Open "Book this trip" (BookingsSheet) on the same tab and trigger an item inside it
   const bookTripBtn = page.getByRole("button", { name: /Book this trip/i });
   await expect(bookTripBtn).toBeVisible();
   await bookTripBtn.click();
@@ -573,6 +579,7 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
   const checkoutModal = page.getByRole("dialog");
   await expect(checkoutModal).toBeVisible();
 
+  const sheetPopupPromise = page.waitForEvent("popup");
   await checkoutModal.getByRole("button", { name: /^Continue to / }).click();
   await expect.poll(() => clickPosts.length).toBe(2);
 
@@ -583,10 +590,15 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
     placement: "bookings_sheet",
   });
   expect(checkoutRequests).toHaveLength(0);
-  await expect(page).toHaveURL(/viator\.com.*campaign=e2e-clk-2/);
+  const sheetPopup = await sheetPopupPromise;
+  await expect
+    .poll(() => sheetPopup.url())
+    .toMatch(/viator\.com.*campaign=e2e-clk-2/);
+  await sheetPopup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
+  await expect(checkoutModal).toHaveCount(0);
 
-  // 3. Return to shared trip and trigger a SharedTripEssentialsStrip CTA
-  await page.goto(fixtureUrl);
+  // 3. Trigger a SharedTripEssentialsStrip CTA on the same tab
   const essentialsRegion = page.getByRole("region", {
     name: "Stays, flights & trip essentials",
   });
@@ -600,6 +612,7 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
   await expect(page.getByRole("dialog")).toContainText(
     "Your next step, with Airalo",
   );
+  const airaloPopupPromise = page.waitForEvent("popup");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Continue to Airalo" })
@@ -612,5 +625,10 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
     placement: "shared_trip_essentials",
   });
   expect(checkoutRequests).toHaveLength(0);
-  await expect(page).toHaveURL(/airalo\.com.*sub_id=e2e-clk-3/);
+  const airaloPopup = await airaloPopupPromise;
+  await expect
+    .poll(() => airaloPopup.url())
+    .toMatch(/airalo\.com.*sub_id=e2e-clk-3/);
+  await airaloPopup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
 });

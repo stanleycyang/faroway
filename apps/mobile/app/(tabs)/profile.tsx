@@ -26,6 +26,8 @@ import Constants from 'expo-constants';
 import { useAuthContext } from '../../components/AuthProvider';
 import { isRequestCanceled } from '../../lib/authProviders';
 import { openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import { WEB_BASE_URL } from '../../constants/api';
+import { isValidIataAirportCode } from '../../lib/flightOrigin';
 import { useUserStore } from '../../stores/userStore';
 import { useTripStore } from '../../stores/tripStore';
 import { colors, borderRadius } from '../../constants/theme';
@@ -174,7 +176,7 @@ function GuestProfileCard() {
         By continuing, you agree to our{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
           accessibilityRole="link"
         >
           Terms
@@ -182,7 +184,7 @@ function GuestProfileCard() {
         and{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
           accessibilityRole="link"
         >
           Privacy Policy
@@ -203,6 +205,7 @@ export default function ProfileScreen() {
   const [memory, setMemory] = useState<TravelerMemoryDefaults | null>(null);
   const [editingMemory, setEditingMemory] = useState(false);
   const [airportDraft, setAirportDraft] = useState('');
+  const [airportError, setAirportError] = useState<string | null>(null);
   const [budgetDraft, setBudgetDraft] = useState<'budget' | 'moderate' | 'luxury' | undefined>(
     undefined
   );
@@ -251,15 +254,23 @@ export default function ProfileScreen() {
   const handleSaveMemoryEdit = () => {
     const ownerId = user?.id;
     const rev = accountRevision;
+    const trimmedAirport = airportDraft.trim().toUpperCase();
+    if (trimmedAirport && !isValidIataAirportCode(trimmedAirport)) {
+      setAirportError('Enter a 3-letter IATA airport code like SFO, JFK, or LHR.');
+      hapticFeedback.warning();
+      return;
+    }
+    setAirportError(null);
     hapticFeedback.selection();
     void saveTravelerMemory(ownerId, {
-      homeAirport: airportDraft.trim() || undefined,
+      homeAirport: trimmedAirport || undefined,
       defaultBudget: budgetDraft,
       avoidEarlyStarts: avoidEarlyDraft,
     })
       .then((saved) => {
         if (!isCurrentAccount(ownerId, rev)) return;
         setMemory(saved);
+        setAirportDraft(saved?.homeAirport ?? '');
         setEditingMemory(false);
         hapticFeedback.success();
       })
@@ -458,6 +469,7 @@ export default function ProfileScreen() {
                   onPress={() => {
                     hapticFeedback.light();
                     setAirportDraft(memory?.homeAirport ?? '');
+                    setAirportError(null);
                     setBudgetDraft(memory?.defaultBudget);
                     setAvoidEarlyDraft(memory?.avoidEarlyStarts ?? false);
                     setEditingMemory((v) => !v);
@@ -507,13 +519,25 @@ export default function ProfileScreen() {
                   <TextInput
                     style={styles.memoryInput}
                     value={airportDraft}
-                    onChangeText={setAirportDraft}
+                    onChangeText={(text) => {
+                      setAirportDraft(text.toUpperCase().slice(0, 10));
+                      if (airportError) setAirportError(null);
+                    }}
                     placeholder="e.g., SFO, JFK, LHR"
                     placeholderTextColor="#64748b"
                     autoCapitalize="characters"
+                    autoCorrect={false}
                     maxLength={10}
                     accessibilityLabel="Home airport code"
                   />
+                  {airportError ? (
+                    <Text
+                      accessibilityRole="alert"
+                      style={{ fontSize: 12, fontWeight: '600', color: colors.primary[800] }}
+                    >
+                      {airportError}
+                    </Text>
+                  ) : null}
 
                   <Text style={styles.memoryFieldLabel}>Default budget tier</Text>
                   <View style={styles.memoryTierRow}>
@@ -582,7 +606,7 @@ export default function ProfileScreen() {
             <MenuItem
               icon="help-circle-outline"
               label="Help Center"
-              onPress={() => void openSafeHttpsUrl('https://faroway.ai/support')}
+              onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/support`)}
             />
             <MenuItem
               icon="chatbubble-outline"
@@ -594,7 +618,7 @@ export default function ProfileScreen() {
                   Alert.alert('Contact Us', 'Email us at support@faroway.ai', [
                     {
                       text: 'Open Help Center',
-                      onPress: () => void openSafeHttpsUrl('https://faroway.ai/support'),
+                      onPress: () => void openSafeHttpsUrl(`${WEB_BASE_URL}/support`),
                     },
                     { text: 'OK' },
                   ]);
@@ -620,12 +644,12 @@ export default function ProfileScreen() {
             <MenuItem
               icon="document-text-outline"
               label="Terms of Service"
-              onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+              onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
             />
             <MenuItem
               icon="shield-outline"
               label="Privacy Policy"
-              onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+              onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
             />
           </View>
 

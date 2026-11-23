@@ -30,10 +30,18 @@ it('keeps store identifiers separate from the QA app', () => {
     expect(production.ios?.bundleIdentifier).toBe('ai.faroway.app');
     expect(production.scheme).toBe('faroway');
     expect(production.splash?.backgroundColor).toBe('#143D46');
-    expect(production.android?.adaptiveIcon?.backgroundColor).toBe('#F97066');
+    expect(production.android?.adaptiveIcon?.backgroundColor).toBe('#C03A31');
     expect(production.plugins).toEqual(
       expect.arrayContaining([
         ['expo-notifications', expect.objectContaining({ color: '#C03A31' })],
+        [
+          'expo-splash-screen',
+          expect.objectContaining({
+            image: './assets/splash-icon.png',
+            backgroundColor: '#143D46',
+          }),
+        ],
+        ['expo-font', expect.objectContaining({ fonts: expect.any(Array) })],
       ])
     );
   } finally {

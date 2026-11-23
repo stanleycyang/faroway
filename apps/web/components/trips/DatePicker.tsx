@@ -49,15 +49,6 @@ export function DatePicker({
     return () => query.removeEventListener("change", updateMonthCount);
   }, []);
 
-  useEffect(() => {
-    if (!showCalendar) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [showCalendar]);
-
   useModalFocusTrap({
     open: showCalendar,
     dialogRef,

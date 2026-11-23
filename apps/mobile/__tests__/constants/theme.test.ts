@@ -1,3 +1,10 @@
+jest.mock('react-native', () => ({
+  Platform: {
+    OS: 'ios',
+    select: (opts: Record<string, string>) => opts.ios ?? opts.default,
+  },
+}));
+
 import {
   colors,
   spacing,
@@ -9,6 +16,7 @@ import {
   fontFamilies,
   bookingButtons,
 } from '../../constants/theme';
+import { FONT_FAMILIES, FONT_SOURCES } from '../../constants/fonts';
 
 describe('theme constants', () => {
   describe('colors', () => {
@@ -125,11 +133,20 @@ describe('theme constants', () => {
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
 
-    it('exports brand font families, warm paper surface, and unified booking buttons', () => {
-      expect(fontFamilies.sans).toBe('PlusJakartaSans');
-      expect(fontFamilies.display).toBe('PlayfairDisplay');
-      expect(typography.h1.fontFamily).toBe('PlayfairDisplay');
-      expect(typography.body.fontFamily).toBe('PlusJakartaSans');
+    it('exports bundled static brand font families, warm paper surface, and unified booking buttons', () => {
+      expect(fontFamilies.sans).toBe('PlusJakartaSans-Regular');
+      expect(fontFamilies.sansSemiBold).toBe('PlusJakartaSans-SemiBold');
+      expect(fontFamilies.sansBold).toBe('PlusJakartaSans-Bold');
+      expect(fontFamilies.display).toBe('PlayfairDisplay-Bold');
+      expect(fontFamilies.displaySemiBold).toBe('PlayfairDisplay-SemiBold');
+      expect(typography.h1.fontFamily).toBe('PlayfairDisplay-Bold');
+      expect(typography.h2.fontFamily).toBe('PlayfairDisplay-SemiBold');
+      expect(typography.body.fontFamily).toBe('PlusJakartaSans-Regular');
+      // All font sources must be locally bundled static assets, never remote URLs.
+      expect(Object.keys(FONT_SOURCES)).toEqual(Object.values(FONT_FAMILIES));
+      for (const source of Object.values(FONT_SOURCES)) {
+        expect(source).not.toEqual(expect.objectContaining({ uri: expect.any(String) }));
+      }
       expect(travel.ocean).toBe('#143D46');
       expect(travel.paperBg).toBe('#FAF8F3');
       expect(colors.action.primary).toBe('#C03A31');

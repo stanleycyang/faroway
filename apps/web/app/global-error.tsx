@@ -38,8 +38,8 @@ export default function GlobalError({
         style={{
           margin: 0,
           fontFamily: "system-ui, sans-serif",
-          color: "#253A34",
-          background: "#F7F4ED",
+          color: "#143D46",
+          background: "#FAF8F3",
         }}
       >
         <main
@@ -59,7 +59,7 @@ export default function GlobalError({
               maxWidth: "480px",
               padding: "28px",
               boxSizing: "border-box",
-              border: "1px solid #DDDCD5",
+              border: "1px solid #DCE5E3",
               borderRadius: "24px",
               background: "#fff",
             }}
@@ -89,7 +89,7 @@ export default function GlobalError({
                 onClick={reset}
                 style={{
                   ...actionStyle,
-                  background: "#253A34",
+                  background: "#143D46",
                   color: "#fff",
                   border: "none",
                   cursor: "pointer",
@@ -102,8 +102,8 @@ export default function GlobalError({
                 href="/"
                 style={{
                   ...actionStyle,
-                  border: "1px solid #CBD5E1",
-                  color: "#253A34",
+                  border: "1px solid #DCE5E3",
+                  color: "#143D46",
                   textDecoration: "underline",
                 }}
               >

@@ -4,19 +4,30 @@ import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
   clickResult: {
-    data: { id: "click-1", user_id: "user-1" } as Record<
-      string,
-      unknown
-    > | null,
+    data: {
+      id: "click-1",
+      user_id: "user-1",
+      affiliate_partner: "viator",
+    } as Record<string, unknown> | null,
     error: null as unknown,
   },
   conversionRows: [] as Array<Record<string, unknown>>,
+  guardSelectError: null as unknown,
   conversionsSelectError: null as unknown,
   upsertResult: { error: null as unknown },
+  conditionalUpdateCount: null as number | null,
   updateResult: { error: null as unknown },
   upsertSpy: vi.fn(),
+  conversionUpdateSpy: vi.fn(),
   updateSpy: vi.fn(),
   fromSpy: vi.fn(),
+  checkRateLimitAsync: vi.fn(),
+  getClientIp: vi.fn(),
+}));
+
+vi.mock("@/lib/security/rate-limit", () => ({
+  checkRateLimitAsync: mocks.checkRateLimitAsync,
+  getClientIp: mocks.getClientIp,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -36,12 +47,52 @@ vi.mock("@/lib/supabase/server", () => ({
             }
             return Promise.resolve(mocks.upsertResult);
           },
+          update: (row: Record<string, unknown>, opts?: unknown) => {
+            mocks.conversionUpdateSpy(row, opts);
+            return {
+              eq: (_col1: string, partnerVal: string) => ({
+                eq: (_col2: string, keyVal: string) => ({
+                  in: (_col3: string, allowedStatuses: string[]) => {
+                    if (mocks.upsertResult.error) {
+                      return Promise.resolve({
+                        error: mocks.upsertResult.error,
+                        count: 0,
+                      });
+                    }
+                    if (mocks.conditionalUpdateCount !== null) {
+                      return Promise.resolve({
+                        error: null,
+                        count: mocks.conditionalUpdateCount,
+                      });
+                    }
+                    const key = `${partnerVal}::${keyVal}`;
+                    const idx = mocks.conversionRows.findIndex(
+                      (r) =>
+                        r._key === key &&
+                        allowedStatuses.includes(String(r.status)),
+                    );
+                    if (idx >= 0) {
+                      mocks.conversionRows[idx] = { ...row, _key: key };
+                      return Promise.resolve({ error: null, count: 1 });
+                    }
+                    return Promise.resolve({ error: null, count: 0 });
+                  },
+                }),
+              }),
+            };
+          },
           select: (cols?: string) => {
             if (cols === "status") {
               return {
                 eq: (_col1: string, partnerVal: string) => ({
                   eq: (_col2: string, keyVal: string) => ({
                     limit: () => {
+                      if (mocks.guardSelectError) {
+                        return Promise.resolve({
+                          data: null,
+                          error: mocks.guardSelectError,
+                        });
+                      }
                       const matches = mocks.conversionRows.filter(
                         (r) =>
                           r.partner === partnerVal &&
@@ -58,17 +109,21 @@ vi.mock("@/lib/supabase/server", () => ({
               };
             }
             return {
-              eq: (_col: string, clickId: string) =>
-                Promise.resolve(
-                  mocks.conversionsSelectError
-                    ? { data: null, error: mocks.conversionsSelectError }
-                    : {
-                        data: mocks.conversionRows.filter(
-                          (r) => r.click_id === clickId,
-                        ),
-                        error: null,
-                      },
-                ),
+              eq: (_col: string, clickId: string) => ({
+                eq: (_col2: string, partnerVal: string) =>
+                  Promise.resolve(
+                    mocks.conversionsSelectError
+                      ? { data: null, error: mocks.conversionsSelectError }
+                      : {
+                          data: mocks.conversionRows.filter(
+                            (r) =>
+                              r.click_id === clickId &&
+                              r.partner === partnerVal,
+                          ),
+                          error: null,
+                        },
+                  ),
+              }),
             };
           },
         };
@@ -119,13 +174,25 @@ function makeWebhookReq(rawBody: string, signature?: string): NextRequest {
 describe("POST /api/track/conversion (expanded M2 webhooks)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getClientIp.mockReturnValue("127.0.0.1");
+    mocks.checkRateLimitAsync.mockResolvedValue({
+      allowed: true,
+      remaining: 59,
+      resetIn: 60_000,
+    });
     mocks.clickResult = {
-      data: { id: "click-1", user_id: "user-1" },
+      data: {
+        id: "click-1",
+        user_id: "user-1",
+        affiliate_partner: "viator",
+      },
       error: null,
     };
     mocks.conversionRows = [];
+    mocks.guardSelectError = null;
     mocks.conversionsSelectError = null;
     mocks.upsertResult = { error: null };
+    mocks.conditionalUpdateCount = null;
     mocks.updateResult = { error: null };
   });
 
@@ -147,6 +214,14 @@ describe("POST /api/track/conversion (expanded M2 webhooks)", () => {
     async ({ partner, env }) => {
       const secret = `secret-${partner}-123`;
       vi.stubEnv(env, secret);
+      mocks.clickResult = {
+        data: {
+          id: "click-1",
+          user_id: "user-1",
+          affiliate_partner: partner,
+        },
+        error: null,
+      };
 
       const payload = JSON.stringify({
         partner,
@@ -252,6 +327,14 @@ describe("POST /api/track/conversion (expanded M2 webhooks)", () => {
     "maps %s status to DB 'cancelled' and clears click conversion state",
     async (status) => {
       vi.stubEnv("DUFFEL_WEBHOOK_SECRET", "duffel-sec");
+      mocks.clickResult = {
+        data: {
+          id: "click-1",
+          user_id: "user-1",
+          affiliate_partner: "duffel",
+        },
+        error: null,
+      };
       const payload = JSON.stringify({
         partner: "duffel",
         clickId: "click-1",
@@ -369,6 +452,7 @@ describe("POST /api/track/conversion (expanded M2 webhooks)", () => {
       data: {
         id: "click-1",
         user_id: "user-1",
+        affiliate_partner: "viator",
         converted: true,
         conversion_value: 25,
       },
@@ -541,5 +625,163 @@ describe("POST /api/track/conversion (expanded M2 webhooks)", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "Invalid webhook payload" });
     expect(mocks.upsertSpy).not.toHaveBeenCalled();
+  });
+
+  it("returns 429 Too many requests when rate limit denies", async () => {
+    vi.stubEnv("VIATOR_WEBHOOK_SECRET", "viator-sec-rl");
+    mocks.checkRateLimitAsync.mockResolvedValueOnce({
+      allowed: false,
+      remaining: 0,
+      resetIn: 30_000,
+    });
+
+    const payload = JSON.stringify({
+      partner: "viator",
+      clickId: "click-1",
+      externalTransactionId: "tx-rl",
+      status: "confirmed",
+    });
+    const res = await POST(
+      makeWebhookReq(payload, sign(payload, "viator-sec-rl")),
+    );
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "Too many requests" });
+    expect(mocks.upsertSpy).not.toHaveBeenCalled();
+  });
+
+  it("ignores same-order confirmed -> pending regression monotonically without mutating conversion or click", async () => {
+    vi.stubEnv("VIATOR_WEBHOOK_SECRET", "viator-sec-mono");
+
+    const confirmPayload = JSON.stringify({
+      partner: "viator",
+      clickId: "click-1",
+      externalTransactionId: "order-mono-1",
+      status: "confirmed",
+      bookingAmount: 300,
+      commissionAmount: 30,
+      currency: "USD",
+    });
+    const confirmRes = await POST(
+      makeWebhookReq(confirmPayload, sign(confirmPayload, "viator-sec-mono")),
+    );
+    expect(confirmRes.status).toBe(200);
+    expect(mocks.updateSpy).toHaveBeenLastCalledWith({
+      converted: true,
+      conversion_value: 30,
+    });
+
+    mocks.upsertSpy.mockClear();
+    mocks.conversionUpdateSpy.mockClear();
+    mocks.updateSpy.mockClear();
+
+    const stalePendingPayload = JSON.stringify({
+      partner: "viator",
+      clickId: "click-1",
+      externalTransactionId: "order-mono-1",
+      status: "pending",
+      bookingAmount: 300,
+      commissionAmount: 0,
+      currency: "USD",
+    });
+    const pendingRes = await POST(
+      makeWebhookReq(
+        stalePendingPayload,
+        sign(stalePendingPayload, "viator-sec-mono"),
+      ),
+    );
+    expect(pendingRes.status).toBe(200);
+    expect(await pendingRes.json()).toEqual({
+      success: true,
+      clickId: "click-1",
+      ignored: true,
+    });
+    expect(mocks.upsertSpy).not.toHaveBeenCalled();
+    expect(mocks.conversionUpdateSpy).not.toHaveBeenCalled();
+    expect(mocks.updateSpy).not.toHaveBeenCalled();
+    expect(mocks.conversionRows[0]?.status).toBe("confirmed");
+  });
+
+  it("ignores click attribution when webhook partner does not match click affiliate_partner", async () => {
+    vi.stubEnv("KLOOK_WEBHOOK_SECRET", "klook-sec-cross");
+    mocks.clickResult = {
+      data: {
+        id: "click-1",
+        user_id: "user-1",
+        affiliate_partner: "viator",
+      },
+      error: null,
+    };
+
+    const payload = JSON.stringify({
+      partner: "klook",
+      clickId: "click-1",
+      externalTransactionId: "tx-klook-mismatch",
+      status: "confirmed",
+      bookingAmount: 120,
+      commissionAmount: 9.6,
+      currency: "USD",
+    });
+    const res = await POST(
+      makeWebhookReq(payload, sign(payload, "klook-sec-cross")),
+    );
+    expect(res.status).toBe(200);
+    expect(mocks.upsertSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        partner: "klook",
+        click_id: null,
+        user_id: null,
+        order_id: "tx-klook-mismatch",
+      }),
+      { onConflict: "partner,conversion_key" },
+    );
+    expect(mocks.updateSpy).not.toHaveBeenCalled();
+  });
+
+  it("fails closed 503 when monotonic guard DB read fails and ignores when conditional update matches 0 rows", async () => {
+    vi.stubEnv("VIATOR_WEBHOOK_SECRET", "viator-sec-guard");
+    mocks.guardSelectError = { message: "connection timeout" };
+
+    const payload = JSON.stringify({
+      partner: "viator",
+      clickId: "click-1",
+      externalTransactionId: "tx-guard-err",
+      status: "pending",
+    });
+    const errRes = await POST(
+      makeWebhookReq(payload, sign(payload, "viator-sec-guard")),
+    );
+    expect(errRes.status).toBe(503);
+    expect(mocks.upsertSpy).not.toHaveBeenCalled();
+
+    mocks.guardSelectError = null;
+    mocks.conversionRows = [
+      {
+        _key: "viator::tx-race",
+        click_id: "click-1",
+        partner: "viator",
+        order_id: "tx-race",
+        status: "pending",
+        commission_value: 0,
+      },
+    ];
+    mocks.conditionalUpdateCount = 0;
+
+    const racePayload = JSON.stringify({
+      partner: "viator",
+      clickId: "click-1",
+      externalTransactionId: "tx-race",
+      status: "confirmed",
+      commissionAmount: 20,
+    });
+    const raceRes = await POST(
+      makeWebhookReq(racePayload, sign(racePayload, "viator-sec-guard")),
+    );
+    expect(raceRes.status).toBe(200);
+    expect(await raceRes.json()).toEqual({
+      success: true,
+      clickId: "click-1",
+      ignored: true,
+    });
+    expect(mocks.updateSpy).not.toHaveBeenCalled();
   });
 });

@@ -84,8 +84,11 @@ describe("isAllowedAffiliateUrl and resolveAffiliatePartnerByUrl", () => {
     const validUrls: Array<[string, string]> = [
       ["https://www.viator.com/tours/Paris/Louvre", "viator"],
       ["https://www.getyourguide.com/paris-l16/", "getyourguide"],
-      ["https://tp.media/r?marker=12345&p=4114", "travelpayouts"],
-      ["https://tp.st/abc123", "travelpayouts"],
+      [
+        "https://tp.media/r?marker=12345&p=4114&u=https%3A%2F%2Fwww.aviasales.com%2F",
+        "travelpayouts",
+      ],
+      ["https://www.aviasales.com/search/SFO0107NRT10072", "travelpayouts"],
       ["https://www.stay22.com/embed/gm?aid=faroway", "stay22"],
       ["https://www.booking.com/hotel/fr/ritzy.html", "booking"],
       ["https://www.expedia.com/Paris-Hotels.d179898.Travel", "expedia"],
@@ -135,6 +138,15 @@ describe("isAllowedAffiliateUrl and resolveAffiliatePartnerByUrl", () => {
 
   it("rejects Travelpayouts u= open-redirects, unsafe schemes, HPP multi-u bypasses, and nested wrappers while allowing valid wrapped targets", () => {
     const maliciousTpUrls = [
+      "https://tp.st/abc123",
+      "https://tp.media/r?marker=12345&p=4114",
+      "https://tp.media/r?marker=12345&p=4110&U=https%3A%2F%2Fevil.com%2Fphish",
+      "https://tp.media/r?marker=12345&p=4110&U=https%3A%2F%2Fwww.klook.com%2F",
+      "https://tp.media/click?shmarker=123&promo_id=1&custom_url=https%3A%2F%2Fevil.com",
+      "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.klook.com%2F&custom_url=https%3A%2F%2Fevil.com",
+      "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.klook.com%2F&redirect=https%3A%2F%2Fevil.com",
+      "https://www.travelpayouts.com/?marker=12345",
+      "https://sub.tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.klook.com%2F",
       "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fevil.com%2Fphish",
       "https://tp.st/r?marker=12345&u=https%3A%2F%2Fevil.com%2Fphish",
       "https://tp.media/r?marker=12345&p=4110&u=javascript%3Aalert(1)",
@@ -153,16 +165,17 @@ describe("isAllowedAffiliateUrl and resolveAffiliatePartnerByUrl", () => {
     for (const badTpUrl of maliciousTpUrls) {
       expect(isAllowedAffiliateUrl(badTpUrl), badTpUrl).toBe(false);
       expect(resolveAffiliatePartnerByUrl(badTpUrl), badTpUrl).toBeUndefined();
-      expect(injectAffiliateSubId(badTpUrl, "travelpayouts", "clk-tp")).toBeNull();
+      expect(
+        injectAffiliateSubId(badTpUrl, "travelpayouts", "clk-tp"),
+      ).toBeNull();
     }
 
     const validTpUrls = [
       "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.klook.com%2Fsearch%2F%3Fquery%3DTokyo",
       "https://tp.media/r?marker=12345&p=4114&u=https%3A%2F%2Fwww.aviasales.com%2Fsearch%2FSFO0107NRT10072",
-      "https://tp.media/r?marker=12345&u=https%3A%2F%2Fwww.tiqets.com%2Fen%2Fsearch%3Fq%3DRome",
+      "https://tp.media/r?marker=12345&p=4115&u=https%3A%2F%2Fwww.tiqets.com%2Fen%2Fsearch%3Fq%3DRome",
       "https://tp.media/r?marker=12345&p=4115&u=https%3A%2F%2Fsearch.hotellook.com%2F%3Fdestination%3DParis",
-      "https://tp.media/r?marker=12345&u=https%3A%2F%2Fapply.joinsherpa.com%2Ftravel-restrictions",
-      "https://tp.st/abc123",
+      "https://tp.media/r?marker=12345&p=4115&u=https%3A%2F%2Fapply.joinsherpa.com%2Ftravel-restrictions",
     ];
 
     for (const goodTpUrl of validTpUrls) {
@@ -170,9 +183,9 @@ describe("isAllowedAffiliateUrl and resolveAffiliatePartnerByUrl", () => {
       expect(resolveAffiliatePartnerByUrl(goodTpUrl), goodTpUrl).toBe(
         "travelpayouts",
       );
-      expect(injectAffiliateSubId(goodTpUrl, "travelpayouts", "clk-ok")).toContain(
-        "sub_id=clk-ok",
-      );
+      expect(
+        injectAffiliateSubId(goodTpUrl, "travelpayouts", "clk-ok"),
+      ).toContain("sub_id=clk-ok");
     }
   });
 });
@@ -222,14 +235,15 @@ describe("injectAffiliateSubId", () => {
     expect(bookingUrl.searchParams.get("aid")).toBe("99999");
   });
 
-  it("handles SafetyWing direct vs preserved referenceID vs Travelpayouts-wrapped links", () => {
+  it("handles SafetyWing, Expedia, and Travelpayouts-wrapped links without writing clickId into account IDs", () => {
     const direct = injectAffiliateSubId(
       "https://safetywing.com/nomad-insurance",
       "safetywing",
       "clk-sw-1",
     );
     const directUrl = new URL(direct!);
-    expect(directUrl.searchParams.get("referenceID")).toBe("clk-sw-1");
+    expect(directUrl.searchParams.get("click_id")).toBe("clk-sw-1");
+    expect(directUrl.searchParams.has("referenceID")).toBe(false);
     expect(directUrl.searchParams.get("utm_source")).toBe("faroway");
 
     const existingRef = injectAffiliateSubId(
@@ -241,8 +255,27 @@ describe("injectAffiliateSubId", () => {
     expect(existingRefUrl.searchParams.get("referenceID")).toBe("faroway_amb");
     expect(existingRefUrl.searchParams.get("click_id")).toBe("clk-sw-2");
 
+    const expediaCamref = injectAffiliateSubId(
+      "https://www.expedia.com/Hotel-Search?destination=Tokyo&camref=cam_1",
+      "expedia",
+      "clk-exp-1",
+    );
+    const expediaCamrefUrl = new URL(expediaCamref!);
+    expect(expediaCamrefUrl.searchParams.get("camref")).toBe("cam_1");
+    expect(expediaCamrefUrl.searchParams.get("pubref")).toBe("clk-exp-1");
+    expect(expediaCamrefUrl.searchParams.has("affcid")).toBe(false);
+
+    const expediaAffcid = injectAffiliateSubId(
+      "https://www.expedia.com/Hotel-Search?destination=Tokyo&affcid=aff_1",
+      "expedia",
+      "clk-exp-2",
+    );
+    const expediaAffcidUrl = new URL(expediaAffcid!);
+    expect(expediaAffcidUrl.searchParams.get("affcid")).toBe("aff_1");
+    expect(expediaAffcidUrl.searchParams.get("pubref")).toBe("clk-exp-2");
+
     const tpWrapped = injectAffiliateSubId(
-      "https://tp.media/r?marker=12345&trs=99&p=4114",
+      "https://tp.media/r?marker=12345&trs=99&p=4114&u=https%3A%2F%2Fsafetywing.com%2Fnomad-insurance%2F",
       "safetywing",
       "clk-sw-3",
     );

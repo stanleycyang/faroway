@@ -167,7 +167,7 @@ export default function AboutPage() {
 
           <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 lg:pt-36 lg:pb-24">
             <div className="max-w-3xl">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.08] mb-6 tracking-tight text-white">
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6 tracking-tight text-white">
                 We believe the world&apos;s best trips{" "}
                 <span className="text-gradient-hero">
                   shouldn&apos;t take weeks to plan

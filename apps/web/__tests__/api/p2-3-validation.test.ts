@@ -201,6 +201,64 @@ describe("P2-3 runtime Zod validation (zero as unknown as)", () => {
     );
   });
 
+  it("tolerates nullable status/days and JSON-encoded days in loadTripForUserUncached and boolean false flags in search results", async () => {
+    mocks.tripRow = {
+      id: "trip-1",
+      user_id: "user-1",
+      destination: "Tokyo",
+      start_date: "2026-07-01",
+      end_date: "2026-07-05",
+      travelers: 2,
+      status: null,
+      itineraries: { days: JSON.stringify([{ dayNumber: 1 }]) },
+    };
+
+    const loaded = await loadTripForUserUncached("trip-1", "user-1");
+    expect(loaded?.trip.status).toBe("draft");
+    expect(loaded?.itinerary?.days).toHaveLength(1);
+
+    mocks.searchRow = {
+      id: "search-1",
+      user_id: "user-1",
+      status: "completed",
+      progress: {},
+      search_results: [
+        {
+          id: "res-a1",
+          category: "activity",
+          data: {
+            id: "a1",
+            name: "Sensoji Temple",
+            planningIdea: false,
+            supplierCatalogOnly: false,
+          },
+          vibe_score: 90,
+        },
+        {
+          id: "res-d1",
+          category: "dining",
+          data: {
+            id: "d1",
+            name: "Ichiran",
+            planningIdea: false,
+          },
+          vibe_score: 85,
+        },
+      ],
+      search_itineraries: [],
+    };
+
+    const res = await getSearchStatus(
+      new NextRequest("http://localhost:3000/api/search/search-1"),
+      { params: Promise.resolve({ searchId: "search-1" }) },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.results.activities[0].planningIdea).toBeUndefined();
+    expect(body.results.activities[0].supplierCatalogOnly).toBeUndefined();
+    expect(body.results.dining[0].planningIdea).toBeUndefined();
+  });
+
   it("preserves hotels with null optional fields and null progress stages in /api/trips/[id]/stream", async () => {
     const tripId = "11111111-1111-4111-8111-111111111111";
     mocks.tripRow = {

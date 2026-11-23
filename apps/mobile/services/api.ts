@@ -457,12 +457,17 @@ export async function pollSearchStatus(
 // ============================================
 
 export async function trackAffiliateClick(
-  params: TrackClickParams
+  params: TrackClickParams,
+  pinnedToken?: string
 ): Promise<ApiResponse<TrackClickResponse>> {
-  return apiFetch<TrackClickResponse>('/api/track/click', {
-    method: 'POST',
-    body: JSON.stringify(params),
-  });
+  return apiFetch<TrackClickResponse>(
+    '/api/track/click',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    },
+    pinnedToken
+  );
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -470,6 +475,24 @@ const TRACK_CLICK_TIMEOUT_MS = 2500;
 
 function generateMobileClickId(): string {
   return `mob_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+async function resolveFreshAffiliateAuthToken(): Promise<string | undefined> {
+  try {
+    const mod = await import('../lib/supabase');
+    const getSession = mod?.supabase?.auth?.getSession;
+    if (typeof getSession !== 'function') {
+      return authToken ?? undefined;
+    }
+    const { data, error } = await getSession();
+    if (!error && data?.session?.access_token) {
+      authToken = data.session.access_token;
+      return data.session.access_token;
+    }
+  } catch {
+    // Fall back to cached token or anonymous click tracking without blocking handoff.
+  }
+  return authToken ?? undefined;
 }
 
 /**
@@ -519,8 +542,12 @@ export async function openAffiliateLink(
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
+    const trackWithFreshSession = async () => {
+      const freshToken = await resolveFreshAffiliateAuthToken();
+      return trackAffiliateClick(trackingPayload, freshToken);
+    };
     const result = await Promise.race([
-      trackAffiliateClick(trackingPayload),
+      trackWithFreshSession(),
       new Promise<null>((resolve) => {
         timeoutId = setTimeout(() => resolve(null), TRACK_CLICK_TIMEOUT_MS);
       }),

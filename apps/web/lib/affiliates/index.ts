@@ -80,6 +80,7 @@ export {
   type DuffelReturnStatus,
 } from "./duffel";
 export {
+  resolveFlightIataCode,
   buildSkyscannerFlightUrl,
   buildAviasalesFlightUrl,
   buildFlightFallbackLinks,

@@ -404,6 +404,89 @@ const NON_COUNTRY_SUBREGION_PATTERNS = [
   /\bnew\s+england\b/gi,
 ] as const;
 
+const ISO2_COLLISION_CITIES: Record<string, readonly string[]> = {
+  de: [
+    "berlin",
+    "munich",
+    "frankfurt",
+    "hamburg",
+    "cologne",
+    "dresden",
+    "stuttgart",
+    "dusseldorf",
+    "nuremberg",
+    "leipzig",
+    "heidelberg",
+  ],
+  nl: ["amsterdam", "rotterdam", "utrecht", "the hague", "eindhoven", "delft"],
+  in: [
+    "new delhi",
+    "delhi",
+    "mumbai",
+    "jaipur",
+    "bangalore",
+    "bengaluru",
+    "goa",
+    "kolkata",
+    "chennai",
+    "hyderabad",
+    "agra",
+    "udaipur",
+    "varanasi",
+  ],
+  id: [
+    "jakarta",
+    "bali",
+    "ubud",
+    "yogyakarta",
+    "surabaya",
+    "bandung",
+    "lombok",
+  ],
+  ma: [
+    "marrakech",
+    "marrakesh",
+    "casablanca",
+    "fes",
+    "fez",
+    "rabat",
+    "tangier",
+    "chefchaouen",
+    "agadir",
+    "essaouira",
+  ],
+  pe: ["lima", "cusco", "cuzco", "arequipa", "machu picchu"],
+  ca: [
+    "toronto",
+    "vancouver",
+    "montreal",
+    "calgary",
+    "ottawa",
+    "quebec city",
+    "banff",
+    "whistler",
+    "edmonton",
+    "winnipeg",
+    "halifax",
+  ],
+};
+
+function matchesIsoCollisionCity(
+  leadingSegment: string,
+  iso2Lower: string,
+  countryName: string,
+): boolean {
+  const cities = ISO2_COLLISION_CITIES[iso2Lower];
+  if (cities?.some((city) => hasWordMatch(leadingSegment, city))) {
+    return true;
+  }
+  return popularDestinations.some(
+    (dest) =>
+      dest.country.toLowerCase() === countryName.toLowerCase() &&
+      hasWordMatch(leadingSegment, dest.name.toLowerCase()),
+  );
+}
+
 const TRAILING_SUBREGION_POSTAL_RE =
   /^([a-z]{2})(?:\s+(?:\d{5}(?:-\d{4})?|[a-z]\d[a-z](?:(?:\s+|-)?\d[a-z]\d)?))?$/;
 
@@ -484,13 +567,15 @@ export function resolveDestinationTravelMeta(
 
   // 2. Trailing-segment explicit country / alias / full state or province disambiguation
   // (checked before full-string country matching so e.g. "Mexico, Missouri" resolves to US)
+  const leadingSegment = segments[0] ?? "";
   for (let i = trailingSegments.length - 1; i >= 0; i--) {
     const seg = trailingSegments[i];
     const isoExact = COUNTRY_META_LIST.find(
       (c) =>
         c.iso2.toLowerCase() === seg &&
-        !US_STATE_ABBR_SET.has(seg) &&
-        !CANADIAN_PROVINCE_ABBR_SET.has(seg),
+        ((!US_STATE_ABBR_SET.has(seg) &&
+          !CANADIAN_PROVINCE_ABBR_SET.has(seg)) ||
+          matchesIsoCollisionCity(leadingSegment, seg, c.countryName)),
     );
     if (isoExact) return isoExact;
     const countryMatch = matchCountryOrAlias(seg);
@@ -590,18 +675,18 @@ export function buildSafetyWingUrl(params?: {
     });
   }
 
-  if (isTravelpayoutsConfigured()) {
+  const swProgramId = envTrim("TRAVELPAYOUTS_SAFETYWING_PROGRAM_ID");
+  if (isTravelpayoutsConfigured() && swProgramId && /^\d+$/.test(swProgramId)) {
     return buildTravelpayoutsLink({
       targetUrl: "https://safetywing.com/nomad-insurance/",
-      programId: envTrim("TRAVELPAYOUTS_SAFETYWING_PROGRAM_ID"),
+      programId: swProgramId,
       subId: params?.trackingId,
       label: "Get travel medical insurance with SafetyWing",
       vertical: "insurance",
     });
   }
 
-  // Never emit bare safetywing.com without referenceID because injectAffiliateSubId
-  // uses referenceID as SafetyWing's subIdParam and would overwrite it with clickId.
+  // Never emit bare safetywing.com without referenceID or a valid Travelpayouts program.
   return finalizeAffiliateLink({
     partner: "safetywing",
     label: "Get travel medical insurance with SafetyWing",
@@ -638,10 +723,15 @@ export function buildAiraloUrl(params: {
     });
   }
 
-  if (isTravelpayoutsConfigured()) {
+  const airaloProgramId = envTrim("TRAVELPAYOUTS_AIRALO_PROGRAM_ID");
+  if (
+    isTravelpayoutsConfigured() &&
+    airaloProgramId &&
+    /^\d+$/.test(airaloProgramId)
+  ) {
     return buildTravelpayoutsLink({
       targetUrl: baseUrl.toString(),
-      programId: envTrim("TRAVELPAYOUTS_AIRALO_PROGRAM_ID"),
+      programId: airaloProgramId,
       subId: params.trackingId,
       label: meta
         ? `Get ${meta.countryName} eSIM data on Airalo`
@@ -705,10 +795,11 @@ export function buildDiscoverCarsUrl(params: {
     });
   }
 
-  if (isTravelpayoutsConfigured()) {
+  const dcProgramId = envTrim("TRAVELPAYOUTS_DISCOVERCARS_PROGRAM_ID");
+  if (isTravelpayoutsConfigured() && dcProgramId && /^\d+$/.test(dcProgramId)) {
     return buildTravelpayoutsLink({
       targetUrl: url.toString(),
-      programId: envTrim("TRAVELPAYOUTS_DISCOVERCARS_PROGRAM_ID"),
+      programId: dcProgramId,
       subId: params.trackingId,
       label: "Compare rental cars on DiscoverCars",
       vertical: "cars",
@@ -757,7 +848,11 @@ export function buildVisaToolUrl(params: {
   }
 
   const sherpaProgramId = envTrim("TRAVELPAYOUTS_SHERPA_PROGRAM_ID");
-  if (isTravelpayoutsConfigured() && sherpaProgramId) {
+  if (
+    isTravelpayoutsConfigured() &&
+    sherpaProgramId &&
+    /^\d+$/.test(sherpaProgramId)
+  ) {
     return buildTravelpayoutsLink({
       targetUrl: "https://apply.joinsherpa.com/travel-restrictions",
       programId: sherpaProgramId,

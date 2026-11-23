@@ -308,7 +308,10 @@ export function buildTripExportFilename(trip: TripExportTrip) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  return `faroway-${destination || "trip"}-${trip.start_date}.txt`;
+  const safeDate = (trip.start_date || "")
+    .trim()
+    .replace(/[^0-9a-zA-Z-]+/g, "");
+  return `faroway-${destination || "trip"}-${safeDate || "itinerary"}.txt`;
 }
 
 export {

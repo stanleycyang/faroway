@@ -13,6 +13,7 @@ import { useTripCheckout } from "./TripCheckoutContext";
 import { AffiliateDisclosure } from "@/components/affiliates/AffiliateDisclosure";
 import { TrackedAffiliateButton } from "@/components/affiliates/TrackedAffiliateButton";
 import { useAffiliateTracking } from "@/components/affiliates/AffiliateTrackingContext";
+import { parameterizeHotelUrl } from "@/components/affiliates/partner-url-helpers";
 import { formatEstimate, knownEstimate } from "@/lib/trips/budget";
 
 export interface FeaturedHotel {
@@ -68,9 +69,24 @@ export function FeaturedHotelCard({
       ? [affiliateCtx.hotelPartnerLinks.primary]
       : []),
     ...(affiliateCtx?.hotelPartnerLinks?.alternatives ?? []),
-  ].filter((link): link is NonNullable<typeof link> & { url: string } =>
-    Boolean(link.url && isAllowedAffiliateUrl(link.url)),
-  );
+  ]
+    .filter((link): link is NonNullable<typeof link> & { url: string } =>
+      Boolean(link.url && isAllowedAffiliateUrl(link.url)),
+    )
+    .map((link) => {
+      const parameterized = parameterizeHotelUrl(
+        link.url,
+        hotel.name,
+        affiliateCtx?.destination,
+      );
+      return parameterized
+        ? {
+            ...link,
+            url: parameterized.url,
+            partner: parameterized.partner,
+          }
+        : link;
+    });
 
   const primaryCta = hasAllowedAffiliateUrl
     ? {
@@ -79,7 +95,7 @@ export function FeaturedHotelCard({
         partnerLabel: primaryPartnerLabel,
         label: `Check rates on ${primaryPartnerLabel}`,
       }
-    : !hotel.affiliateUrl && validContextLinks[0]
+    : validContextLinks[0]
       ? {
           url: validContextLinks[0].url,
           partner: validContextLinks[0].partner,

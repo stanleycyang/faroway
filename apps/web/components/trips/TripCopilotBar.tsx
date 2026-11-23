@@ -387,6 +387,7 @@ export function TripCopilotBar({
         <button
           type="submit"
           disabled={disabled || busy || !prompt.trim()}
+          aria-label={busy ? "Applying trip update" : "Apply trip update"}
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition-colors disabled:opacity-40"
         >
           {busy ? (

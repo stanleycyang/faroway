@@ -174,14 +174,14 @@ const ALL_17_PARTNER_CLICKS: Array<{
   {
     partner: "expedia",
     url: "https://www.expedia.com/Tokyo-Hotels.h1.Hotel-Information?afflid=lid1",
-    expectedParam: "affcid",
+    expectedParam: "pubref",
     preserved: { afflid: "lid1" },
     itemType: "hotel",
   },
   {
     partner: "safetywing",
     url: "https://safetywing.com/nomad-insurance?ambassador=faroway",
-    expectedParam: "referenceID",
+    expectedParam: "click_id",
     preserved: { ambassador: "faroway" },
     itemType: "activity",
   },

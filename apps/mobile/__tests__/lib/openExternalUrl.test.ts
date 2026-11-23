@@ -1,14 +1,19 @@
 jest.mock('react-native', () => ({
   Alert: { alert: jest.fn() },
+  Linking: { openURL: jest.fn() },
 }));
 
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn(),
 }));
 
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { isSafeHttpsUrl, openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import {
+  isSafeHttpsUrl,
+  openInAppBrowserWithFallback,
+  openSafeHttpsUrl,
+} from '../../lib/openExternalUrl';
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -58,8 +63,23 @@ describe('openSafeHttpsUrl', () => {
     );
   });
 
-  it('catches browser errors and surfaces a friendly fallback alert', async () => {
+  it('falls back to Linking.openURL when WebBrowser returns locked or throws', async () => {
+    (WebBrowser.openBrowserAsync as jest.Mock).mockResolvedValueOnce({ type: 'locked' });
+    (Linking.openURL as jest.Mock).mockResolvedValueOnce(undefined);
+
+    await openInAppBrowserWithFallback('https://www.viator.com/tours/Paris');
+    expect(Linking.openURL).toHaveBeenCalledWith('https://www.viator.com/tours/Paris');
+
+    (WebBrowser.openBrowserAsync as jest.Mock).mockRejectedValueOnce(new Error('No Custom Tabs'));
+    (Linking.openURL as jest.Mock).mockResolvedValueOnce(undefined);
+
+    await openInAppBrowserWithFallback('https://www.stay22.com/embed/gm?aid=1');
+    expect(Linking.openURL).toHaveBeenLastCalledWith('https://www.stay22.com/embed/gm?aid=1');
+  });
+
+  it('catches browser errors and surfaces a friendly fallback alert when both browser and Linking fail', async () => {
     (WebBrowser.openBrowserAsync as jest.Mock).mockRejectedValueOnce(new Error('No browser'));
+    (Linking.openURL as jest.Mock).mockRejectedValueOnce(new Error('No handler'));
     const opened = await openSafeHttpsUrl('https://faroway.ai/support', {
       fallbackTitle: 'Could not open support',
       fallbackMessage: 'Please try again later.',

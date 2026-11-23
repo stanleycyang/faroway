@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Currency Converter | Faroway",
     description:
-      "Free travel currency converter with tips for 14 destinations.",
+      "Free travel currency converter with tips for 42 destinations.",
     url: "/tools/currency-converter",
   },
 };

@@ -49,7 +49,8 @@ export function buildTravelpayoutsLink(params: {
     });
   }
 
-  if (!marker) {
+  const programId = params.programId?.trim();
+  if (!marker || !programId || !/^\d+$/.test(programId)) {
     return finalizeAffiliateLink({
       partner: "travelpayouts",
       label,
@@ -68,10 +69,7 @@ export function buildTravelpayoutsLink(params: {
     tpUrl.searchParams.set("trs", trs);
   }
 
-  const programId = params.programId?.trim();
-  if (programId) {
-    tpUrl.searchParams.set("p", programId);
-  }
+  tpUrl.searchParams.set("p", programId);
 
   tpUrl.searchParams.set("u", parsedTarget.toString());
 

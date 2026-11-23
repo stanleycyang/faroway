@@ -48,9 +48,22 @@ export interface TripResponse {
   itinerary: GeneratedItinerary | null;
 }
 
+const itineraryDaysSchema = z.preprocess((val) => {
+  if (val == null) return [];
+  if (typeof val === "string") {
+    try {
+      const parsed: unknown = JSON.parse(val);
+      return Array.isArray(parsed) ? parsed : val;
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}, z.array(z.unknown()));
+
 const itineraryJoinSchema = z
   .object({
-    days: z.array(z.unknown()),
+    days: itineraryDaysSchema,
     overview: z.string().nullable().optional(),
     total_cost: z.unknown().nullable().optional(),
     packing_list: z.array(z.string()).nullable().optional(),
@@ -98,7 +111,7 @@ const tripRowSchema = z
     dietary_restrictions: z.array(z.string()).nullable().optional(),
     mobility_needs: z.string().nullable().optional(),
     vibes: z.array(z.string()).nullable().optional(),
-    status: tripStatusSchema.optional(),
+    status: tripStatusSchema.nullable().optional(),
     search_id: z.string().nullable().optional(),
     plan_revision_id: z.string().nullable().optional(),
     is_shared: z.boolean().nullable().optional(),

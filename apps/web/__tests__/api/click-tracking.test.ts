@@ -216,7 +216,7 @@ describe("POST /api/track/click", () => {
     {
       partner: "expedia",
       url: "https://www.expedia.com/Hotel-Search?destination=Tokyo",
-      expectedParam: "affcid=click_p1",
+      expectedParam: "pubref=click_p1",
     },
     {
       partner: "safetywing",
@@ -356,6 +356,10 @@ describe("POST /api/track/click", () => {
     "https://tp.media/r?marker=12345&p=4110&u=javascript%3Aalert(1)",
     "https://tp.media/r?marker=12345&p=4110&u=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data",
     "https://tp.st/r?marker=12345&u=https%3A%2F%2Fevil.com%2Fphish",
+    "https://tp.st/abc123",
+    "https://tp.media/r?marker=12345&p=4110",
+    "https://tp.media/r?marker=12345&p=4110&U=https%3A%2F%2Fevil.com%2Fphish",
+    "https://tp.media/click?shmarker=123&custom_url=https%3A%2F%2Fevil.com",
     "https://tp.media/r?marker=12345&u=https%3A%2F%2Ftp.media%2Fr%3Fu%3Dhttps%253A%252F%252Fevil.com",
     "https://tp.media/r?marker=12345&u=https%3A%2F%2Fwww.klook.com&u=https%3A%2F%2Fevil.com",
   ])("rejects unsafe or disallowed URL: %s", async (badUrl) => {
@@ -518,5 +522,22 @@ describe("POST /api/track/click", () => {
     expect(mocks.insert).toHaveBeenLastCalledWith(
       expect.objectContaining({ user_id: "user-123", trip_id: null }),
     );
+  });
+
+  it("rejects malformed or overly long clickId values", async () => {
+    for (const badClickId of ["bad click id", "clk/../../1", "a".repeat(65)]) {
+      const response = await POST(
+        makeRequest({
+          clickId: badClickId,
+          itemType: "activity",
+          itemId: "act-1",
+          itemName: "Tour",
+          affiliatePartner: "viator",
+          affiliateUrl: "https://www.viator.com/tours/tokyo",
+        }),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 });

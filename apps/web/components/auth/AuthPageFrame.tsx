@@ -15,7 +15,11 @@ export function AuthPageFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen flex items-center justify-center bg-paper px-4 py-12"
+    >
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
@@ -38,7 +42,7 @@ export function AuthPageFrame({
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }
 

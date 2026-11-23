@@ -53,6 +53,12 @@ export default async function SharedTripPage({ params }: SharedTripPageProps) {
     trackingId: "shared_trip",
   });
 
+  const rawOpenTableAid = process.env.OPENTABLE_AFFILIATE_ID?.trim();
+  const openTableAid =
+    rawOpenTableAid && /^[A-Za-z0-9_-]{1,64}$/.test(rawOpenTableAid)
+      ? rawOpenTableAid
+      : undefined;
+
   return (
     <SharedTripView
       destination={trip.destination}
@@ -79,6 +85,7 @@ export default async function SharedTripPage({ params }: SharedTripPageProps) {
       essentials={essentials}
       hotelPartnerLinks={hotelPartnerLinks}
       flightFallbackLinks={flightFallbackLinks}
+      openTableAid={openTableAid}
     />
   );
 }

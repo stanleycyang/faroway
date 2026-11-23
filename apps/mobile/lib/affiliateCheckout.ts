@@ -5,8 +5,10 @@ import {
   itemTypeForAffiliatePartner as sharedItemTypeForAffiliatePartner,
   normalizeAffiliatePartner,
   resolveAffiliatePartnerByUrl,
+  type AffiliatePartnerId,
 } from '@faroway/constants';
 import { isAllowedAffiliateUrl, openAffiliateLink, type TrackClickParams } from '../services/api';
+import type { TripEssentialKey, TripEssentialsMap } from './tripTypes';
 import { hapticFeedback } from '../utils/haptics';
 
 interface CheckoutCopyInput {
@@ -23,34 +25,103 @@ export interface ConfirmAffiliateOpenParams extends TrackClickParams {
 
 export interface TripEssentialOption {
   id: string;
+  key: TripEssentialKey;
   title: string;
   subtitle: string;
-  partner: 'airalo' | 'safetywing';
+  partner: AffiliatePartnerId;
   partnerLabel: string;
   url: string;
-  icon: 'cellular-outline' | 'shield-checkmark-outline';
+  icon:
+    | 'cellular-outline'
+    | 'shield-checkmark-outline'
+    | 'car-outline'
+    | 'document-text-outline'
+    | 'card-outline';
+  disclosure: string;
 }
 
-export const TRIP_ESSENTIALS: readonly TripEssentialOption[] = [
+const ESSENTIAL_DISPLAY_ORDER: readonly TripEssentialKey[] = [
+  'esim',
+  'insurance',
+  'carRental',
+  'visa',
+  'fx',
+];
+
+const ESSENTIAL_META: Record<
+  TripEssentialKey,
   {
-    id: 'essential-airalo-esim',
+    id: string;
+    title: string;
+    subtitle: string;
+    icon: TripEssentialOption['icon'];
+  }
+> = {
+  esim: {
+    id: 'essential-esim',
     title: 'Travel eSIM data',
     subtitle: 'Local data plans before you land',
-    partner: 'airalo',
-    partnerLabel: 'Airalo',
-    url: 'https://www.airalo.com/',
     icon: 'cellular-outline',
   },
-  {
-    id: 'essential-safetywing-insurance',
+  insurance: {
+    id: 'essential-insurance',
     title: 'Travel medical coverage',
     subtitle: 'Flexible trip & medical insurance',
-    partner: 'safetywing',
-    partnerLabel: 'SafetyWing',
-    url: 'https://safetywing.com/nomad-insurance',
     icon: 'shield-checkmark-outline',
   },
-];
+  carRental: {
+    id: 'essential-car-rental',
+    title: 'Compare rental cars',
+    subtitle: 'Flexible pickup for your trip dates',
+    icon: 'car-outline',
+  },
+  visa: {
+    id: 'essential-visa',
+    title: 'Entry & visa check',
+    subtitle: 'Verify passport and entry rules',
+    icon: 'document-text-outline',
+  },
+  fx: {
+    id: 'essential-fx',
+    title: 'Travel money & FX',
+    subtitle: 'Low-fee multi-currency spending abroad',
+    icon: 'card-outline',
+  },
+};
+
+/**
+ * Convert server-built `GET /api/trips/[id]` essentials into renderable partner options.
+ * Strictly renders only configured, allowlisted HTTPS URLs — never bare unmonetized URLs.
+ */
+export function resolveTripEssentials(essentials?: TripEssentialsMap): TripEssentialOption[] {
+  if (!essentials || typeof essentials !== 'object') return [];
+  const options: TripEssentialOption[] = [];
+
+  for (const key of ESSENTIAL_DISPLAY_ORDER) {
+    const entry = essentials[key];
+    if (!entry || entry.configured !== true) continue;
+    const url = typeof entry.url === 'string' ? entry.url.trim() : '';
+    if (!url || !isAllowedAffiliateUrl(url)) continue;
+
+    const partner = normalizeAffiliatePartner(entry.partner) ?? resolveAffiliatePartnerByUrl(url);
+    if (!partner) continue;
+
+    const meta = ESSENTIAL_META[key];
+    options.push({
+      id: `${meta.id}-${partner}`,
+      key,
+      title: meta.title,
+      subtitle: entry.label?.trim() || meta.subtitle,
+      partner,
+      partnerLabel: sharedFormatAffiliatePartnerName(partner),
+      url,
+      icon: meta.icon,
+      disclosure: entry.disclosure?.trim() || AFFILIATE_DISCLOSURE_SHORT,
+    });
+  }
+
+  return options;
+}
 
 export function itemTypeForAffiliateActivityType(
   activityType: string

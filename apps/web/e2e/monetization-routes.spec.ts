@@ -134,7 +134,7 @@ test.describe("POST /api/track/click", () => {
         partner: "safetywing",
         url: "https://safetywing.com/nomad-insurance?ambassador=faroway",
         itemType: "activity",
-        expectedSubIdParam: "referenceID",
+        expectedSubIdParam: "click_id",
         expectUtm: true,
       },
       {
@@ -570,6 +570,38 @@ test.describe("POST /api/track/conversion", () => {
       });
       expect(res.status()).toBe(400);
     }
+
+    const state = (await (
+      await request.get(`${FIXTURE_URL}/fixture/state`)
+    ).json()) as { affiliateConversions: unknown[] };
+    expect(state.affiliateConversions).toHaveLength(0);
+  });
+
+  test("returns 429 when rate limiter rejects /api/track/conversion", async ({
+    request,
+  }) => {
+    await request.post(`${FIXTURE_URL}/fixture/rate-limit`, {
+      data: { allowed: false, remaining: 0, reset_in_ms: 30_000 },
+    });
+
+    const raw = JSON.stringify({
+      click_id: "clk_conv_rl",
+      partner: "viator",
+      order_id: "ORD-RL-1",
+      booking_value: 100,
+      commission_value: 8,
+      currency: "USD",
+      status: "confirmed",
+    });
+    const limited = await request.post("/api/track/conversion", {
+      headers: {
+        "Content-Type": "application/json",
+        "x-webhook-signature": signWebhook(WEBHOOK_SECRETS.viator, raw),
+      },
+      data: raw,
+    });
+    expect(limited.status()).toBe(429);
+    expect((await limited.json()).error).toBe("Too many requests");
 
     const state = (await (
       await request.get(`${FIXTURE_URL}/fixture/state`)

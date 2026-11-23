@@ -77,7 +77,13 @@ export function buildTiqetsActivitySearchUrl(params: {
     ? `${params.query.trim()} ${params.destination.trim()}`
     : params.destination.trim();
 
-  if (!q || !isTravelpayoutsConfigured()) {
+  const programId = envTrim("TRAVELPAYOUTS_TIQETS_PROGRAM_ID");
+  if (
+    !q ||
+    !isTravelpayoutsConfigured() ||
+    !programId ||
+    !/^\d+$/.test(programId)
+  ) {
     return finalizeAffiliateLink({
       partner: "travelpayouts",
       label: "Browse museum tickets on Tiqets",
@@ -93,7 +99,7 @@ export function buildTiqetsActivitySearchUrl(params: {
 
   return buildTravelpayoutsLink({
     targetUrl: target.toString(),
-    programId: envTrim("TRAVELPAYOUTS_TIQETS_PROGRAM_ID"),
+    programId,
     subId: params.trackingId,
     label: "Browse museum tickets on Tiqets",
     vertical: "activities",

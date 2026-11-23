@@ -16,10 +16,8 @@ vi.mock("@/components/trips/ViatorContentPolicy", () => ({
   useViatorContentEnabled: () => true,
 }));
 vi.mock("next/image", () => ({
-  // eslint-disable-next-line @next/next/no-img-element
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    <img {...props} alt={props.alt ?? ""} />
-  ),
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) =>
+    React.createElement("img", { ...props, alt: props.alt ?? "" }),
 }));
 vi.mock("next/link", () => ({
   default: ({
@@ -137,7 +135,9 @@ describe("SharedTripView monetization and brand polish (Feature #15)", () => {
   });
 
   it("never calls owner /api/trips/[id]/checkout and tracks shared clicks via /api/track/click", async () => {
-    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    const fetchMock = vi.fn<
+      (url: string, init?: RequestInit) => Promise<Response>
+    >(async (url) => {
       if (url.includes("/reactions")) {
         return new Response(JSON.stringify({ counts: {}, persisted: true }), {
           status: 200,

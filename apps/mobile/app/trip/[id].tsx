@@ -49,6 +49,7 @@ import { RatingPrompt } from '../../components/RatingPrompt';
 import { shareOwnedTrip, revokeOwnedTripShare } from '../../lib/tripSharing';
 import { useUserStore } from '../../stores/userStore';
 import { colors, borderRadius, shadows, fontFamilies, bookingButtons } from '../../constants/theme';
+import { WEB_BASE_URL } from '../../constants/api';
 import { hapticFeedback } from '../../utils/haptics';
 import { useTrips } from '../../hooks/useTrips';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
@@ -56,12 +57,14 @@ import { USE_NATIVE_DRIVER } from '../../lib/animation';
 import { reviewSavedTripBooking } from '../../lib/savedTripBooking';
 import { isAllowedAffiliateUrl, openAffiliateLink } from '../../services/api';
 import {
-  TRIP_ESSENTIALS,
   formatAffiliatePartnerName,
   getBookableItemContextLabel,
   itemTypeForAffiliateActivityType,
+  itemTypeForAffiliatePartner,
   resolveAffiliatePartnerForItem,
+  resolveTripEssentials,
   type ConfirmAffiliateOpenParams,
+  type TripEssentialOption,
 } from '../../lib/affiliateCheckout';
 import { AffiliateHandoffSheet } from '../../components/trip/AffiliateHandoffSheet';
 import { formatTripDate, formatTripTime } from '../../lib/tripDate';
@@ -78,7 +81,7 @@ import {
   type CopilotActionType,
 } from '../../lib/tripCompanion';
 import type { TripDay } from '../../lib/itineraryTypes';
-import { isSafeHttpsUrl, openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import { openInAppBrowserWithFallback, openSafeHttpsUrl } from '../../lib/openExternalUrl';
 import { logger } from '../../lib/logger';
 
 interface BookingHandoffContextValue {
@@ -102,14 +105,12 @@ const useBookingHandoff = () => useContext(BookingHandoffContext);
 const HEADER_HEIGHT = 300;
 
 /**
- * Helper function to open URLs using expo-web-browser
+ * Helper function to open URLs using expo-web-browser with Linking.openURL fallback
+ * when WebBrowser reports `{ type: 'locked' }` or Android lacks Custom Tabs.
  */
 const openURL = async (url: string) => {
-  if (!isSafeHttpsUrl(url)) {
-    throw new Error('Blocked unsafe external URL');
-  }
-  await WebBrowser.openBrowserAsync(url, {
-    presentationStyle: WebBrowser.WebBrowserPresentationStyle.AUTOMATIC,
+  await openInAppBrowserWithFallback(url, {
+    presentationStyle: WebBrowser.WebBrowserPresentationStyle?.AUTOMATIC,
     controlsColor: colors.action.primary,
   });
 };
@@ -519,11 +520,13 @@ function BookingsSheet({
   visible,
   onClose,
   bookableItems,
+  essentials,
   costReferences,
 }: {
   visible: boolean;
   onClose: () => void;
   bookableItems: { activity: Activity; dayNumber: number }[];
+  essentials: TripEssentialOption[];
   costReferences: string[];
 }) {
   const { tripId, openingHandoff, confirmHandoff, fallbackReview } = useBookingHandoff();
@@ -531,12 +534,24 @@ function BookingsSheet({
   const [pendingSheetHandoff, setPendingSheetHandoff] = useState<ConfirmAffiliateOpenParams | null>(
     null
   );
+  const pendingFallbackReviewRef = useRef(false);
+
+  const flushPendingFallbackReview = useCallback(() => {
+    if (!pendingFallbackReviewRef.current) return;
+    pendingFallbackReviewRef.current = false;
+    fallbackReview();
+  }, [fallbackReview]);
 
   useEffect(() => {
-    if (!visible) setPendingSheetHandoff(null);
-  }, [visible]);
+    if (!visible) {
+      setPendingSheetHandoff(null);
+      if (Platform.OS !== 'ios' && pendingFallbackReviewRef.current) {
+        flushPendingFallbackReview();
+      }
+    }
+  }, [visible, flushPendingFallbackReview]);
 
-  const startInlineHandoff = (params: ConfirmAffiliateOpenParams) => {
+  const startInlineHandoff = useCallback((params: ConfirmAffiliateOpenParams) => {
     if (!isAllowedAffiliateUrl(params.affiliateUrl)) {
       hapticFeedback.warning();
       Alert.alert(
@@ -547,7 +562,7 @@ function BookingsSheet({
     }
     hapticFeedback.light();
     setPendingSheetHandoff(params);
-  };
+  }, []);
 
   const handleRequestClose = () => {
     if (openingHandoff) return;
@@ -572,8 +587,9 @@ function BookingsSheet({
 
     const handleBook = () => {
       if (!activity.bookingUrl || !isAllowedAffiliateUrl(activity.bookingUrl)) {
+        // Defer fallback Alert until after Modal dismissal completes to avoid iOS UIKit modal/alert race.
+        pendingFallbackReviewRef.current = true;
         onClose();
-        fallbackReview();
         return;
       }
       startInlineHandoff({
@@ -586,7 +602,7 @@ function BookingsSheet({
         price: activity.estimatedCost?.amount,
         currency: activity.estimatedCost?.currency,
         priceLabel: activity.price,
-        source: 'itinerary',
+        source: 'booking_checklist',
       });
     };
 
@@ -617,12 +633,72 @@ function BookingsSheet({
     );
   };
 
+  const listHeader = useMemo(
+    () =>
+      costReferences.length ? (
+        <View style={{ marginBottom: 20 }}>
+          <Text style={styles.sheetItemTitle}>Known price references</Text>
+          {costReferences.map((reference) => (
+            <Text key={reference} style={styles.sheetItemPrice}>
+              {reference}
+            </Text>
+          ))}
+          <Text style={styles.sheetReferenceNote}>
+            Partial estimates, kept in their original currencies. These aren’t a total for your
+            travel party. Check final prices, taxes, and availability with each partner.
+          </Text>
+        </View>
+      ) : null,
+    [costReferences]
+  );
+
+  const listFooter = useMemo(
+    () =>
+      essentials.length > 0 ? (
+        <View style={styles.sheetEssentialsSection}>
+          <Text style={styles.sheetEssentialsTitle}>Trip essentials</Text>
+          {essentials.map((essential) => (
+            <View key={essential.id} style={styles.sheetEssentialRow}>
+              <View style={styles.sheetEssentialInfo}>
+                <Text style={styles.sheetItemTitle}>{essential.title}</Text>
+                <Text style={styles.sheetItemPrice}>
+                  {essential.subtitle} · {essential.partnerLabel}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.sheetItemButton}
+                onPress={() => {
+                  startInlineHandoff({
+                    itemType: itemTypeForAffiliatePartner(essential.partner),
+                    itemId: essential.id,
+                    itemName: essential.title,
+                    affiliatePartner: essential.partner,
+                    affiliateUrl: essential.url,
+                    tripId,
+                    source: 'booking_checklist',
+                  });
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${essential.title} via ${essential.partnerLabel}`}
+              >
+                <Text style={styles.sheetItemButtonText}>{essential.partnerLabel}</Text>
+                <Ionicons name="open-outline" size={14} color="#fff" />
+              </TouchableOpacity>
+            </View>
+          ))}
+          <Text style={styles.sheetEssentialsDisclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
+        </View>
+      ) : null,
+    [essentials, startInlineHandoff, tripId]
+  );
+
   return (
     <Modal
       visible={visible}
       animationType={reduceMotion ? 'none' : 'slide'}
       presentationStyle="pageSheet"
       onRequestClose={handleRequestClose}
+      onDismiss={flushPendingFallbackReview}
     >
       <SafeAreaView edges={['top']} style={styles.sheetContainer}>
         <View style={styles.sheetHeader}>
@@ -645,57 +721,8 @@ function BookingsSheet({
         <Text style={styles.sheetDisclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
         <FlatList
           data={bookableItems}
-          ListHeaderComponent={() =>
-            costReferences.length ? (
-              <View style={{ marginBottom: 20 }}>
-                <Text style={styles.sheetItemTitle}>Known price references</Text>
-                {costReferences.map((reference) => (
-                  <Text key={reference} style={styles.sheetItemPrice}>
-                    {reference}
-                  </Text>
-                ))}
-                <Text style={styles.sheetReferenceNote}>
-                  Partial estimates, kept in their original currencies. These aren’t a total for
-                  your travel party. Check final prices, taxes, and availability with each partner.
-                </Text>
-              </View>
-            ) : null
-          }
-          ListFooterComponent={() => (
-            <View style={styles.sheetEssentialsSection}>
-              <Text style={styles.sheetEssentialsTitle}>Trip essentials</Text>
-              {TRIP_ESSENTIALS.map((essential) => (
-                <View key={essential.id} style={styles.sheetEssentialRow}>
-                  <View style={styles.sheetEssentialInfo}>
-                    <Text style={styles.sheetItemTitle}>{essential.title}</Text>
-                    <Text style={styles.sheetItemPrice}>
-                      {essential.subtitle} · {essential.partnerLabel}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.sheetItemButton}
-                    onPress={() => {
-                      startInlineHandoff({
-                        itemType: 'activity',
-                        itemId: essential.id,
-                        itemName: essential.title,
-                        affiliatePartner: essential.partner,
-                        affiliateUrl: essential.url,
-                        tripId,
-                        source: 'itinerary',
-                      });
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${essential.title} via ${essential.partnerLabel}`}
-                  >
-                    <Text style={styles.sheetItemButtonText}>{essential.partnerLabel}</Text>
-                    <Ionicons name="open-outline" size={14} color="#fff" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-              <Text style={styles.sheetEssentialsDisclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
-            </View>
-          )}
+          ListHeaderComponent={listHeader}
+          ListFooterComponent={listFooter}
           renderItem={renderBookableItem}
           keyExtractor={(item) => item.activity.id}
           contentContainerStyle={styles.sheetList}
@@ -791,6 +818,7 @@ function TripDetailSession({ id }: { id: string | undefined }) {
   );
 
   const bookableItems = useMemo(() => (trip ? collectBookingOptions(trip) : []), [trip]);
+  const tripEssentials = useMemo(() => resolveTripEssentials(trip?.essentials), [trip?.essentials]);
 
   const bookableCount = bookableItems.length;
 
@@ -1344,6 +1372,7 @@ function TripDetailSession({ id }: { id: string | undefined }) {
                   scheduleShiftMinutes={scheduleShiftMinutes}
                   onShiftSchedule={setScheduleShiftMinutes}
                   onSelectActiveDay={setSelectedDay}
+                  onStartHandoff={handleStartHandoff}
                   onTriggerRainSwap={(targetDayNum) => {
                     const idx = trip.days.findIndex((d) => d.dayNumber === targetDayNum);
                     if (idx >= 0) setSelectedDay(idx);
@@ -1545,7 +1574,7 @@ function TripDetailSession({ id }: { id: string | undefined }) {
                   accessibilityRole="button"
                   accessibilityLabel="Report an issue with this itinerary"
                   style={{ minHeight: 44, justifyContent: 'center' }}
-                  onPress={() => void openSafeHttpsUrl('https://faroway.ai/support')}
+                  onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/support`)}
                 >
                   <Text
                     style={{
@@ -1644,6 +1673,7 @@ function TripDetailSession({ id }: { id: string | undefined }) {
           visible={showBookingsSheet}
           onClose={() => setShowBookingsSheet(false)}
           bookableItems={bookableItems}
+          essentials={tripEssentials}
           costReferences={costReferences}
         />
 

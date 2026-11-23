@@ -70,7 +70,7 @@ function RootLayoutNav() {
           flex: 1,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#ffffff',
+          backgroundColor: '#FAF8F3',
         }}
       >
         <ActivityIndicator size="large" color="#C03A31" />
@@ -86,7 +86,7 @@ function RootLayoutNav() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#ffffff' },
+          contentStyle: { backgroundColor: '#FAF8F3' },
           animation: reduceMotion ? 'none' : 'slide_from_right',
           animationDuration: reduceMotion ? 0 : 300,
         }}

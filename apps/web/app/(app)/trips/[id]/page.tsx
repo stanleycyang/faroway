@@ -69,6 +69,12 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
       })
     : undefined;
 
+  const rawOpenTableAid = process.env.OPENTABLE_AFFILIATE_ID?.trim();
+  const openTableAid =
+    rawOpenTableAid && /^[A-Za-z0-9_-]{1,64}$/.test(rawOpenTableAid)
+      ? rawOpenTableAid
+      : undefined;
+
   return (
     <TripDetailClient
       key={`${user.id}:${id}`}
@@ -82,6 +88,7 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
       essentials={essentials}
       hotelPartnerLinks={hotelPartnerLinks}
       flightFallbackLinks={flightFallbackLinks}
+      openTableAid={openTableAid}
     />
   );
 }

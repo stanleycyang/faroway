@@ -421,6 +421,14 @@ export default function CreateTripScreen() {
     requirementsValid &&
     !airportCodeError &&
     !flightOriginMissing;
+  const submitBlockerMessage =
+    formatMissingTripRequirements(missingRequirements) ||
+    airportCodeError ||
+    (flightOriginMissing
+      ? 'Add a departure city or 3-letter airport code to include flight options'
+      : !requirementsValid
+        ? 'Review dietary and access needs before generating'
+        : '');
 
   const handleContinue = () => {
     if (!canProceed) {
@@ -923,12 +931,12 @@ export default function CreateTripScreen() {
 
           {/* Continue Button */}
           <View style={styles.bottomBar}>
-            {!canProceed ? (
+            {!canProceed && submitBlockerMessage ? (
               <Text
                 accessibilityLiveRegion="polite"
                 style={{ textAlign: 'center', color: colors.surface[600], marginBottom: 8 }}
               >
-                {formatMissingTripRequirements(missingRequirements)}
+                {submitBlockerMessage}
               </Text>
             ) : null}
             <Button
@@ -937,9 +945,7 @@ export default function CreateTripScreen() {
               disabled={!canProceed}
               size="lg"
               fullWidth
-              accessibilityHint={
-                canProceed ? undefined : formatMissingTripRequirements(missingRequirements)
-              }
+              accessibilityHint={canProceed ? undefined : submitBlockerMessage || undefined}
             />
           </View>
 

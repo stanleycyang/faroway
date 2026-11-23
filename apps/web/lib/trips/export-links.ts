@@ -43,7 +43,9 @@ export function sanitizeExportAffiliateUrl(
   medium: "export_ics" | "export_txt" = "export_ics",
 ): string | undefined {
   if (typeof rawUrl !== "string") return undefined;
-  const cleaned = rawUrl.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  // Reject control characters before any normalization rather than silently repairing them.
+  if (/[\u0000-\u001F\u007F]/.test(rawUrl)) return undefined;
+  const cleaned = rawUrl.trim();
   if (!cleaned || !isAllowedAffiliateUrl(cleaned)) return undefined;
 
   let parsed: URL;
@@ -88,10 +90,17 @@ export function sanitizeExportEssentials(
     if (
       !item ||
       typeof item.label !== "string" ||
-      !item.label.trim() ||
-      typeof item.category !== "string" ||
-      !item.category.trim()
+      typeof item.category !== "string"
     ) {
+      continue;
+    }
+    const cleanLabel = item.label
+      .replace(/[\u0000-\u001F\u007F]+/g, " ")
+      .trim();
+    const cleanCategory = item.category
+      .replace(/[\u0000-\u001F\u007F]+/g, " ")
+      .trim();
+    if (!cleanLabel || !cleanCategory) {
       continue;
     }
     const safeUrl = sanitizeExportAffiliateUrl(item.url, medium);
@@ -100,8 +109,8 @@ export function sanitizeExportEssentials(
       continue;
     }
     results.push({
-      label: item.label.trim(),
-      category: item.category.trim(),
+      label: cleanLabel,
+      category: cleanCategory,
       url: safeUrl,
     });
   }

@@ -21,9 +21,10 @@ jest.mock('expo-web-browser', () => ({
 jest.mock('../../utils/haptics', () => ({
   hapticFeedback: { light: jest.fn(), warning: jest.fn(), selection: jest.fn() },
 }));
-jest.mock('../../services/api', () => ({
-  isAllowedAffiliateUrl: jest.fn((url: string) => url.startsWith('https://')),
-}));
+jest.mock('../../services/api', () => {
+  const { isAllowedAffiliateUrl } = jest.requireActual('@faroway/constants');
+  return { isAllowedAffiliateUrl };
+});
 jest.mock('../../hooks/useReduceMotion', () => ({
   useReduceMotion: () => mockReduceMotion,
 }));
@@ -128,8 +129,10 @@ describe('AffiliateHandoffSheet', () => {
 
     const continueBtn = tree.root.findByProps({ accessibilityLabel: 'Continue to Viator' });
     const notNowBtn = tree.root.findByProps({ accessibilityLabel: 'Not now' });
+    const closeBtn = tree.root.findByProps({ accessibilityLabel: 'Close partner handoff' });
     expect(continueBtn.props.disabled).toBe(true);
     expect(notNowBtn.props.disabled).toBe(true);
+    expect(closeBtn.props.disabled).toBe(true);
     expect(
       tree.root.findAllByType('ActivityIndicator' as unknown as React.ComponentType)
     ).toHaveLength(1);

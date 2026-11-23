@@ -33,6 +33,7 @@ import { useTripCheckout } from "./TripCheckoutContext";
 import { AffiliateDisclosure } from "@/components/affiliates/AffiliateDisclosure";
 import { TrackedAffiliateButton } from "@/components/affiliates/TrackedAffiliateButton";
 import { useAffiliateTracking } from "@/components/affiliates/AffiliateTrackingContext";
+import { parameterizeHotelUrl } from "@/components/affiliates/partner-url-helpers";
 import { useViatorContentEnabled } from "./ViatorContentPolicy";
 import { canDisplayViatorContent } from "@/lib/affiliates/viator-policy";
 import React, { useMemo, useState } from "react";
@@ -345,12 +346,28 @@ export function ItineraryDay({
     ? formatAffiliatePartnerName(hotelPartner)
     : "Partner";
   const hotelPrice = readPrice(hotel?.pricePerNight, hotel?.currency);
-  const fallbackHotelLink =
-    !hotel?.affiliateUrl &&
+  const rawFallbackHotelLink =
+    !hasAllowedHotelUrl &&
     affiliateCtx?.hotelPartnerLinks?.primary?.url &&
     isAllowedAffiliateUrl(affiliateCtx.hotelPartnerLinks.primary.url)
       ? affiliateCtx.hotelPartnerLinks.primary
       : null;
+  const parameterizedFallbackHotel =
+    rawFallbackHotelLink && hotel?.name
+      ? parameterizeHotelUrl(
+          rawFallbackHotelLink.url,
+          hotel.name,
+          affiliateCtx?.destination,
+        )
+      : null;
+  const fallbackHotelLink = rawFallbackHotelLink
+    ? {
+        ...rawFallbackHotelLink,
+        url: parameterizedFallbackHotel?.url ?? rawFallbackHotelLink.url,
+        partner:
+          parameterizedFallbackHotel?.partner ?? rawFallbackHotelLink.partner,
+      }
+    : null;
 
   const transportId = (transport as { id?: string } | undefined)?.id;
   const isReturnLeg = Boolean(transportId?.endsWith("__return"));
@@ -834,7 +851,7 @@ export function ItineraryDay({
                   </div>
                   <AffiliateDisclosure className="text-xs text-[#EFF5F3]/90" />
                 </div>
-              ) : !transport.affiliateUrl && flightFallbackLinks.length > 0 ? (
+              ) : !hasAllowedTransportUrl && flightFallbackLinks.length > 0 ? (
                 <div className="mt-4 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {flightFallbackLinks.slice(0, 2).map((link) => {

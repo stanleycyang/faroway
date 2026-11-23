@@ -234,7 +234,7 @@ test("ActivityCard opens Viator consent modal with FTC disclosure and renders sa
   await expect(dialog).toContainText("Louvre Museum Guided Tour");
   await expect(dialog).toContainText("Opens Viator in a new tab");
   await expect(dialog).toContainText(
-    "We may earn a commission at no extra cost to you.",
+    /(?:We|Faroway) may earn a commission.*no extra cost to you\./i,
   );
 });
 
@@ -420,7 +420,20 @@ test("FeaturedHotelCard and FlightLeg render truthful estimates and expired flig
   );
 });
 
-test("Continue to Viator 200 happy-path handoff navigates with campaign=checkout-attemptId", async ({
+async function clickAndExpectPopupUrl(
+  page: Page,
+  clickAction: () => Promise<void>,
+  expectedUrl: RegExp,
+) {
+  const popupPromise = page.waitForEvent("popup");
+  await clickAction();
+  const popup = await popupPromise;
+  await expect.poll(() => popup.url()).toMatch(expectedUrl);
+  await popup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
+}
+
+test("Continue to Viator 200 happy-path handoff opens new tab with campaign=checkout-attemptId", async ({
   page,
 }) => {
   const { checkoutPosts } = await setupRoutes(page);
@@ -428,6 +441,8 @@ test("Continue to Viator 200 happy-path handoff navigates with campaign=checkout
   await page.getByRole("button", { name: "Review on Viator" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+
+  const popupPromise = page.waitForEvent("popup");
   await dialog.getByRole("button", { name: "Continue to Viator" }).click();
 
   await expect.poll(() => checkoutPosts.length).toBe(1);
@@ -439,9 +454,36 @@ test("Continue to Viator 200 happy-path handoff navigates with campaign=checkout
     activityId: "activity_v_123P1",
     date: "2099-06-01",
   });
+  const popup = await popupPromise;
+  await expect
+    .poll(() => popup.url())
+    .toMatch(
+      new RegExp(
+        `^https://www\\.viator\\.com/tours/Paris/Walk/d479-123P1.*campaign=checkout-${postedAttemptId}`,
+      ),
+    );
+  await popup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
+});
+
+test("popup-blocked (window.open = () => null) falls back to same-tab navigation with campaign=checkout-attemptId", async ({
+  page,
+}) => {
+  const { checkoutPosts } = await setupRoutes(page);
+
+  await page.evaluate(() => {
+    window.open = (() => null) as typeof window.open;
+  });
+
+  await page.getByRole("button", { name: "Review on Viator" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Continue to Viator" }).click();
+
+  await expect.poll(() => checkoutPosts.length).toBe(1);
   await expect(page).toHaveURL(
     new RegExp(
-      `^https://www\\.viator\\.com/tours/Paris/Walk/d479-123P1.*campaign=checkout-${postedAttemptId}`,
+      `^https://www\\.viator\\.com/tours/Paris/Walk/d479-123P1.*campaign=checkout-${checkoutPosts[0].attemptId}`,
     ),
   );
 });
@@ -482,13 +524,14 @@ test("canResume=true Review step opens resume warning and reuses saved attemptId
   await expect(dialog).toContainText(
     "Already paid? Check Viator’s confirmation email before continuing.",
   );
-  await dialog.getByRole("button", { name: "Continue to Viator" }).click();
+  await clickAndExpectPopupUrl(
+    page,
+    () => dialog.getByRole("button", { name: "Continue to Viator" }).click(),
+    new RegExp(`campaign=checkout-${savedAttemptId}`),
+  );
 
   await expect.poll(() => checkoutPosts.length).toBe(1);
   expect(checkoutPosts[0].attemptId).toBe(savedAttemptId);
-  await expect(page).toHaveURL(
-    new RegExp(`campaign=checkout-${savedAttemptId}`),
-  );
 });
 
 test("enabled=false disables checkout triggers and saved resume actions", async ({
@@ -544,11 +587,57 @@ test("failed 503 checkout followed by 200 retry preserves the exact same attempt
   );
   await expect(page).toHaveURL(fixtureUrl + "/");
 
+  const popupPromise = page.waitForEvent("popup");
   await dialog.getByRole("button", { name: "Continue to Viator" }).click();
   await expect.poll(() => checkoutPosts.length).toBe(2);
   expect(checkoutPosts[1].attemptId).toBe(checkoutPosts[0].attemptId);
-  await expect(page).toHaveURL(
-    new RegExp(`campaign=checkout-${checkoutPosts[0].attemptId}`),
+  const popup = await popupPromise;
+  await expect
+    .poll(() => popup.url())
+    .toMatch(new RegExp(`campaign=checkout-${checkoutPosts[0].attemptId}`));
+  await popup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
+});
+
+test("closing BookingsSheet, TripCheckout, and BookingsSheet->TripCheckout handoff always restores body scroll lock", async ({
+  page,
+}) => {
+  await setupRoutes(page);
+
+  // 1. Open and close BookingsSheet directly
+  await page.getByRole("button", { name: /Review & book/i }).click();
+  const sheet = page.getByRole("dialog", { name: /Book your Paris trip/i });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
+
+  // 2. Open and close TripCheckout directly
+  await page.getByRole("button", { name: "Review on Viator" }).click();
+  const checkoutDialog = page.getByRole("dialog");
+  await expect(checkoutDialog).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await page.keyboard.press("Escape");
+  await expect(checkoutDialog).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
+
+  // 3. Overlapping transition: BookingsSheet delegates directly to TripCheckout, then closes
+  await page.getByRole("button", { name: /Review & book/i }).click();
+  await expect(
+    page.getByRole("dialog", { name: /Book your Paris trip/i }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Book on Stay22" }).click();
+  const delegatedDialog = page.getByRole("dialog");
+  await expect(delegatedDialog).toContainText("Your next step, with Stay22");
+  await page.keyboard.press("Escape");
+  await expect(delegatedDialog).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
   );
 });
 
@@ -592,7 +681,12 @@ test("BookingsSheet delegates Stay22 partner_click and Viator hosted handoff to 
   await expect(stayDialog).toContainText("Your next step, with Stay22");
   await expect(stayDialog).toContainText("Hotel Recamier Saint-Germain");
 
-  await stayDialog.getByRole("button", { name: "Continue to Stay22" }).click();
+  await clickAndExpectPopupUrl(
+    page,
+    () =>
+      stayDialog.getByRole("button", { name: "Continue to Stay22" }).click(),
+    /stay22\.com.*campaign=e2e-checkout-clk-1/,
+  );
   await expect.poll(() => clickPosts.length).toBe(1);
 
   expect(clickPosts[0]).toMatchObject({
@@ -600,10 +694,9 @@ test("BookingsSheet delegates Stay22 partner_click and Viator hosted handoff to 
     itemType: "hotel",
     placement: "bookings_sheet",
   });
-  await expect(page).toHaveURL(/stay22\.com.*campaign=e2e-checkout-clk-1/);
+  await expect(stayDialog).toHaveCount(0);
 
-  // 2. Return to fixture, reopen BookingsSheet, and trigger viator_hosted activity
-  await page.goto(fixtureUrl);
+  // 2. Reopen BookingsSheet on the same tab and trigger viator_hosted activity
   await page.getByRole("button", { name: /Review & book/i }).click();
   const sheet2 = page.getByRole("dialog", { name: /Book your Paris trip/i });
   await expect(sheet2).toBeVisible();
@@ -614,6 +707,7 @@ test("BookingsSheet delegates Stay22 partner_click and Viator hosted handoff to 
   await expect(viatorDialog).toContainText("Your next step, with Viator");
   await expect(viatorDialog).toContainText("Louvre Museum Guided Tour");
 
+  const viatorPopupPromise = page.waitForEvent("popup");
   await viatorDialog
     .getByRole("button", { name: "Continue to Viator" })
     .click();
@@ -622,7 +716,14 @@ test("BookingsSheet delegates Stay22 partner_click and Viator hosted handoff to 
     activityId: "activity_v_123P1",
     date: "2099-06-01",
   });
-  await expect(page).toHaveURL(
-    new RegExp(`viator\\.com.*campaign=checkout-${checkoutPosts[0].attemptId}`),
-  );
+  const viatorPopup = await viatorPopupPromise;
+  await expect
+    .poll(() => viatorPopup.url())
+    .toMatch(
+      new RegExp(
+        `viator\\.com.*campaign=checkout-${checkoutPosts[0].attemptId}`,
+      ),
+    );
+  await viatorPopup.close();
+  await expect(page).toHaveURL(fixtureUrl + "/");
 });

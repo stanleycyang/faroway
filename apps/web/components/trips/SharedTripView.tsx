@@ -203,6 +203,7 @@ interface SharedTripViewProps {
     liteapiLiveCheckoutEnabled?: boolean;
   };
   flightFallbackLinks?: AffiliateLinkResult[];
+  openTableAid?: string;
 }
 
 export function SharedTripView({
@@ -219,6 +220,7 @@ export function SharedTripView({
   essentials: serverEssentials,
   hotelPartnerLinks: serverHotelPartnerLinks,
   flightFallbackLinks: serverFlightFallbackLinks,
+  openTableAid,
 }: SharedTripViewProps) {
   const heroImageUrl = destinationImage(destination);
   const viatorContentEnabled = useViatorContentEnabled();
@@ -530,6 +532,7 @@ export function SharedTripView({
           hotelPartnerLinks: resolvedHotelPartnerLinks,
           flightFallbackLinks: resolvedFlightFallbackLinks,
           essentials: resolvedEssentials,
+          openTableAid,
         }}
       >
         <TripCheckout mode="shared" source="shared_trip" travelers={travelers}>

@@ -21,7 +21,7 @@ export default function TermsOfServicePage() {
       <main className="flex-1 pt-24">
         <div className="max-w-4xl mx-auto px-6 py-12">
           <article className="prose prose-lg prose-gray prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary-700 hover:prose-a:text-primary-800 prose-a:underline-offset-2">
-            <h1>Terms of Service</h1>
+            <h1 className="font-editorial">Terms of Service</h1>
             <p className="text-slate-600">Effective: February 18, 2026</p>
 
             <h2>1. Acceptance of Terms</h2>

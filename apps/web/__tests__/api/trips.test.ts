@@ -264,6 +264,9 @@ describe("GET /api/trips/[id]", () => {
     expect(json.trip.id).toBe("trip-1");
     expect(json.itinerary).toBeDefined();
     expect(json.itinerary.overview).toBe("A week in Tokyo");
+    expect(json.essentials).toBeDefined();
+    expect(json.essentials.esim?.partner).toBe("airalo");
+    expect(json.essentials.esim?.url).toContain("airalo.com/japan-esim");
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
   });
 

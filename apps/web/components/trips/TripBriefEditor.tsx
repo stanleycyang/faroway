@@ -19,6 +19,9 @@ import { hotelSearchEnabled } from "@/lib/trips/hotel-quotes";
 import type { Trip } from "@/lib/trips/load-trip";
 import { TravelerRequirementsSchema } from "@/lib/trips/brief";
 
+const liteapiFlightsEnabled = () =>
+  process.env.NEXT_PUBLIC_LITEAPI_FLIGHTS_ENABLED === "true";
+
 interface TripBriefEditorProps {
   trip: Trip;
   onSaved: (trip: Trip) => void;
@@ -695,7 +698,10 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
                   }}
                 >
                   <option value="duffel">Duffel</option>
-                  <option value="liteapi">LiteAPI</option>
+                  {(liteapiFlightsEnabled() ||
+                    flightProvider === "liteapi") && (
+                    <option value="liteapi">LiteAPI</option>
+                  )}
                 </select>
               </label>
               <label className="flex items-center gap-2 text-sm">

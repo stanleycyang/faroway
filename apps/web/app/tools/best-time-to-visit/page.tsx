@@ -18,12 +18,12 @@ import {
 export const metadata: Metadata = {
   title: "Best Time to Visit — Climate & Crowd Data",
   description:
-    "Find the best month to visit 14 popular destinations. Monthly temperature, rainfall, crowd levels, events, and seasonal tips.",
+    "Find the best month to visit 42 popular destinations. Monthly temperature, rainfall, crowd levels, events, and seasonal tips.",
   alternates: { canonical: "/tools/best-time-to-visit" },
   openGraph: {
     title: "Best Time to Visit Any Destination | Faroway",
     description:
-      "Climate data, crowd levels & events for 14 destinations — find your perfect month.",
+      "Climate data, crowd levels & events for 42 destinations — find your perfect month.",
     url: "/tools/best-time-to-visit",
   },
 };
@@ -95,7 +95,7 @@ export default function BestTimeToVisitPage() {
         badge="Free Guide"
         title="Best Time to Visit"
         gradientWord="Best Time"
-        description="Monthly climate data, crowd levels, events, and seasonal tips for 14 popular destinations. Find the perfect month for your trip."
+        description="Monthly climate data, crowd levels, events, and seasonal tips for 42 popular destinations. Find the perfect month for your trip."
       />
 
       <section className="max-w-7xl mx-auto px-6 pb-16">

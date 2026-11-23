@@ -2,25 +2,29 @@ import { Platform } from 'react-native';
 
 /**
  * Canonical Faroway font families (brand/BRAND.md).
- * Pinned OFL variable TTF sources from apps/web/app/fonts/README.md
- * (Google Fonts commit 6157dfaa640ca5738b4d1a7070fe389c3036d7fc).
+ * Bundled static OFL TTF weights in `apps/mobile/assets/fonts/` so offline launches
+ * never depend on remote font hosts and render accurate weights on both iOS and Android.
  */
 export const FONT_FAMILIES = {
-  sans: 'PlusJakartaSans',
-  display: 'PlayfairDisplay',
-  displayItalic: 'PlayfairDisplay-Italic',
+  sans: 'PlusJakartaSans-Regular',
+  sansMedium: 'PlusJakartaSans-Medium',
+  sansSemiBold: 'PlusJakartaSans-SemiBold',
+  sansBold: 'PlusJakartaSans-Bold',
+  sansExtraBold: 'PlusJakartaSans-ExtraBold',
+  display: 'PlayfairDisplay-Bold',
+  displaySemiBold: 'PlayfairDisplay-SemiBold',
+  displayItalic: 'PlayfairDisplay-BoldItalic',
 } as const;
 
 export const FONT_SOURCES = {
-  [FONT_FAMILIES.sans]: {
-    uri: 'https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf',
-  },
-  [FONT_FAMILIES.display]: {
-    uri: 'https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf',
-  },
-  [FONT_FAMILIES.displayItalic]: {
-    uri: 'https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf',
-  },
+  [FONT_FAMILIES.sans]: require('../assets/fonts/PlusJakartaSans-Regular.ttf'),
+  [FONT_FAMILIES.sansMedium]: require('../assets/fonts/PlusJakartaSans-Medium.ttf'),
+  [FONT_FAMILIES.sansSemiBold]: require('../assets/fonts/PlusJakartaSans-SemiBold.ttf'),
+  [FONT_FAMILIES.sansBold]: require('../assets/fonts/PlusJakartaSans-Bold.ttf'),
+  [FONT_FAMILIES.sansExtraBold]: require('../assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
+  [FONT_FAMILIES.display]: require('../assets/fonts/PlayfairDisplay-Bold.ttf'),
+  [FONT_FAMILIES.displaySemiBold]: require('../assets/fonts/PlayfairDisplay-SemiBold.ttf'),
+  [FONT_FAMILIES.displayItalic]: require('../assets/fonts/PlayfairDisplay-BoldItalic.ttf'),
 } as const;
 
 export const FONT_LOAD_TIMEOUT_MS = 1500;

@@ -1,3 +1,11 @@
+const mockGetSession = jest.fn().mockResolvedValue({ data: { session: null }, error: null });
+jest.mock('../../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      getSession: (...args: unknown[]) => mockGetSession(...args),
+    },
+  },
+}));
 jest.mock('../../lib/tripAccountScope', () => ({
   captureTripAccount: () => {
     throw new Error('Search account scope is outside this API-wrapper suite');
@@ -349,8 +357,8 @@ describe('isAllowedAffiliateUrl', () => {
     'https://www.stay22.com/embed/gm?aid=1',
     'https://www.booking.com/hotel/fr/example.html',
     'https://www.expedia.com/Paris-Hotels.d179898.Travel-Guide-Hotels',
-    'https://tp.media/r?marker=123',
-    'https://safetywing.com/nomad-insurance',
+    'https://tp.media/r?marker=123&u=https%3A%2F%2Fwww.aviasales.com%2F',
+    'https://safetywing.com/nomad-insurance/?referenceID=faroway-ref',
     'https://www.airalo.com/',
     'https://www.klook.com/activity/123/',
     'https://www.discovercars.com/',
@@ -486,8 +494,8 @@ describe('openAffiliateLink', () => {
   it.each([
     ['getyourguide', 'https://www.getyourguide.com/paris-l16/', 'cmp='],
     ['booking', 'https://www.booking.com/hotel/fr/example.html', 'label='],
-    ['safetywing', 'https://safetywing.com/nomad-insurance', 'referenceID='],
-    ['airalo', 'https://www.airalo.com/', 'sub_id='],
+    ['safetywing', 'https://safetywing.com/nomad-insurance/?referenceID=faroway-ref', 'click_id='],
+    ['airalo', 'https://www.airalo.com/france-esim?ref=faroway', 'sub_id='],
   ] as const)(
     'injects native subID for %s when tracking returns HTTP error',
     async (partner, url, expectedParam) => {
@@ -555,6 +563,47 @@ describe('openAffiliateLink', () => {
     ).rejects.toThrow('could not be verified');
     expect(openUrl).not.toHaveBeenCalled();
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the Supabase session token before calling /api/track/click', async () => {
+    mockGetSession.mockResolvedValueOnce({
+      data: {
+        session: { access_token: 'fresh-jwt-token' },
+      },
+      error: null,
+    });
+    setAuthToken('stale-jwt-token');
+    const openUrl = jest.fn();
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          clickId: 'srv-fresh',
+          redirectUrl: 'https://www.viator.com/tours/Paris?campaign=srv-fresh',
+        }),
+    });
+
+    try {
+      await openAffiliateLink(
+        {
+          itemType: 'activity',
+          itemId: 'act-fresh',
+          itemName: 'Louvre Tour',
+          affiliatePartner: 'viator',
+          affiliateUrl: 'https://www.viator.com/tours/Paris',
+          tripId: '11111111-1111-4111-8111-111111111111',
+          source: 'itinerary',
+        },
+        openUrl
+      );
+
+      expect(mockGetSession).toHaveBeenCalled();
+      const [, options] = mockFetch.mock.calls[0];
+      expect(options.headers.Authorization).toBe('Bearer fresh-jwt-token');
+      expect(openUrl).toHaveBeenCalledWith('https://www.viator.com/tours/Paris?campaign=srv-fresh');
+    } finally {
+      setAuthToken(null);
+    }
   });
 });
 

@@ -116,9 +116,9 @@ test("requires explicit handoff consent and handles Escape with restored focus",
     page.getByText("Opens Viator in a new tab", { exact: false }),
   ).toBeVisible();
   await expect(
-    page.getByText("We may earn a commission at no extra cost to you.", {
-      exact: false,
-    }),
+    page.getByText(
+      /(?:We|Faroway) may earn a commission.*no extra cost to you\./i,
+    ),
   ).toBeVisible();
   expect(posts).toHaveLength(0);
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BUDGET_LABELS, normalizeBudgetTier, normalizeVibeList } from '@faroway/constants';
 import type { TravelerRequirements } from '@faroway/types';
 import type { TripInput } from './tripTypes';
+import { isValidIataAirportCode } from './flightOrigin';
 import { travelerRequirementsSchema } from './travelerRequirements';
 
 export type TravelerPace = 'relaxed' | 'balanced' | 'packed';
@@ -55,9 +56,13 @@ export function normalizeTravelerMemory(value: unknown): TravelerMemoryDefaults 
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
 
-  const homeAirport =
+  const candidateHomeAirport =
     typeof raw.homeAirport === 'string' && raw.homeAirport.trim()
-      ? raw.homeAirport.trim().toUpperCase().slice(0, 10)
+      ? raw.homeAirport.trim().toUpperCase()
+      : undefined;
+  const homeAirport =
+    candidateHomeAirport && isValidIataAirportCode(candidateHomeAirport)
+      ? candidateHomeAirport
       : undefined;
 
   const defaultBudget = normalizeBudgetTier(raw.defaultBudget);
@@ -223,8 +228,8 @@ export function mergeTravelerMemoryIntoDraft(
   const locked = explicitFields ?? new Set<string>();
 
   if (memory.homeAirport && !draft?.originAirport && !locked.has('originAirport')) {
-    const normalizedAirport = memory.homeAirport.trim().toUpperCase().slice(0, 10);
-    if (normalizedAirport) {
+    const normalizedAirport = memory.homeAirport.trim().toUpperCase();
+    if (isValidIataAirportCode(normalizedAirport)) {
       updates.originAirport = normalizedAirport;
     }
   }
@@ -305,8 +310,12 @@ export function extractMemoryFromDraft(
       ? (draft.travelerType as TravelerMemoryDefaults['defaultTravelerType'])
       : undefined;
 
+  const normalizedAirport = draft.originAirport?.trim().toUpperCase();
   return {
-    homeAirport: draft.originAirport?.trim().slice(0, 10) || undefined,
+    homeAirport:
+      normalizedAirport && isValidIataAirportCode(normalizedAirport)
+        ? normalizedAirport
+        : undefined,
     defaultBudget: validBudget,
     defaultTravelerType: validType,
     defaultVibes: Array.isArray(draft.vibes) ? draft.vibes.slice(0, 5) : [],

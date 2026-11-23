@@ -48,7 +48,12 @@ export function retainTripDetail(
     cached?.id === summary.id &&
     cached.updatedAt === summary.updatedAt
   ) {
-    return { ...summary, days: cached.days, hotel: cached.hotel };
+    return {
+      ...summary,
+      days: cached.days,
+      hotel: cached.hotel,
+      ...(cached.essentials ? { essentials: cached.essentials } : {}),
+    };
   }
   return summary;
 }

@@ -39,7 +39,7 @@ export default function TabLayout() {
             maxFontSizeMultiplier={1.3}
             style={{
               color,
-              fontFamily: fontFamilies.sans,
+              fontFamily: fontFamilies.sansSemiBold,
               fontSize: 12,
               fontWeight: '600',
               textAlign: 'center',

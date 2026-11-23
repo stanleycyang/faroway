@@ -11,6 +11,7 @@ if (!entry || !outfile) {
 const result = await Bun.build({
   entrypoints: [entry],
   target: "browser",
+  format: "iife",
   plugins: [
     {
       name: "next-dom-fixture",

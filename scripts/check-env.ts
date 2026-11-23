@@ -43,6 +43,11 @@ const WEB: EnvVar[] = [
     description: "Vercel AI Gateway API key for itinerary generation",
   },
   {
+    name: "VERCEL_AI_GATEWAY_API_KEY",
+    required: false,
+    description: "Fallback Vercel AI Gateway API key for itinerary generation",
+  },
+  {
     name: "NEXT_PUBLIC_APP_URL",
     required: false,
     description: "Public app URL",
@@ -58,14 +63,84 @@ const WEB: EnvVar[] = [
     description: "Fallback public site URL",
   },
   {
-    name: "IP_HASH_SALT",
+    name: "NEXT_PUBLIC_APP_STORE_URL",
     required: false,
-    description: "HMAC salt for rate-limit identifier hashing",
+    description: "Published iOS App Store listing URL",
   },
   {
-    name: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
+    name: "NEXT_PUBLIC_PLAY_STORE_URL",
     required: false,
-    description: "Google Analytics measurement ID",
+    description: "Published Google Play Store listing URL",
+  },
+  {
+    name: "IP_HASH_SALT",
+    required: false,
+    description: "HMAC salt for rate-limit and analytics identifier hashing",
+  },
+  {
+    name: "CRON_SECRET",
+    required: false,
+    description: "Bearer secret authorizing /api/cron/cleanup",
+  },
+  {
+    name: "SHARED_REACTIONS_SECRET",
+    required: false,
+    description: "HMAC secret for shared itinerary stop reaction voter hashes",
+  },
+  {
+    name: "ALLOWED_ORIGINS",
+    required: false,
+    description: "Comma-separated CORS allowlist for API requests",
+  },
+  {
+    name: "FAROWAY_BOOKING_CHECKLIST_ENABLED",
+    required: false,
+    description: "Feature flag enabling traveler booking checklist",
+  },
+  {
+    name: "FAROWAY_PLAN_EDITING_ENABLED",
+    required: false,
+    description: "Feature flag enabling itinerary plan editing",
+  },
+  {
+    name: "FAROWAY_PLANNING_PAUSED",
+    required: false,
+    description: "Emergency kill switch pausing new itinerary generation",
+  },
+  {
+    name: "PUSH_CONSENT_V2_ENABLED",
+    required: false,
+    description: "Feature flag enabling push notification consent v2",
+  },
+  {
+    name: "PUSH_DELIVERY_ENABLED",
+    required: false,
+    description: "Feature flag enabling Expo push notification dispatch",
+  },
+  {
+    name: "ACCOUNT_DELETION_ENABLED",
+    required: false,
+    description: "Feature flag enabling in-app account deletion workflow",
+  },
+  {
+    name: "APPLE_DELETION_CLIENT_ID",
+    required: false,
+    description: "Apple Sign-In client ID for token revocation on deletion",
+  },
+  {
+    name: "APPLE_DELETION_CLIENT_SECRET",
+    required: false,
+    description: "Apple Sign-In JWT secret for token revocation on deletion",
+  },
+  {
+    name: "ACCOUNT_DELETION_ENCRYPTION_KEY",
+    required: false,
+    description: "Encryption key for Apple refresh tokens during deletion",
+  },
+  {
+    name: "GOOGLE_SITE_VERIFICATION",
+    required: false,
+    description: "Google Search Console site verification token",
   },
   {
     name: "IMPACT_SITE_VERIFICATION",
@@ -77,6 +152,26 @@ const WEB: EnvVar[] = [
     required: false,
     description:
       "Google Places API key for itinerary activity and dining enrichment",
+  },
+  {
+    name: "GOOGLE_PLACES_LIVE_ENABLED",
+    required: false,
+    description: "Feature flag enabling live Google Places API queries",
+  },
+  {
+    name: "GOOGLE_PLACES_ACCESSIBILITY_ENABLED",
+    required: false,
+    description: "Feature flag requesting Google Places accessibility fields",
+  },
+  {
+    name: "MET_WEATHER_ENABLED",
+    required: false,
+    description: "Feature flag enabling MET Norway weather forecasts",
+  },
+  {
+    name: "MET_USER_AGENT",
+    required: false,
+    description: "Faroway business contact User-Agent for MET Norway requests",
   },
   {
     name: "VIATOR_API_KEY",
@@ -94,6 +189,11 @@ const WEB: EnvVar[] = [
     description: "Viator campaign attribution MCID",
   },
   {
+    name: "VIATOR_SANDBOX",
+    required: false,
+    description: "Route Viator Partner API calls to sandbox environment",
+  },
+  {
     name: "VIATOR_CONTENT_ENABLED",
     required: false,
     description: "Viator commercial content display gate",
@@ -104,14 +204,64 @@ const WEB: EnvVar[] = [
     description: "Viator commercial approval reference",
   },
   {
+    name: "VIATOR_EXTERNAL_PROCESSING_ENABLED",
+    required: false,
+    description: "Viator external processing approval gate",
+  },
+  {
+    name: "VIATOR_EXTERNAL_PROCESSING_APPROVAL_REF",
+    required: false,
+    description: "Viator external processing approval reference",
+  },
+  {
+    name: "VIATOR_HOSTED_CHECKOUT_ENABLED",
+    required: false,
+    description: "Enable server-verified Viator hosted checkout handoff",
+  },
+  {
     name: "DUFFEL_API_TOKEN",
     required: false,
     description: "Duffel token for flight search and links",
   },
   {
+    name: "DUFFEL_SUPPLIER_TIMEOUT_MS",
+    required: false,
+    description: "Timeout in ms for Duffel offer requests",
+  },
+  {
+    name: "DUFFEL_LINK_TIMEOUT_MS",
+    required: false,
+    description: "Timeout in ms for Duffel Links session creation",
+  },
+  {
+    name: "NEXT_PUBLIC_HOTEL_SEARCH_ENABLED",
+    required: false,
+    description: "Feature flag enabling LiteAPI hotel quote panel",
+  },
+  {
     name: "LITEAPI_API_KEY",
     required: false,
     description: "LiteAPI key for sandbox hotel/flight integration",
+  },
+  {
+    name: "LITEAPI_SANDBOX_ENABLED",
+    required: false,
+    description: "Enable LiteAPI sandbox hotel quotes",
+  },
+  {
+    name: "LITEAPI_FLIGHTS_ENABLED",
+    required: false,
+    description: "Enable LiteAPI flight search integration",
+  },
+  {
+    name: "LITEAPI_FLIGHTS_PRODUCTION_APPROVED",
+    required: false,
+    description: "Supplier approval gate for production LiteAPI flights",
+  },
+  {
+    name: "LITEAPI_FLIGHTS_SANDBOX_ENABLED",
+    required: false,
+    description: "Enable LiteAPI sandbox flight search",
   },
   {
     name: "TRIPADVISOR_API_KEY",
@@ -144,6 +294,51 @@ const WEB: EnvVar[] = [
     description: "Travelpayouts campaign/TRS ID",
   },
   {
+    name: "TRAVELPAYOUTS_KLOOK_PROGRAM_ID",
+    required: false,
+    description: "Travelpayouts numeric program ID override for Klook",
+  },
+  {
+    name: "TRAVELPAYOUTS_TIQETS_PROGRAM_ID",
+    required: false,
+    description:
+      "Travelpayouts numeric program ID required for Tiqets fallback links",
+  },
+  {
+    name: "TRAVELPAYOUTS_AVIASALES_PROGRAM_ID",
+    required: false,
+    description: "Travelpayouts numeric program ID override for Aviasales",
+  },
+  {
+    name: "TRAVELPAYOUTS_HOTELLOOK_PROGRAM_ID",
+    required: false,
+    description: "Travelpayouts numeric program ID override for Hotellook",
+  },
+  {
+    name: "TRAVELPAYOUTS_DISCOVERCARS_PROGRAM_ID",
+    required: false,
+    description:
+      "Travelpayouts numeric program ID required for DiscoverCars wrapper links",
+  },
+  {
+    name: "TRAVELPAYOUTS_AIRALO_PROGRAM_ID",
+    required: false,
+    description:
+      "Travelpayouts numeric program ID required for Airalo wrapper links",
+  },
+  {
+    name: "TRAVELPAYOUTS_SAFETYWING_PROGRAM_ID",
+    required: false,
+    description:
+      "Travelpayouts numeric program ID required for SafetyWing wrapper links",
+  },
+  {
+    name: "TRAVELPAYOUTS_SHERPA_PROGRAM_ID",
+    required: false,
+    description:
+      "Travelpayouts numeric program ID required for Sherpa visa links",
+  },
+  {
     name: "STAY22_AID",
     required: false,
     description: "Stay22 affiliate ID for accommodation links",
@@ -174,6 +369,11 @@ const WEB: EnvVar[] = [
     description: "Klook affiliate aid",
   },
   {
+    name: "KLOOK_AD_ID",
+    required: false,
+    description: "Klook affiliate ad ID (aff_adid)",
+  },
+  {
     name: "OPENTABLE_AFFILIATE_ID",
     required: false,
     description: "OpenTable affiliate aid",
@@ -189,9 +389,19 @@ const WEB: EnvVar[] = [
     description: "SafetyWing affiliate referenceID",
   },
   {
+    name: "SAFETYWING_AMBASSADOR_ID",
+    required: false,
+    description: "SafetyWing ambassador identifier",
+  },
+  {
     name: "AIRALO_AFFILIATE_ID",
     required: false,
     description: "Airalo affiliate ref ID",
+  },
+  {
+    name: "AIRALO_IR_CLICK_ID",
+    required: false,
+    description: "Airalo Impact tracking click ID",
   },
   {
     name: "DISCOVERCARS_AFFILIATE_ID",
@@ -199,9 +409,24 @@ const WEB: EnvVar[] = [
     description: "DiscoverCars affiliate a_aid",
   },
   {
+    name: "DISCOVERCARS_BID",
+    required: false,
+    description: "DiscoverCars affiliate banner/campaign a_bid",
+  },
+  {
     name: "IVISA_AFFILIATE_ID",
     required: false,
     description: "iVisa affiliate affid",
+  },
+  {
+    name: "IVISA_IR_CLICK_ID",
+    required: false,
+    description: "iVisa Impact tracking click ID",
+  },
+  {
+    name: "WISE_AFFILIATE_ID",
+    required: false,
+    description: "Wise affiliate partner ID",
   },
   {
     name: "WISE_IR_CLICK_ID",

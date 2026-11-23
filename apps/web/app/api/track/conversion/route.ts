@@ -294,16 +294,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Find the original click (use .single() for mock compatibility)
-    const { data: click, error: findError } = await getSupabase()
+    const { data: rawClick, error: findError } = await getSupabase()
       .from("affiliate_clicks")
       .select("*")
       .eq("id", clickId)
       .single();
 
-    if (findError || !click) {
+    if (findError || !rawClick) {
       console.error("[Conversion Webhook] Click not found:", clickId);
       // Still record the conversion, but log the issue
     }
+
+    const rawClickPartner =
+      typeof rawClick?.affiliate_partner === "string"
+        ? rawClick.affiliate_partner.trim().toLowerCase()
+        : typeof rawClick?.partner === "string"
+          ? rawClick.partner.trim().toLowerCase()
+          : null;
+    const clickPartnerMismatch =
+      Boolean(rawClick) && rawClickPartner !== data.partner;
+    if (clickPartnerMismatch) {
+      console.warn(
+        `[Conversion Webhook] Partner mismatch for click ${clickId}: click=${rawClickPartner ?? "unknown"}, webhook=${data.partner}. Ignoring click attribution.`,
+      );
+    }
+    const click = rawClick && !clickPartnerMismatch ? rawClick : null;
 
     const dbStatus =
       data.status === "canceled" || data.status === "refunded"
@@ -320,49 +335,85 @@ export async function POST(request: NextRequest) {
       externalTransactionId ||
       legacyBookingReference ||
       (click?.id ?? null);
+    let existingStatus: keyof typeof STATUS_RANK | undefined;
     const guardTable = getSupabase().from("affiliate_conversions");
     if (conversionKey && typeof guardTable?.select === "function") {
-      const { data: existingRows } = await guardTable
+      const { data: existingRows, error: guardError } = await guardTable
         .select("status")
         .eq("partner", data.partner)
         .eq("conversion_key", conversionKey)
         .limit(1);
-      const existingStatus = Array.isArray(existingRows)
+      if (guardError) {
+        console.error(
+          "[Conversion Webhook] Failed to verify existing conversion state:",
+          guardError,
+        );
+        return NextResponse.json(
+          { error: "Unable to verify existing conversion state" },
+          { status: 503 },
+        );
+      }
+      const rawExistingStatus = Array.isArray(existingRows)
         ? (existingRows[0] as { status?: string } | undefined)?.status
         : undefined;
-      if (
-        existingStatus &&
-        existingStatus in STATUS_RANK &&
-        STATUS_RANK[existingStatus as keyof typeof STATUS_RANK] >
-          STATUS_RANK[dbStatus]
-      ) {
+      if (rawExistingStatus && rawExistingStatus in STATUS_RANK) {
+        existingStatus = rawExistingStatus as keyof typeof STATUS_RANK;
+        if (STATUS_RANK[existingStatus] > STATUS_RANK[dbStatus]) {
+          return NextResponse.json({
+            success: true,
+            clickId,
+            ignored: true,
+          });
+        }
+      }
+    }
+
+    // Record the conversion idempotently. When advancing an existing row, use a
+    // conditional status predicate so concurrent out-of-order webhooks cannot
+    // regress a higher-ranked status.
+    const conversionRow = {
+      click_id: click?.id || null,
+      partner: data.partner,
+      order_id: legacyOrderId ?? externalTransactionId,
+      booking_reference: legacyBookingReference ?? null,
+      booking_value: bookingValue,
+      commission_value: commissionValue,
+      currency,
+      status: dbStatus,
+      user_id: click?.user_id || null,
+      conversion_date: data.occurredAt ?? new Date().toISOString(),
+    };
+
+    const writeTable = getSupabase().from("affiliate_conversions");
+    let insertError: unknown = null;
+    if (
+      existingStatus &&
+      conversionKey &&
+      typeof writeTable?.update === "function"
+    ) {
+      const allowedPriorStatuses = (
+        Object.keys(STATUS_RANK) as Array<keyof typeof STATUS_RANK>
+      ).filter((status) => STATUS_RANK[status] <= STATUS_RANK[dbStatus]);
+      const { error: condUpdateError, count } = await writeTable
+        .update(conversionRow, { count: "exact" })
+        .eq("partner", data.partner)
+        .eq("conversion_key", conversionKey)
+        .in("status", allowedPriorStatuses);
+      if (condUpdateError) {
+        insertError = condUpdateError;
+      } else if (count === 0) {
         return NextResponse.json({
           success: true,
           clickId,
           ignored: true,
         });
       }
+    } else {
+      const { error: upsertError } = await writeTable.upsert(conversionRow, {
+        onConflict: "partner,conversion_key",
+      });
+      insertError = upsertError;
     }
-
-    // Record the conversion idempotently. Partner webhooks are retried and may
-    // advance a booking from pending to confirmed or cancelled.
-    const { error: insertError } = await getSupabase()
-      .from("affiliate_conversions")
-      .upsert(
-        {
-          click_id: click?.id || null,
-          partner: data.partner,
-          order_id: legacyOrderId ?? externalTransactionId,
-          booking_reference: legacyBookingReference ?? null,
-          booking_value: bookingValue,
-          commission_value: commissionValue,
-          currency,
-          status: dbStatus,
-          user_id: click?.user_id || null,
-          conversion_date: data.occurredAt ?? new Date().toISOString(),
-        },
-        { onConflict: "partner,conversion_key" },
-      );
 
     if (insertError) {
       console.error("[Conversion Webhook] Database error:", insertError);
@@ -373,8 +424,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Reconcile the original click from all recorded conversions for this click_id
-    // so subsequent pending webhooks or partial cancellations never clobber
-    // confirmed revenue from another transaction.
+    // scoped to the verified partner so subsequent pending webhooks or partial
+    // cancellations never clobber confirmed revenue from another transaction.
     if (click) {
       let nextConverted: boolean | null = null;
       let nextConversionValue: number | null = null;
@@ -387,9 +438,13 @@ export async function POST(request: NextRequest) {
 
       if (typeof conversionsTable?.select === "function") {
         try {
-          const { data: rows, error: rowsError } = await conversionsTable
+          const byClickQuery = conversionsTable
             .select("status, commission_value")
             .eq("click_id", clickId);
+          const { data: rows, error: rowsError } =
+            typeof byClickQuery?.eq === "function"
+              ? await byClickQuery.eq("partner", data.partner)
+              : await byClickQuery;
           if (!rowsError && Array.isArray(rows) && rows.length > 0) {
             clickConversions = rows;
           }

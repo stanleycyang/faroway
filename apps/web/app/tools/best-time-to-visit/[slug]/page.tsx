@@ -26,6 +26,8 @@ import {
   type ToolAffiliateAction,
 } from "@/components/tools/ToolAffiliateCard";
 
+export const revalidate = 86400;
+
 const MONTH_INDEX: Record<string, number> = {
   jan: 0,
   feb: 1,

@@ -12,7 +12,12 @@
  * @see https://duffel.com/docs/api
  */
 
-import { providerAmount, currencyCode } from "@faroway/constants";
+import {
+  providerAmount,
+  currencyCode,
+  isAllowedAffiliateUrl,
+  resolveAffiliatePartnerByUrl,
+} from "@faroway/constants";
 import { fetchWithTimeout, getEnvNumber } from "@/lib/search/runtime";
 
 const DUFFEL_API_BASE = "https://api.duffel.com";
@@ -435,10 +440,20 @@ export async function generateDuffelLink(
     }
 
     const data = await response.json();
-    const url = data.data?.url || data.data?.link_url || null;
+    const rawUrl = data.data?.url || data.data?.link_url || null;
+    const url =
+      typeof rawUrl === "string" &&
+      isAllowedAffiliateUrl(rawUrl) &&
+      resolveAffiliatePartnerByUrl(rawUrl) === "duffel"
+        ? rawUrl
+        : null;
 
     if (url) {
       console.log(`[Duffel] Generated link for offer ${offerId}`);
+    } else if (rawUrl) {
+      console.warn(
+        `[Duffel] Rejected disallowed link URL in links/sessions response for offer ${offerId}`,
+      );
     } else {
       console.warn(
         `[Duffel] No URL returned in links/sessions response for offer ${offerId}`,

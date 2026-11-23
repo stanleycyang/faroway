@@ -124,7 +124,7 @@ describe("TripCheckout shared & partner modes (Feature #14 & #15)", () => {
       expect(dialogText).toContain("Your next step, with Viator");
       expect(dialogText).toContain("Shared Colosseum Tour");
       expect(dialogText).toContain("Opens Viator in a new tab");
-      expect(dialogText).toContain(AFFILIATE_DISCLOSURE_SHORT);
+      expect(dialogText).toContain(AFFILIATE_DISCLOSURE_FULL);
 
       const continueBtn = renderer.root
         .findAllByType("button")

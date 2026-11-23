@@ -19,7 +19,11 @@ import { checkRateLimitAsync, getClientIp } from "@/lib/security/rate-limit";
 import { z } from "zod";
 
 const ClickTrackingSchema = z.object({
-  clickId: z.string().trim().min(1).max(200).optional(),
+  clickId: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_-]{1,64}$/)
+    .optional(),
 
   // What was clicked
   itemType: z.enum(["hotel", "activity", "restaurant", "flight", "transport"]),

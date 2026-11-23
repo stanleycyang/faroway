@@ -9,6 +9,7 @@ import { View, Text as RNText, StyleSheet, TouchableOpacity } from 'react-native
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
+import { openInAppBrowserWithFallback } from '../openExternalUrl';
 import { reviewSavedTripBooking } from '../savedTripBooking';
 import {
   colors,
@@ -42,7 +43,7 @@ import {
 export const StreamingTripContext = React.createContext<string | undefined>(undefined);
 
 const openPreviewBrowser = async (url: string) => {
-  await WebBrowser.openBrowserAsync(url, {
+  await openInAppBrowserWithFallback(url, {
     presentationStyle: WebBrowser.WebBrowserPresentationStyle?.AUTOMATIC,
     controlsColor: colors.action.primary,
   });

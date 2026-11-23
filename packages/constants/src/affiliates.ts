@@ -101,14 +101,7 @@ export const AFFILIATE_PARTNERS: Record<
       "cars",
     ],
     defaultItemType: "activity",
-    allowedHosts: [
-      "tp.media",
-      "tp.st",
-      "travelpayouts.com",
-      "www.travelpayouts.com",
-      "aviasales.com",
-      "www.aviasales.com",
-    ],
+    allowedHosts: ["tp.media", "aviasales.com", "www.aviasales.com"],
     subIdParam: "sub_id",
     preservedParams: ["marker", "trs", "p", "shmarker", "u", "campaign_id"],
     appendUtm: false,
@@ -160,8 +153,8 @@ export const AFFILIATE_PARTNERS: Record<
     verticals: ["hotels", "flights", "cars"],
     defaultItemType: "hotel",
     allowedHosts: ["expedia.com", "www.expedia.com"],
-    subIdParam: "affcid",
-    preservedParams: ["affcid", "afflid", "camref", "pubref"],
+    subIdParam: "pubref",
+    preservedParams: ["affcid", "afflid", "camref"],
     appendUtm: true,
     supportsConversionWebhook: false,
   },
@@ -171,7 +164,7 @@ export const AFFILIATE_PARTNERS: Record<
     verticals: ["insurance"],
     defaultItemType: "activity",
     allowedHosts: ["safetywing.com", "www.safetywing.com"],
-    subIdParam: "referenceID",
+    subIdParam: "click_id",
     preservedParams: ["referenceID", "ambassador"],
     appendUtm: true,
     supportsConversionWebhook: true,
@@ -310,6 +303,18 @@ const TRAVELPAYOUTS_WRAPPER_HOSTS: readonly string[] = [
   "travelpayouts.com",
 ];
 
+const FORBIDDEN_TRAVELPAYOUTS_REDIRECT_PARAMS = new Set([
+  "custom_url",
+  "url",
+  "redirect",
+  "redirect_url",
+  "target",
+  "dest",
+  "destination_url",
+  "to",
+  "next",
+]);
+
 const TRAVELPAYOUTS_WRAPPED_SUBPARTNER_HOSTS: readonly string[] = [
   "tiqets.com",
   "hotellook.com",
@@ -415,13 +420,25 @@ function isValidAffiliateParsedUrl(parsed: URL): boolean {
   if (!isHostInList(host, ALLOWED_AFFILIATE_DOMAINS)) {
     return false;
   }
-  if (
-    isHostInList(host, TRAVELPAYOUTS_WRAPPER_HOSTS) &&
-    parsed.searchParams.has("u")
-  ) {
-    const targets = parsed.searchParams.getAll("u");
-    if (targets.length === 0) return false;
-    return targets.every((target) => isValidTravelpayoutsTarget(target));
+  if (isHostInList(host, TRAVELPAYOUTS_WRAPPER_HOSTS)) {
+    // Fail closed on Travelpayouts wrappers: only allow canonical https://tp.media/r
+    // with exactly one case-insensitive `u` target passing allowlist validation,
+    // and reject alternative redirect parameter names.
+    if (host !== "tp.media" || parsed.pathname !== "/r") {
+      return false;
+    }
+    const targets: string[] = [];
+    for (const [key, value] of parsed.searchParams.entries()) {
+      const lowerKey = key.toLowerCase();
+      if (lowerKey === "u") {
+        if (key !== "u") return false;
+        targets.push(value);
+      } else if (FORBIDDEN_TRAVELPAYOUTS_REDIRECT_PARAMS.has(lowerKey)) {
+        return false;
+      }
+    }
+    if (targets.length !== 1) return false;
+    return isValidTravelpayoutsTarget(targets[0]);
   }
   return true;
 }

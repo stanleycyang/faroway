@@ -178,15 +178,6 @@ function CheckoutSession({
 
   useModalFocusTrap({ open: selection !== null, dialogRef, onClose: close });
 
-  useEffect(() => {
-    if (!selection) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [selection]);
-
   const review = useCallback(
     (item: CheckoutSelection) => {
       if (busyRef.current) return;
@@ -545,7 +536,10 @@ function CheckoutSession({
                 : `Continue to ${selection.resolvedPartnerLabel}`}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <AffiliateDisclosure className="mt-3 text-center text-xs text-slate-600" />
+            <AffiliateDisclosure
+              variant="full"
+              className="mt-3 text-center text-xs text-slate-600"
+            />
             <button
               type="button"
               onClick={close}

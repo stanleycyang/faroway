@@ -16,9 +16,15 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const useOptionalSafeAreaInsets =
+  typeof useSafeAreaInsets === 'function'
+    ? useSafeAreaInsets
+    : () => ({ top: 0, right: 0, bottom: 0, left: 0 });
 import { useAuthContext } from './AuthProvider';
 import { isRequestCanceled } from '../lib/authProviders';
 import { openSafeHttpsUrl } from '../lib/openExternalUrl';
+import { WEB_BASE_URL } from '../constants/api';
 import { colors, borderRadius, shadows, fontFamilies } from '../constants/theme';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 
@@ -114,6 +120,7 @@ export function AuthGate({
     if (mounted.current) setLoading(false);
   };
   const reduceMotion = useReduceMotion();
+  const insets = useOptionalSafeAreaInsets();
 
   const handleGoogle = async () => {
     const token = begin();
@@ -190,7 +197,10 @@ export function AuthGate({
         )}
 
         {/* Bottom Sheet */}
-        <View style={styles.bottomSheet} accessibilityViewIsModal>
+        <View
+          style={[styles.bottomSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}
+          accessibilityViewIsModal
+        >
           {/* Handle */}
           <View style={styles.handle} />
 
@@ -291,7 +301,7 @@ export function AuthGate({
               By continuing, you agree to our{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+                onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
                 accessibilityRole="link"
               >
                 Terms
@@ -299,7 +309,7 @@ export function AuthGate({
               and{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+                onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
                 accessibilityRole="link"
               >
                 Privacy Policy

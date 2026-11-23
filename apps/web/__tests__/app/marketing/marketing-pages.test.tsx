@@ -6,25 +6,31 @@ import { describe, expect, test, vi } from "vitest";
 import { AFFILIATE_DISCLOSURE_FULL } from "@faroway/constants";
 
 vi.mock("next/image", () => ({
-  default: ({
-    fill: _fill,
-    priority: _priority,
-    ...props
-  }: React.ImgHTMLAttributes<HTMLImageElement> & {
-    fill?: boolean;
-    priority?: boolean;
-  }) => React.createElement("img", props),
+  default: (
+    allProps: React.ImgHTMLAttributes<HTMLImageElement> & {
+      fill?: boolean;
+      priority?: boolean;
+    },
+  ) => {
+    const props = { ...allProps };
+    delete props.fill;
+    delete props.priority;
+    return React.createElement("img", props);
+  },
 }));
 
 vi.mock("next/link", () => ({
   default: ({
     children,
-    prefetch: _prefetch,
-    ...props
+    ...allProps
   }: React.AnchorHTMLAttributes<HTMLAnchorElement> & {
     children?: React.ReactNode;
     prefetch?: boolean;
-  }) => React.createElement("a", props, children),
+  }) => {
+    const props = { ...allProps };
+    delete props.prefetch;
+    return React.createElement("a", props, children);
+  },
 }));
 
 vi.mock("next/navigation", () => ({

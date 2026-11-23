@@ -47,8 +47,8 @@ describe('travelerMemory', () => {
       ])
     );
 
-    const cappedAirport = await saveTravelerMemory('user-d', { homeAirport: 'sfo-intl-123' });
-    expect(cappedAirport?.homeAirport).toBe('SFO-INTL-1');
+    const invalidAirport = await saveTravelerMemory('user-d', { homeAirport: 'sfo-intl-123' });
+    expect(invalidAirport).toBeNull();
 
     // Clearing removes only User A's memory
     await clearTravelerMemory('user-a');
@@ -138,11 +138,11 @@ describe('travelerMemory', () => {
     expect(extracted.requirements?.dietaryPreferences).toEqual(['Vegan']);
   });
 
-  it('caps homeAirport to 10 characters so guest brief persistence never rejects it', async () => {
+  it('rejects non-IATA homeAirport values so invalid codes never silently block /create', async () => {
     const saved = await saveTravelerMemory('user-cap', {
       homeAirport: 'abcdefghijkl',
     });
-    expect(saved?.homeAirport).toBe('ABCDEFGHIJ');
+    expect(saved).toBeNull();
 
     const merged = mergeTravelerMemoryIntoDraft(
       {
@@ -166,6 +166,6 @@ describe('travelerMemory', () => {
         updatedAt: '2026-10-01T00:00:00Z',
       }
     );
-    expect(merged.originAirport).toBe('LONGAIRPOR');
+    expect(merged.originAirport).toBeUndefined();
   });
 });

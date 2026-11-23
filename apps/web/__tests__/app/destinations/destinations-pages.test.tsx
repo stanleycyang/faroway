@@ -13,10 +13,8 @@ import { DestinationBookingSection } from "@/components/destinations/Destination
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("next/image", () => ({
-  // eslint-disable-next-line @next/next/no-img-element
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
-    <img {...props} alt={props.alt ?? ""} />
-  ),
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) =>
+    React.createElement("img", { ...props, alt: props.alt ?? "" }),
 }));
 
 vi.mock("next/link", () => ({

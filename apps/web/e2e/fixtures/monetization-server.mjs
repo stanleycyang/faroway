@@ -476,6 +476,12 @@ function matchesSearchParams(row, searchParams) {
     }
     if (value.startsWith("eq.")) {
       if (String(row[key]) !== value.slice(3)) return false;
+    } else if (value.startsWith("in.(") && value.endsWith(")")) {
+      const allowed = value
+        .slice(4, -1)
+        .split(",")
+        .map((entry) => entry.replace(/^"(.*)"$/, "$1").trim());
+      if (!allowed.includes(String(row[key] ?? ""))) return false;
     } else if (value.startsWith("like.")) {
       const pattern = value.slice(5);
       if (pattern.endsWith("%")) {
@@ -976,6 +982,25 @@ const server = createServer(async (req, res) => {
         return row;
       });
       return send(Array.isArray(body) ? saved : saved[0], 201);
+    }
+    if (req.method === "PATCH") {
+      const updated = [];
+      for (const row of affiliateConversions.values()) {
+        if (matchesSearchParams(row, url.searchParams)) {
+          Object.assign(row, body);
+          updated.push(row);
+        }
+      }
+      const range =
+        updated.length > 0
+          ? `0-${updated.length - 1}/${updated.length}`
+          : "*/0";
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Content-Range": range,
+      });
+      res.end(JSON.stringify(updated));
+      return;
     }
     const matches = [...affiliateConversions.values()].filter((row) =>
       matchesSearchParams(row, url.searchParams),

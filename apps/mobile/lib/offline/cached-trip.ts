@@ -1,3 +1,4 @@
+import { AFFILIATE_PARTNER_IDS } from '@faroway/constants';
 import { travelerRequirementsSchema } from '../travelerRequirements';
 import { z } from 'zod';
 import type { Trip } from '../../stores/tripStore';
@@ -5,6 +6,38 @@ import type { Trip } from '../../stores/tripStore';
 const text = z.string();
 const optionalText = text.optional();
 const amount = z.number().finite();
+const serverTripEssential = z
+  .object({
+    partner: z.enum(AFFILIATE_PARTNER_IDS),
+    label: text,
+    vertical: z.enum([
+      'hotels',
+      'activities',
+      'flights',
+      'dining',
+      'cars',
+      'insurance',
+      'esim',
+      'visas',
+      'finance',
+      'multi',
+    ]),
+    url: text,
+    configured: z.boolean(),
+    isSearchFallback: z.boolean(),
+    viaNetwork: z.literal('travelpayouts').optional(),
+    disclosure: text,
+  })
+  .passthrough();
+const tripEssentials = z
+  .object({
+    insurance: serverTripEssential.optional(),
+    esim: serverTripEssential.optional(),
+    carRental: serverTripEssential.optional(),
+    visa: serverTripEssential.optional(),
+    fx: serverTripEssential.optional(),
+  })
+  .passthrough();
 const endpoint = z.object({ airport: text, city: text, dateTime: text }).passthrough();
 const activity = z
   .object({
@@ -92,6 +125,7 @@ const cachedTrip: z.ZodType<Trip> = z
     travelerType: text,
     originCity: optionalText,
     originAirport: optionalText,
+    flightConsent: z.boolean().optional(),
     requirements: travelerRequirementsSchema.nullish(),
     vibes: z.array(text),
     // Older sync summaries stored an absent server budget as null. Preserve the
@@ -99,6 +133,7 @@ const cachedTrip: z.ZodType<Trip> = z
     budget: text.nullish().transform((value) => value ?? undefined),
     days: z.array(day),
     hotel: hotel.optional(),
+    essentials: tripEssentials.optional(),
     coverImage: text,
     createdAt: text,
     updatedAt: optionalText,

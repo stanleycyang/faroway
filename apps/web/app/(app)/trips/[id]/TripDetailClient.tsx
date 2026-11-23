@@ -51,6 +51,7 @@ import {
   flightQuoteIsCurrent,
   formatAffiliatePartnerName,
   isAllowedAffiliateUrl,
+  itemTypeForAffiliatePartner,
   normalizeAffiliatePartner,
   readPrice,
   resolveAffiliatePartnerByUrl,
@@ -162,6 +163,7 @@ interface TripDetailClientProps {
     liteapiLiveCheckoutEnabled?: boolean;
   };
   flightFallbackLinks?: AffiliateLinkResult[];
+  openTableAid?: string;
 }
 
 export function TripDetailClient({
@@ -173,6 +175,7 @@ export function TripDetailClient({
   essentials: serverEssentials,
   hotelPartnerLinks: serverHotelPartnerLinks,
   flightFallbackLinks: serverFlightFallbackLinks,
+  openTableAid,
 }: TripDetailClientProps) {
   const router = useRouter();
   const viatorContentEnabled = useViatorContentEnabled();
@@ -683,7 +686,16 @@ export function TripDetailClient({
 
   const handleDownloadItinerary = () => {
     if (!trip) return;
-    const text = buildTripExportText(trip, itinerary);
+    const exportEssentials = Object.entries(resolvedEssentials).flatMap(
+      ([category, entry]) =>
+        entry?.url && isAllowedAffiliateUrl(entry.url)
+          ? [{ label: entry.label, category, url: entry.url }]
+          : [],
+    );
+    const text = buildTripExportText(trip, itinerary, new Date(), {
+      viatorContentEnabled,
+      essentials: exportEssentials,
+    });
     const filename = buildTripExportFilename(trip);
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -701,7 +713,16 @@ export function TripDetailClient({
 
   const handleDownloadCalendar = () => {
     if (!trip) return;
-    const ics = buildTripIcsContent(trip, itinerary);
+    const exportEssentials = Object.entries(resolvedEssentials).flatMap(
+      ([category, entry]) =>
+        entry?.url && isAllowedAffiliateUrl(entry.url)
+          ? [{ label: entry.label, category, url: entry.url }]
+          : [],
+    );
+    const ics = buildTripIcsContent(trip, itinerary, new Date(), {
+      viatorContentEnabled,
+      essentials: exportEssentials,
+    });
     const filename = buildTripIcsFilename(trip);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -803,9 +824,22 @@ export function TripDetailClient({
       : itinerary?.days || null;
   const displayTopHotel = topHotel || generation.topHotel;
 
+  const serverLinksMatchTrip = Boolean(
+    trip &&
+    initialData.trip &&
+    trip.updated_at === initialData.trip.updated_at &&
+    trip.destination === initialData.trip.destination &&
+    trip.start_date === initialData.trip.start_date &&
+    trip.end_date === initialData.trip.end_date &&
+    trip.travelers === initialData.trip.travelers &&
+    trip.budget_tier === initialData.trip.budget_tier &&
+    trip.preferences?.originAirport ===
+      initialData.trip.preferences?.originAirport,
+  );
+
   const resolvedEssentials = useMemo(() => {
     const raw =
-      serverEssentials ??
+      (serverLinksMatchTrip ? serverEssentials : undefined) ??
       (trip?.destination
         ? buildTripEssentials({
             destination: trip.destination,
@@ -821,17 +855,11 @@ export function TripDetailClient({
       }
     }
     return filtered;
-  }, [
-    serverEssentials,
-    trip?.destination,
-    trip?.start_date,
-    trip?.end_date,
-    tripId,
-  ]);
+  }, [serverLinksMatchTrip, serverEssentials, trip, tripId]);
 
   const resolvedHotelPartnerLinks = useMemo(() => {
     const raw =
-      serverHotelPartnerLinks ??
+      (serverLinksMatchTrip ? serverHotelPartnerLinks : undefined) ??
       (trip?.destination
         ? buildHotelPartnerLinks({
             destination: trip.destination,
@@ -852,22 +880,20 @@ export function TripDetailClient({
       ),
       liteapiLiveCheckoutEnabled: raw.liteapiLiveCheckoutEnabled,
     };
-  }, [
-    serverHotelPartnerLinks,
-    trip?.destination,
-    trip?.start_date,
-    trip?.end_date,
-    trip?.travelers,
-    trip?.budget_tier,
-  ]);
+  }, [serverLinksMatchTrip, serverHotelPartnerLinks, trip]);
 
   const resolvedFlightFallbackLinks = useMemo(() => {
     const firstTransport = displayDays?.find((d) => d.transport)?.transport;
+    const prefsOriginAirport =
+      typeof trip?.preferences?.originAirport === "string"
+        ? trip.preferences.originAirport
+        : undefined;
     const raw =
-      serverFlightFallbackLinks ??
+      (serverLinksMatchTrip ? serverFlightFallbackLinks : undefined) ??
       (trip?.destination
         ? buildFlightFallbackLinks({
-            originAirport: firstTransport?.departure?.airport,
+            originAirport:
+              firstTransport?.departure?.airport || prefsOriginAirport,
             destinationAirport: firstTransport?.arrival?.airport,
             destinationCity: trip.destination,
             departureDate: trip.start_date,
@@ -879,12 +905,10 @@ export function TripDetailClient({
         : []);
     return raw.filter((item) => item?.url && isAllowedAffiliateUrl(item.url));
   }, [
+    serverLinksMatchTrip,
     serverFlightFallbackLinks,
     displayDays,
-    trip?.destination,
-    trip?.start_date,
-    trip?.end_date,
-    trip?.travelers,
+    trip,
     tripId,
   ]);
 
@@ -1625,6 +1649,7 @@ export function TripDetailClient({
                   ? "Brief saved. Your public link is unchanged."
                   : "Brief saved. Public access is off until you share the updated plan.",
               );
+              router.refresh();
             }}
           />
           {briefSavedNotice && !isGenerating && (
@@ -1675,19 +1700,41 @@ export function TripDetailClient({
             />
           )}
 
-          {itinerary?.days?.some((day) => day.transport) && (
+          {(itinerary?.days?.some((day) => day.transport) ||
+            resolvedFlightFallbackLinks.length > 0) && (
             <details className="mb-6 rounded-2xl border border-slate-200 bg-white">
               <summary className="min-h-14 cursor-pointer px-5 py-4 text-sm font-semibold">
                 Getting there
               </summary>
-              <div className="px-5 pb-2">
+              <div className="px-5 pb-4">
                 {/* Featured Flights */}
-                {!trip.preferences?.planNeedsRefresh && (
-                  <FeaturedFlights days={itinerary?.days || null} />
-                )}
+                {!trip.preferences?.planNeedsRefresh &&
+                  itinerary?.days?.some((day) => day.transport) && (
+                    <FeaturedFlights days={itinerary?.days || null} />
+                  )}
+                {!itinerary?.days?.some((day) => day.transport) &&
+                  resolvedFlightFallbackLinks.length > 0 && (
+                    <FlightComparisonStrip
+                      tripId={tripId}
+                      destination={trip.destination}
+                      startDate={trip.start_date}
+                      endDate={trip.end_date}
+                      flightLinks={resolvedFlightFallbackLinks}
+                    />
+                  )}
               </div>
             </details>
           )}
+
+          <TripEssentialsStrip
+            tripId={tripId}
+            destination={trip.destination}
+            startDate={trip.start_date}
+            endDate={trip.end_date}
+            hotelPartnerLinks={resolvedHotelPartnerLinks}
+            flightFallbackLinks={resolvedFlightFallbackLinks}
+            essentials={resolvedEssentials}
+          />
         </section>
         {itinerary?.days?.length ? (
           <LiveTripBudget
@@ -1979,6 +2026,7 @@ export function TripDetailClient({
           hotelPartnerLinks: resolvedHotelPartnerLinks,
           flightFallbackLinks: resolvedFlightFallbackLinks,
           essentials: resolvedEssentials,
+          openTableAid,
         }}
       >
         {!trip.preferences?.planNeedsRefresh ? (
@@ -2262,7 +2310,7 @@ function FeaturedFlights({ days }: { days: TripDay[] | null }) {
             </div>
             <AffiliateDisclosure className="text-xs text-[#EFF5F3]/90" />
           </div>
-        ) : !outboundTransport.affiliateUrl && flightFallbacks.length > 0 ? (
+        ) : !hasAllowedOutboundUrl && flightFallbacks.length > 0 ? (
           <div className="mt-5 space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
               {flightFallbacks.slice(0, 2).map((link) => {
@@ -2319,6 +2367,218 @@ function FeaturedFlights({ days }: { days: TripDay[] | null }) {
         ) : null}
       </div>
     </div>
+  );
+}
+
+// ── Inline Flight Comparison & Trip Essentials ──────────────────────────────
+
+function FlightComparisonStrip({
+  tripId,
+  destination,
+  startDate,
+  endDate,
+  flightLinks,
+}: {
+  tripId: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  flightLinks: AffiliateLinkResult[];
+}) {
+  const checkout = useTripCheckout();
+  const validFlights = flightLinks.filter(
+    (link): link is AffiliateLinkResult & { url: string } =>
+      Boolean(link?.url && isAllowedAffiliateUrl(link.url)),
+  );
+  if (validFlights.length === 0) return null;
+
+  const dateLabel =
+    startDate && endDate ? `${startDate} – ${endDate}` : startDate;
+
+  return (
+    <div className="rounded-2xl bg-gradient-to-br from-[#143D46] to-[#0E2C33] p-5 text-white">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+          <Plane className="h-4 w-4 text-white" aria-hidden="true" />
+        </div>
+        <div>
+          <h3 className="text-sm font-bold text-white">
+            Compare flights to {destination}
+          </h3>
+          <p className="text-xs text-[#EFF5F3]/85">
+            Live fares for {dateLabel} from trusted flight partners.
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        {validFlights.slice(0, 2).map((link) => {
+          const partnerLabel = formatAffiliatePartnerName(link.partner);
+          return checkout ? (
+            <button
+              key={`flight-compare-${link.partner}`}
+              type="button"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                checkout.review({
+                  id: `trip-flight-compare-${link.partner}`,
+                  name: `${destination} · ${partnerLabel}`,
+                  date: startDate,
+                  dateLabel,
+                  mode: "partner_click",
+                  itemType: "flight",
+                  partner: link.partner,
+                  partnerLabel,
+                  affiliateUrl: link.url,
+                  source: "itinerary",
+                  placement: "getting_there_flights",
+                });
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#EFF5F3] transition-colors"
+            >
+              <span>{link.label}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <TrackedAffiliateButton
+              key={`flight-compare-${link.partner}`}
+              variant="onDark"
+              label={link.label}
+              affiliateUrl={link.url}
+              partner={link.partner}
+              itemType="flight"
+              itemId={`trip-flight-compare-${link.partner}`}
+              itemName={`${destination} · ${partnerLabel}`}
+              tripId={tripId}
+              source="itinerary"
+              placement="getting_there_flights"
+            />
+          );
+        })}
+      </div>
+      <AffiliateDisclosure className="mt-3 text-xs text-[#EFF5F3]/90" />
+    </div>
+  );
+}
+
+function TripEssentialsStrip({
+  tripId,
+  destination,
+  startDate,
+  endDate,
+  hotelPartnerLinks,
+  flightFallbackLinks,
+  essentials,
+}: {
+  tripId: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  hotelPartnerLinks: {
+    primary: AffiliateLinkResult | null;
+    alternatives: AffiliateLinkResult[];
+  };
+  flightFallbackLinks: AffiliateLinkResult[];
+  essentials: Record<string, AffiliateLinkResult>;
+}) {
+  const checkout = useTripCheckout();
+  const dateLabel =
+    startDate && endDate ? `${startDate} – ${endDate}` : startDate;
+
+  const stayLinks = [
+    ...(hotelPartnerLinks.primary ? [hotelPartnerLinks.primary] : []),
+    ...hotelPartnerLinks.alternatives,
+  ]
+    .filter((l): l is AffiliateLinkResult & { url: string } =>
+      Boolean(l?.url && isAllowedAffiliateUrl(l.url)),
+    )
+    .slice(0, 2);
+
+  const flightLinks = flightFallbackLinks
+    .filter((l): l is AffiliateLinkResult & { url: string } =>
+      Boolean(l?.url && isAllowedAffiliateUrl(l.url)),
+    )
+    .slice(0, 2);
+
+  const essentialLinks = Object.entries(essentials)
+    .map(([key, entry]) => ({ key, entry }))
+    .filter(
+      (
+        row,
+      ): row is { key: string; entry: AffiliateLinkResult & { url: string } } =>
+        Boolean(row.entry?.url && isAllowedAffiliateUrl(row.entry.url)),
+    );
+
+  if (
+    stayLinks.length === 0 &&
+    flightLinks.length === 0 &&
+    essentialLinks.length === 0
+  ) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-label="Stays, flights & trip essentials"
+      className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
+      <h3 className="font-editorial text-xl text-slate-900">
+        Stays, flights &amp; trip essentials for {destination}
+      </h3>
+      <p className="mt-1 text-sm text-slate-600">
+        Compare trusted booking partners for these dates ({dateLabel}).
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {[
+          ...stayLinks,
+          ...flightLinks,
+          ...essentialLinks.map((e) => e.entry),
+        ].map((link) => {
+          const partnerLabel = formatAffiliatePartnerName(link.partner);
+          const itemType = itemTypeForAffiliatePartner(link.partner);
+          return checkout ? (
+            <button
+              key={`${link.vertical}:${link.partner}:${link.label}`}
+              type="button"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                checkout.review({
+                  id: `trip-essentials-${link.vertical}-${link.partner}`,
+                  name: link.label,
+                  date: startDate,
+                  dateLabel,
+                  mode: "partner_click",
+                  itemType,
+                  partner: link.partner,
+                  partnerLabel,
+                  affiliateUrl: link.url,
+                  source: "itinerary",
+                  placement: "trip_details_essentials",
+                });
+              }}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
+            >
+              <span>{link.label}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <TrackedAffiliateButton
+              key={`${link.vertical}:${link.partner}:${link.label}`}
+              variant="subtle"
+              label={link.label}
+              affiliateUrl={link.url}
+              partner={link.partner}
+              itemType={itemType}
+              itemId={`trip-essentials-${link.vertical}-${link.partner}`}
+              itemName={link.label}
+              tripId={tripId}
+              source="itinerary"
+              placement="trip_details_essentials"
+            />
+          );
+        })}
+      </div>
+      <AffiliateDisclosure className="mt-3 text-xs text-slate-600" />
+    </section>
   );
 }
 

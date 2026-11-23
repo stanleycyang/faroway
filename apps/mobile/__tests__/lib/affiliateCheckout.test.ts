@@ -6,10 +6,13 @@ jest.mock('react-native', () => ({
   },
 }));
 
-jest.mock('../../services/api', () => ({
-  isAllowedAffiliateUrl: jest.fn((url: string) => url.startsWith('https://viator.com')),
-  openAffiliateLink: jest.fn(() => Promise.resolve()),
-}));
+jest.mock('../../services/api', () => {
+  const { isAllowedAffiliateUrl } = jest.requireActual('@faroway/constants');
+  return {
+    isAllowedAffiliateUrl,
+    openAffiliateLink: jest.fn(() => Promise.resolve()),
+  };
+});
 
 jest.mock('../../utils/haptics', () => ({
   hapticFeedback: {
@@ -28,6 +31,7 @@ import {
   itemTypeForAffiliateActivityType,
   itemTypeForAffiliatePartner,
   resolveAffiliatePartnerForItem,
+  resolveTripEssentials,
 } from '../../lib/affiliateCheckout';
 import { hapticFeedback } from '../../utils/haptics';
 
@@ -160,5 +164,45 @@ describe('affiliate checkout confirmation', () => {
       expect.stringContaining('could not be verified')
     );
     expect(openAffiliateLink).not.toHaveBeenCalled();
+  });
+
+  it('resolveTripEssentials renders only configured, allowlisted server essentials', () => {
+    expect(resolveTripEssentials(undefined)).toEqual([]);
+    const resolved = resolveTripEssentials({
+      esim: {
+        partner: 'airalo',
+        label: 'Get Japan eSIM data on Airalo',
+        vertical: 'esim',
+        url: 'https://www.airalo.com/japan-esim?ref=faroway',
+        configured: true,
+        isSearchFallback: true,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+      insurance: {
+        partner: 'safetywing',
+        label: 'SafetyWing',
+        vertical: 'insurance',
+        url: 'https://safetywing.com/nomad-insurance/?referenceID=fw',
+        configured: false,
+        isSearchFallback: false,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+      visa: {
+        partner: 'ivisa',
+        label: 'Evil redirect',
+        vertical: 'visas',
+        url: 'https://evil.example/visa',
+        configured: true,
+        isSearchFallback: true,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+    });
+    expect(resolved).toHaveLength(1);
+    expect(resolved[0]).toMatchObject({
+      key: 'esim',
+      partner: 'airalo',
+      partnerLabel: 'Airalo',
+      url: 'https://www.airalo.com/japan-esim?ref=faroway',
+    });
   });
 });

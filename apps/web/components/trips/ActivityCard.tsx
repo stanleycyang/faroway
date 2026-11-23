@@ -23,6 +23,7 @@ import { useTripCheckout } from "./TripCheckoutContext";
 import { AffiliateDisclosure } from "@/components/affiliates/AffiliateDisclosure";
 import { TrackedAffiliateButton } from "@/components/affiliates/TrackedAffiliateButton";
 import { useAffiliateTracking } from "@/components/affiliates/AffiliateTrackingContext";
+import { buildClientOpenTableSearchUrl } from "@/components/affiliates/partner-url-helpers";
 import {
   MapPin,
   Clock,
@@ -621,12 +622,16 @@ export function RestaurantCard({
     : "Partner";
 
   const openTableSearchFallbackUrl =
-    !rawReservationUrl &&
+    !hasAllowedReservationUrl &&
     restaurant.reservationInfo?.recommended &&
     affiliateCtx?.destination
-      ? `https://www.opentable.com/s?term=${encodeURIComponent(
-          `${restaurant.name} ${affiliateCtx.destination}`.trim(),
-        )}`
+      ? buildClientOpenTableSearchUrl({
+          restaurantName: restaurant.name,
+          destination: affiliateCtx.destination,
+          date: date || affiliateCtx.startDate,
+          partySize: affiliateCtx.travelers,
+          affiliateId: affiliateCtx.openTableAid,
+        })
       : undefined;
   const hasAllowedOpenTableFallback = Boolean(
     openTableSearchFallbackUrl &&
@@ -903,8 +908,8 @@ export function RestaurantCard({
               </div>
             ) : null}
 
-            {/* Reservation recommended / TripAdvisor fallback (no direct reservation URL) */}
-            {!rawReservationUrl &&
+            {/* Reservation recommended / TripAdvisor fallback (no verified reservation URL) */}
+            {!hasAllowedReservationUrl &&
               (restaurant.reservationInfo?.recommended ||
                 hasAllowedTripadvisorUrl) && (
                 <div className="mt-3 space-y-2">

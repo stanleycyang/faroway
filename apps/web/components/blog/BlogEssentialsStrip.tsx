@@ -118,7 +118,7 @@ export function BlogEssentialsStrip({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5E3] pt-3">
-          <div className="flex items-center gap-4 text-xs font-medium text-slate-700">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-700">
             <span className="inline-flex items-center gap-1">
               <Plane
                 className="h-3.5 w-3.5 text-[#0F766E]"

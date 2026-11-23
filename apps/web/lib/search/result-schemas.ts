@@ -17,6 +17,11 @@ import type { ActivityInput, HotelInput } from "@/lib/json-render/build-spec";
 const nullToUndefined = <T extends z.ZodTypeAny>(schema: T) =>
   schema.nullish().transform((v) => v ?? undefined);
 
+const trueFlagOrUndefined = z
+  .boolean()
+  .nullish()
+  .transform((v): true | undefined => (v === true ? true : undefined));
+
 export const searchStatusSchema = z.enum([
   "pending",
   "searching",
@@ -90,8 +95,8 @@ export const activityDataSchema = z
     vibeMatch: nullToUndefined(z.array(z.string())),
     bookingRequired: nullToUndefined(z.boolean()),
     priceStatus: nullToUndefined(z.enum(["unknown", "estimate"])),
-    planningIdea: nullToUndefined(z.literal(true)),
-    supplierCatalogOnly: nullToUndefined(z.literal(true)),
+    planningIdea: trueFlagOrUndefined,
+    supplierCatalogOnly: trueFlagOrUndefined,
     tripadvisorRating: nullToUndefined(z.number()),
     tripadvisorReviewCount: nullToUndefined(z.number()),
     tripadvisorUrl: nullToUndefined(z.string()),
@@ -120,7 +125,7 @@ export const diningDataSchema = z
     vibeMatch: nullToUndefined(z.array(z.string())),
     dietaryOptions: nullToUndefined(z.array(z.string())),
     priceStatus: nullToUndefined(z.enum(["unknown", "estimate"])),
-    planningIdea: nullToUndefined(z.literal(true)),
+    planningIdea: trueFlagOrUndefined,
     tripadvisorRating: nullToUndefined(z.number()),
     tripadvisorReviewCount: nullToUndefined(z.number()),
     tripadvisorUrl: nullToUndefined(z.string()),

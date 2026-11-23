@@ -5,7 +5,10 @@ import {
   buildTripExportText,
   type TripExportTrip,
 } from "@/lib/trips/export";
-import { sanitizeExportEssentials } from "@/lib/trips/export-links";
+import {
+  sanitizeExportAffiliateUrl,
+  sanitizeExportEssentials,
+} from "@/lib/trips/export-links";
 
 const trip: TripExportTrip = {
   destination: "Tokyo, Japan",
@@ -342,5 +345,32 @@ describe("trip export helpers", () => {
 
     expect(text).toContain("Dates: Apr 1, 2026 to Apr 7, 2026");
     expect(text).toContain("Date: Apr 1, 2026");
+  });
+
+  it("sanitizes start_date in .txt filenames, rejects control chars in URLs, and strips CR/LF from essential labels", () => {
+    expect(
+      buildTripExportFilename({
+        ...trip,
+        start_date: "../../2026-04-01\r\nX-Injected: 1",
+      }),
+    ).toBe("faroway-tokyo-japan-2026-04-01X-Injected1.txt");
+
+    expect(
+      sanitizeExportAffiliateUrl("https://www.booking.\ncom/hotel/jp/a.html"),
+    ).toBeUndefined();
+
+    const sanitized = sanitizeExportEssentials(
+      [
+        {
+          label: "Airalo\r\nInjected: line",
+          category: "eSIM\nBreak",
+          url: "https://www.airalo.com/japan-esim?ref=a1",
+        },
+      ],
+      "export_txt",
+    );
+    expect(sanitized).toHaveLength(1);
+    expect(sanitized[0]?.label).toBe("Airalo Injected: line");
+    expect(sanitized[0]?.category).toBe("eSIM Break");
   });
 });

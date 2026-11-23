@@ -18,6 +18,7 @@ export interface AffiliateTrackingContextValue {
   };
   flightFallbackLinks?: AffiliateLinkResult[];
   essentials?: Record<string, AffiliateLinkResult>;
+  openTableAid?: string;
 }
 
 const AffiliateTrackingContext =

@@ -32,7 +32,7 @@ export default async function ReportPage({ searchParams }: ReportPageProps) {
             <p className="mb-3 text-sm font-bold uppercase tracking-wider text-primary-700">
               Content Review
             </p>
-            <h1 className="text-3xl font-black tracking-tight text-gray-900 sm:text-4xl">
+            <h1 className="font-editorial text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Report a shared itinerary
             </h1>
             <p className="mt-4 text-gray-600">

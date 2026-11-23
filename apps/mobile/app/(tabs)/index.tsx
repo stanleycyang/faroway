@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   heroButtonText: {
-    fontFamily: fontFamilies.sans,
+    fontFamily: fontFamilies.sansBold,
     fontSize: 16,
     fontWeight: '700',
     color: colors.action.primary,
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
     ...shadows.lg,
   },
   planTripFabText: {
-    fontFamily: fontFamilies.sans,
+    fontFamily: fontFamilies.sansBold,
     fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',

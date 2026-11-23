@@ -182,20 +182,19 @@ const PARTNER_SAMPLES: Record<AffiliatePartnerId, PartnerSample> = {
   expedia: {
     partnerId: "exp-110",
     baseUrl:
-      "https://www.expedia.com/Tokyo-Hotels-Park-Hyatt.h1234.Hotel-Information?afflid=faroway&camref=1100l55&pubref=web",
+      "https://www.expedia.com/Tokyo-Hotels-Park-Hyatt.h1234.Hotel-Information?afflid=faroway&camref=1100l55",
     attributedUrl:
-      "https://www.expedia.com/Tokyo-Hotels-Park-Hyatt.h1234.Hotel-Information?affcid=exp-110&afflid=faroway&camref=1100l55&pubref=web",
+      "https://www.expedia.com/Tokyo-Hotels-Park-Hyatt.h1234.Hotel-Information?affcid=exp-110&afflid=faroway&camref=1100l55&pubref=clk-expedia",
     preservedChecks: [
       ["afflid", "faroway"],
       ["camref", "1100l55"],
-      ["pubref", "web"],
     ],
   },
   safetywing: {
     partnerId: "26012345",
     baseUrl: "https://safetywing.com/nomad-insurance?ambassador=faroway",
     attributedUrl:
-      "https://safetywing.com/nomad-insurance?ambassador=faroway&referenceID=26012345",
+      "https://safetywing.com/nomad-insurance?ambassador=faroway&referenceID=26012345&click_id=clk-safetywing",
     preservedChecks: [["ambassador", "faroway"]],
   },
   airalo: {
@@ -334,7 +333,10 @@ export function evaluateTier1Security(): TierReport {
       affiliatePartnerIdSchema.safeParse(id).success,
     );
 
-    const probeUrl = `https://${meta.allowedHosts[0]}/offer/1`;
+    const probeUrl =
+      id === "travelpayouts"
+        ? PARTNER_SAMPLES.travelpayouts.baseUrl
+        : `https://${meta.allowedHosts[0]}/offer/1`;
     t.check(`allowlist:${id}:allowed`, isAllowedAffiliateUrl(probeUrl));
     t.check(
       `allowlist:${id}:resolved`,
@@ -541,17 +543,17 @@ export function evaluateTier2Attribution(): TierReport {
       new URL(swTp).searchParams.get("marker") === "394812",
   );
 
-  // Expedia existing affcid preserved -> falls back to click_id
+  // Expedia existing affcid preserved -> injects pubref subID without clobbering affcid
   const expPreserved = injectAffiliateSubId(
     "https://www.expedia.com/Tokyo-Hotels.h1.Hotel-Information?affcid=exp-existing",
     "expedia",
     "clk-exp-fallback",
   );
   t.check(
-    "expedia:preserve-affcid-fallback-click_id",
+    "expedia:preserve-affcid-inject-pubref",
     expPreserved !== null &&
       new URL(expPreserved).searchParams.get("affcid") === "exp-existing" &&
-      new URL(expPreserved).searchParams.get("click_id") === "clk-exp-fallback",
+      new URL(expPreserved).searchParams.get("pubref") === "clk-exp-fallback",
   );
 
   // Host precedence over mismatched partner arg

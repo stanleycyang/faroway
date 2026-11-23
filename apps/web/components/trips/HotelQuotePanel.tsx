@@ -5,7 +5,6 @@ import { ExternalLink } from "lucide-react";
 import {
   formatAffiliatePartnerName,
   isAllowedAffiliateUrl,
-  resolveAffiliatePartnerByUrl,
   validateHotelSearchDetails,
 } from "@faroway/constants";
 import { useUser } from "@/hooks/useUser";
@@ -21,6 +20,7 @@ import { useTripCheckout } from "./TripCheckoutContext";
 import { AffiliateDisclosure } from "@/components/affiliates/AffiliateDisclosure";
 import { TrackedAffiliateButton } from "@/components/affiliates/TrackedAffiliateButton";
 import { useAffiliateTracking } from "@/components/affiliates/AffiliateTrackingContext";
+import { parameterizeHotelUrl } from "@/components/affiliates/partner-url-helpers";
 
 function buildHotelSpecificPartnerUrl(
   baseUrl: string | null | undefined,
@@ -30,27 +30,9 @@ function buildHotelSpecificPartnerUrl(
   checkOut?: string,
   adults?: number,
 ): { url: string; partner: string } | null {
-  if (baseUrl && isAllowedAffiliateUrl(baseUrl)) {
-    try {
-      const parsed = new URL(baseUrl);
-      const query = `${hotelName}, ${destination}`.trim();
-      if (parsed.hostname.includes("stay22.com")) {
-        parsed.searchParams.set("address", query);
-      } else if (parsed.hostname.includes("booking.com")) {
-        parsed.searchParams.set("ss", `${hotelName} ${destination}`.trim());
-      } else if (parsed.hostname.includes("expedia.com")) {
-        parsed.searchParams.set("destination", query);
-      }
-      const adjusted = parsed.toString();
-      if (isAllowedAffiliateUrl(adjusted)) {
-        return {
-          url: adjusted,
-          partner: resolveAffiliatePartnerByUrl(adjusted) ?? "stay22",
-        };
-      }
-    } catch {
-      // Fall through to Booking search link
-    }
+  const parameterized = parameterizeHotelUrl(baseUrl, hotelName, destination);
+  if (parameterized) {
+    return parameterized;
   }
 
   const fallback = new URL("https://www.booking.com/searchresults.html");

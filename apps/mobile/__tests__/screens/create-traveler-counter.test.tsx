@@ -347,10 +347,13 @@ it('disables Generate itinerary when flightConsent=true and origin is missing or
 
     const getGenerateButton = () => renderer.root.findByProps({ title: 'Generate itinerary' });
 
-    // Missing both originCity and originAirport with flightConsent=true disables submit
+    // Missing both originCity and originAirport with flightConsent=true disables submit and explains why in the footer
     expect(getGenerateButton().props.disabled).toBe(true);
+    expect(getGenerateButton().props.accessibilityHint).toContain(
+      'departure city or 3-letter airport code'
+    );
 
-    // Invalid 2-letter airport code keeps submit disabled via airportCodeError
+    // Invalid 2-letter airport code keeps submit disabled via airportCodeError and surfaces it in the footer
     await act(async () => {
       renderer.root.findByProps({ label: 'Departure airport (optional)' }).props.onChangeText('sf');
     });
@@ -361,6 +364,7 @@ it('disables Generate itinerary when flightConsent=true and origin is missing or
       renderer.root.findByProps({ label: 'Departure airport (optional)' }).props.error
     ).toContain('3-letter IATA');
     expect(getGenerateButton().props.disabled).toBe(true);
+    expect(getGenerateButton().props.accessibilityHint).toContain('3-letter IATA');
 
     // Completing valid 3-letter IATA code enables Generate itinerary
     await act(async () => {

@@ -28,6 +28,7 @@ import {
   generateDuffelLink,
   parseDuffelReturnStatus,
   resolveDestinationTravelMeta,
+  resolveFlightIataCode,
   searchDuffelFlights,
   searchViatorProducts,
 } from "@/lib/affiliates";
@@ -93,6 +94,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     vi.stubEnv("HOSTELWORLD_AFFILIATE_ID", "hw_src");
     vi.stubEnv("TRAVELPAYOUTS_MARKER", "tp_mark_1");
     vi.stubEnv("TRAVELPAYOUTS_TRS", "12345");
+    vi.stubEnv("TRAVELPAYOUTS_TIQETS_PROGRAM_ID", "4112");
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw_ref_1");
     vi.stubEnv("AIRALO_AFFILIATE_ID", "air_ref_1");
     vi.stubEnv("DISCOVERCARS_AFFILIATE_ID", "dc_aid_1");
@@ -924,6 +926,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     vi.stubEnv("VIATOR_MCID", "42383");
     vi.stubEnv("TRAVELPAYOUTS_MARKER", "tp_mark_1");
     vi.stubEnv("TRAVELPAYOUTS_TRS", "12345");
+    vi.stubEnv("TRAVELPAYOUTS_TIQETS_PROGRAM_ID", "4112");
     vi.stubEnv("SKYSCANNER_ASSOCIATE_ID", "sky-assoc");
 
     const gygInvalidDate = buildGYGAffiliateUrl(
@@ -956,6 +959,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     const aviaTarget = new URL(aviaInverted.url!).searchParams.get("u") ?? "";
     expect(aviaTarget).toBe("https://www.aviasales.com/search/SFO1006NRT2");
 
+    vi.stubEnv("TRAVELPAYOUTS_DISCOVERCARS_PROGRAM_ID", "4118");
     const dcInverted = buildDiscoverCarsUrl({
       destination: "Tokyo",
       startDate: "2026-06-10",
@@ -1029,6 +1033,15 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     expect(klookFallback.url).toContain("marker=999999");
     expect(klookFallback.url).toContain("p=4110");
 
+    // Without TRAVELPAYOUTS_SAFETYWING_PROGRAM_ID, SafetyWing must NOT emit a broken tp.media/r link without p=
+    const safetyWingMissingProgram = buildSafetyWingUrl({
+      destination: "Japan",
+      trackingId: "clk-sw",
+    });
+    expect(safetyWingMissingProgram.url).toBeNull();
+    expect(safetyWingMissingProgram.configured).toBe(false);
+
+    vi.stubEnv("TRAVELPAYOUTS_SAFETYWING_PROGRAM_ID", "4199");
     const safetyWingFallback = buildSafetyWingUrl({
       destination: "Japan",
       trackingId: "clk-sw",
@@ -1036,6 +1049,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     expect(safetyWingFallback.partner).toBe("travelpayouts");
     expect(safetyWingFallback.configured).toBe(true);
     expect(safetyWingFallback.url).toContain("marker=999999");
+    expect(safetyWingFallback.url).toContain("p=4199");
     expect(safetyWingFallback.url).toContain("safetywing.com");
   });
 
@@ -1140,5 +1154,127 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     expect(undatedResults).toHaveLength(1);
     expect(undatedResults[0]?.productCode).toBe("FT200");
     expect(undatedResults[0]?.catalogOnly).toBeUndefined();
+  });
+
+  it("requires numeric programId in buildTravelpayoutsLink and gates SafetyWing/Airalo/DiscoverCars/Tiqets cleanly", () => {
+    vi.stubEnv("TRAVELPAYOUTS_MARKER", "tp_marker_only");
+
+    expect(
+      buildTravelpayoutsLink({
+        targetUrl: "https://www.klook.com/search/",
+      }),
+    ).toMatchObject({ url: null, configured: false });
+    expect(
+      buildTravelpayoutsLink({
+        targetUrl: "https://www.klook.com/search/",
+        programId: "not-numeric",
+      }),
+    ).toMatchObject({ url: null, configured: false });
+
+    // Without TRAVELPAYOUTS_*_PROGRAM_ID, SafetyWing/Tiqets stay null and Airalo/DiscoverCars fall back to direct unconfigured URLs
+    expect(buildSafetyWingUrl({ destination: "Tokyo" })).toMatchObject({
+      partner: "safetywing",
+      url: null,
+      configured: false,
+    });
+    expect(buildTiqetsActivitySearchUrl({ destination: "Rome" })).toMatchObject(
+      {
+        partner: "travelpayouts",
+        url: null,
+        configured: false,
+      },
+    );
+    const airaloDirect = buildAiraloUrl({
+      countryOrDestination: "Tokyo, Japan",
+    });
+    expect(airaloDirect.partner).toBe("airalo");
+    expect(airaloDirect.configured).toBe(false);
+    expect(airaloDirect.url).toBe("https://www.airalo.com/japan-esim");
+
+    const dcDirect = buildDiscoverCarsUrl({ destination: "Lisbon" });
+    expect(dcDirect.partner).toBe("discovercars");
+    expect(dcDirect.configured).toBe(false);
+    expect(dcDirect.url).toContain("https://www.discovercars.com/");
+  });
+
+  it("maps curated destinations to IATA codes and supports destination-only Skyscanner & Aviasales routes", () => {
+    vi.stubEnv("TRAVELPAYOUTS_MARKER", "tp_flt_1");
+    expect(resolveFlightIataCode("Tokyo, Japan")).toBe("TYO");
+    expect(resolveFlightIataCode("amalfi-coast")).toBe("NAP");
+    expect(resolveFlightIataCode("Costa Rica")).toBe("SJO");
+    expect(resolveFlightIataCode("Petra, Jordan")).toBe("AMM");
+    expect(resolveFlightIataCode("Paris, Texas")).toBeUndefined();
+
+    const skyDestOnly = buildSkyscannerFlightUrl({
+      destinationCity: "Kyoto, Japan",
+      departureDate: "2026-08-10",
+      returnDate: "2026-08-17",
+      adults: 2,
+    });
+    expect(skyDestOnly.url).toContain(
+      "/transport/flights/anywhere/kix/260810/260817/",
+    );
+    expect(skyDestOnly.url).toContain("adults=2");
+
+    const aviaDestOnly = buildAviasalesFlightUrl({
+      destinationCity: "Santorini",
+      departureDate: "2026-08-10",
+      adults: 3,
+    });
+    const aviaTarget = new URL(aviaDestOnly.url!).searchParams.get("u") ?? "";
+    expect(aviaTarget).toContain("destination_iata=JTR");
+    expect(aviaTarget).toContain("depart_date=2026-08-10");
+    expect(aviaTarget).toContain("adults=3");
+  });
+
+  it("disambiguates ISO2 country codes colliding with US/CA state abbreviations", () => {
+    expect(resolveDestinationTravelMeta("Munich, DE")?.iso2).toBe("DE");
+    expect(resolveDestinationTravelMeta("Amsterdam, NL")?.iso2).toBe("NL");
+    expect(resolveDestinationTravelMeta("New Delhi, IN")?.iso2).toBe("IN");
+    expect(resolveDestinationTravelMeta("Jakarta, ID")?.iso2).toBe("ID");
+    expect(resolveDestinationTravelMeta("Marrakech, MA")?.iso2).toBe("MA");
+    expect(resolveDestinationTravelMeta("Lima, PE")?.iso2).toBe("PE");
+    expect(resolveDestinationTravelMeta("Toronto, CA")?.iso2).toBe("CA");
+
+    // US/Canadian cities must remain US/CA
+    expect(resolveDestinationTravelMeta("Wilmington, DE")?.iso2).toBe("US");
+    expect(resolveDestinationTravelMeta("Boston, MA")?.iso2).toBe("US");
+    expect(resolveDestinationTravelMeta("San Francisco, CA")?.iso2).toBe("US");
+    expect(resolveDestinationTravelMeta("Boise, ID")?.iso2).toBe("US");
+    expect(resolveDestinationTravelMeta("Indianapolis, IN")?.iso2).toBe("US");
+  });
+
+  it("validates partner hosts and configured flags in buildDiningPartnerLinks and Duffel link responses", async () => {
+    const diningMismatch = buildDiningPartnerLinks({
+      restaurantName: "Narisawa",
+      destination: "Tokyo",
+      reservationUrl: "https://www.booking.com/hotel/jp/fake.html",
+      tripadvisorUrl: "https://www.booking.com/hotel/jp/fake.html",
+    });
+    expect(diningMismatch).toHaveLength(1);
+    expect(diningMismatch[0]?.partner).toBe("opentable");
+    expect(diningMismatch[0]?.isSearchFallback).toBe(true);
+    expect(diningMismatch[0]?.configured).toBe(false);
+
+    const diningUnmonetized = buildDiningPartnerLinks({
+      restaurantName: "Narisawa",
+      destination: "Tokyo",
+      reservationUrl: "https://www.opentable.com/r/narisawa-tokyo",
+      tripadvisorUrl: "https://www.tripadvisor.com/Restaurant_Review-d123.html",
+    });
+    expect(diningUnmonetized.map((l) => [l.partner, l.configured])).toEqual([
+      ["opentable", false],
+      ["tripadvisor", false],
+    ]);
+
+    vi.stubEnv("DUFFEL_API_TOKEN", "duffel_test_token");
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ data: { url: "https://evil.example/phish" } }),
+        { status: 200 },
+      ),
+    );
+    const rejectedDuffel = await generateDuffelLink("off_evil");
+    expect(rejectedDuffel).toBeNull();
   });
 });

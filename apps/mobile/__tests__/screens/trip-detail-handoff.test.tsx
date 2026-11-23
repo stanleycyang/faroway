@@ -12,10 +12,13 @@ jest.mock('../../constants/api', () => ({
   WEB_BASE_URL: 'https://www.faroway.ai',
 }));
 
-jest.mock('../../services/api', () => ({
-  isAllowedAffiliateUrl: jest.fn((url: string) => url.startsWith('https://')),
-  openAffiliateLink: (...args: unknown[]) => mockOpenAffiliateLink(...args),
-}));
+jest.mock('../../services/api', () => {
+  const { isAllowedAffiliateUrl } = jest.requireActual('@faroway/constants');
+  return {
+    isAllowedAffiliateUrl,
+    openAffiliateLink: (...args: unknown[]) => mockOpenAffiliateLink(...args),
+  };
+});
 
 jest.mock('../../lib/savedTripBooking', () => ({
   reviewSavedTripBooking: (...args: unknown[]) => mockReviewSavedTripBooking(...args),
@@ -164,6 +167,35 @@ function buildTrip(overrides: Record<string, unknown> = {}) {
     coverImage: 'https://images.example/paris.jpg',
     createdAt: '2026-10-01',
     status: 'planned',
+    essentials: {
+      esim: {
+        partner: 'airalo',
+        label: 'Get France eSIM data on Airalo',
+        vertical: 'esim',
+        url: 'https://www.airalo.com/france-esim?ref=faroway',
+        configured: true,
+        isSearchFallback: true,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+      insurance: {
+        partner: 'safetywing',
+        label: 'Get travel medical insurance with SafetyWing',
+        vertical: 'insurance',
+        url: 'https://safetywing.com/nomad-insurance/?referenceID=faroway-ref',
+        configured: true,
+        isSearchFallback: false,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+      carRental: {
+        partner: 'discovercars',
+        label: 'Compare rental cars on DiscoverCars',
+        vertical: 'cars',
+        url: 'https://www.discovercars.com/?location=Paris',
+        configured: false,
+        isSearchFallback: true,
+        disclosure: AFFILIATE_DISCLOSURE_SHORT,
+      },
+    },
     hotel: {
       id: 'htl-1',
       name: 'Hotel Lumiere',
@@ -312,6 +344,7 @@ describe('TripDetailScreen direct affiliate handoff & brand UI', () => {
     expect(sheetJson).toContain('Trip essentials');
     expect(sheetJson).toContain('Airalo');
     expect(sheetJson).toContain('SafetyWing');
+    expect(sheetJson).not.toContain('DiscoverCars');
     expect(sheetJson).toContain(AFFILIATE_DISCLOSURE_SHORT);
 
     // Tapping a bookable item or Trip Essential inside BookingsSheet keeps the exact same
@@ -357,7 +390,8 @@ describe('TripDetailScreen direct affiliate handoff & brand UI', () => {
     expect(mockOpenAffiliateLink).toHaveBeenLastCalledWith(
       expect.objectContaining({
         affiliatePartner: 'airalo',
-        affiliateUrl: 'https://www.airalo.com/',
+        affiliateUrl: 'https://www.airalo.com/france-esim?ref=faroway',
+        source: 'booking_checklist',
       }),
       expect.any(Function)
     );

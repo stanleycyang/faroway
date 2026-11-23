@@ -76,7 +76,7 @@ const TOOLS = [
     title: "Best Time to Visit",
     subtitle: "Climate & Crowd Data",
     description:
-      "Monthly temperature, rainfall, crowd levels, and events for 14 destinations. Find the perfect month for your trip.",
+      "Monthly temperature, rainfall, crowd levels, and events for 42 destinations. Find the perfect month for your trip.",
     icon: Sun,
     color: "text-sky-700",
     bg: "bg-sky-50",

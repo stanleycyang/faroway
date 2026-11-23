@@ -124,7 +124,7 @@ export function Button({
     };
 
     return {
-      fontFamily: fontFamilies.sans,
+      fontFamily: fontFamilies.sansBold,
       fontWeight: '700',
       flexShrink: 1,
       textAlign: 'center',

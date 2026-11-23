@@ -79,9 +79,14 @@ export const borderRadius = {
 };
 
 export const fontFamilies = {
-  sans: 'PlusJakartaSans',
-  display: 'PlayfairDisplay',
-  displayItalic: 'PlayfairDisplay-Italic',
+  sans: 'PlusJakartaSans-Regular',
+  sansMedium: 'PlusJakartaSans-Medium',
+  sansSemiBold: 'PlusJakartaSans-SemiBold',
+  sansBold: 'PlusJakartaSans-Bold',
+  sansExtraBold: 'PlusJakartaSans-ExtraBold',
+  display: 'PlayfairDisplay-Bold',
+  displaySemiBold: 'PlayfairDisplay-SemiBold',
+  displayItalic: 'PlayfairDisplay-BoldItalic',
 } as const;
 
 export const bookingButtons = {
@@ -100,13 +105,13 @@ export const typography = {
     lineHeight: 40,
   },
   h2: {
-    fontFamily: fontFamilies.display,
+    fontFamily: fontFamilies.displaySemiBold,
     fontSize: 24,
     fontWeight: '600' as const,
     lineHeight: 32,
   },
   h3: {
-    fontFamily: fontFamilies.display,
+    fontFamily: fontFamilies.displaySemiBold,
     fontSize: 20,
     fontWeight: '600' as const,
     lineHeight: 28,

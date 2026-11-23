@@ -23,6 +23,7 @@ import { useTripStore } from '../../stores/tripStore';
 import { colors, borderRadius, shadows, fontFamilies } from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import { WEB_BASE_URL } from '../../constants/api';
 import { formatTripDate, tripDurationDays } from '../../lib/tripDate';
 
 import { tripDatePhase } from '@faroway/constants';
@@ -169,7 +170,7 @@ function GuestTripsView() {
         By continuing, you agree to our{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
           accessibilityRole="link"
         >
           Terms
@@ -177,7 +178,7 @@ function GuestTripsView() {
         and{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
           accessibilityRole="link"
         >
           Privacy Policy
@@ -610,7 +611,7 @@ const styles = StyleSheet.create({
     ...shadows.lg,
   },
   planTripFabText: {
-    fontFamily: fontFamilies.sans,
+    fontFamily: fontFamilies.sansBold,
     fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',

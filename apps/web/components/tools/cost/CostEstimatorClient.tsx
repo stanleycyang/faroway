@@ -12,6 +12,7 @@ import {
   ToolAffiliateCard,
   type ToolAffiliateAction,
 } from "@/components/tools/ToolAffiliateCard";
+import { patchAffiliateTravelers } from "@/components/affiliates/partner-url-helpers";
 
 const guides = getAllGuides().filter((guide) => getCostProfile(guide.slug));
 
@@ -79,7 +80,10 @@ export function CostEstimatorClient({
         if (stay.url && isAllowedAffiliateUrl(stay.url)) {
           actions.push({
             key: `tool-cost-${destination.slug}-${budgetKey}-stay-${stay.partner}`,
-            link: stay,
+            link: {
+              ...stay,
+              url: patchAffiliateTravelers(stay.url, travelers),
+            },
             itemType: "hotel",
           });
         }
@@ -88,7 +92,10 @@ export function CostEstimatorClient({
         if (flight.url && isAllowedAffiliateUrl(flight.url)) {
           actions.push({
             key: `tool-cost-${destination.slug}-flight-${flight.partner}`,
-            link: flight,
+            link: {
+              ...flight,
+              url: patchAffiliateTravelers(flight.url, travelers),
+            },
             itemType: "flight",
           });
         }

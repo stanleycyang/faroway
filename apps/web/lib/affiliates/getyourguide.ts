@@ -199,6 +199,7 @@ export async function getGYGActivity(
           "X-ACCESS-TOKEN": getGygApiKey() ?? "",
         },
       },
+      getGygTimeoutMs(),
     );
 
     if (!response.ok) {
@@ -233,6 +234,7 @@ export async function checkGYGAvailability(
           "X-ACCESS-TOKEN": getGygApiKey() ?? "",
         },
       },
+      getGygTimeoutMs(),
     );
 
     if (!response.ok) {

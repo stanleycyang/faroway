@@ -1,4 +1,7 @@
-import { isAllowedAffiliateUrl } from "@faroway/constants";
+import {
+  isAllowedAffiliateUrl,
+  resolveAffiliatePartnerByUrl,
+} from "@faroway/constants";
 import { isValidDateOnly } from "@/lib/api/date-range";
 import {
   envTrim,
@@ -129,14 +132,26 @@ export function buildDiningPartnerLinks(params: {
 }): AffiliateLinkResult[] {
   const links: AffiliateLinkResult[] = [];
 
-  if (params.reservationUrl && isAllowedAffiliateUrl(params.reservationUrl)) {
+  if (
+    params.reservationUrl &&
+    isAllowedAffiliateUrl(params.reservationUrl) &&
+    resolveAffiliatePartnerByUrl(params.reservationUrl) === "opentable"
+  ) {
+    let hasAid = false;
+    try {
+      const parsed = new URL(params.reservationUrl);
+      const aid = parsed.searchParams.get("aid")?.trim();
+      hasAid = Boolean(aid && OPENTABLE_AID_RE.test(aid));
+    } catch {
+      hasAid = false;
+    }
     links.push(
       finalizeAffiliateLink({
         partner: "opentable",
         label: "Reserve a table on OpenTable",
         vertical: "dining",
         url: params.reservationUrl,
-        configured: true,
+        configured: hasAid,
         isSearchFallback: false,
       }),
     );
@@ -152,14 +167,25 @@ export function buildDiningPartnerLinks(params: {
     }
   }
 
-  if (params.tripadvisorUrl && isAllowedAffiliateUrl(params.tripadvisorUrl)) {
+  if (
+    params.tripadvisorUrl &&
+    isAllowedAffiliateUrl(params.tripadvisorUrl) &&
+    resolveAffiliatePartnerByUrl(params.tripadvisorUrl) === "tripadvisor"
+  ) {
+    let hasAffiliateParam = false;
+    try {
+      const parsed = new URL(params.tripadvisorUrl);
+      hasAffiliateParam = Boolean(parsed.searchParams.get("m")?.trim());
+    } catch {
+      hasAffiliateParam = false;
+    }
     links.push(
       finalizeAffiliateLink({
         partner: "tripadvisor",
         label: "View reviews on TripAdvisor",
         vertical: "dining",
         url: params.tripadvisorUrl,
-        configured: true,
+        configured: hasAffiliateParam,
         isSearchFallback: false,
       }),
     );

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Smart Packing List Generator | Faroway",
     description:
-      "Customized packing checklists for 14 destinations — free, no sign-up.",
+      "Customized packing checklists for 42 destinations — free, no sign-up.",
     url: "/tools/packing-list",
   },
 };
