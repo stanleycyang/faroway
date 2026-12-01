@@ -69,6 +69,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ['expo-secure-store', { configureFaceIDPermission: false }],
     'expo-apple-authentication',
     './plugins/withIsolatedAppLinks',
+    './plugins/withIosDeploymentTarget',
     ...(googleIosUrlScheme
       ? ([
           [
