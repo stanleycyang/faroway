@@ -1,8 +1,16 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ResilientImage as Image } from "@/components/ResilientImage";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import {
+  HOMEPAGE_DESCRIPTION,
+  HOMEPAGE_H1_EMPHASIS,
+  HOMEPAGE_H1_LEAD,
+  HOMEPAGE_H1_TAIL,
+  HOMEPAGE_TITLE,
+} from "@/lib/seo/homepage";
 import {
   Star,
   Check,
@@ -23,6 +31,20 @@ import { FadeInOnScroll } from "@/components/landing/FadeInOnScroll";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
 import { IMAGE_PATHS, getImageUrl } from "@faroway/constants";
 import { HAS_MOBILE_STORE_LINKS } from "@/lib/store-links";
+
+export const metadata: Metadata = {
+  title: { absolute: HOMEPAGE_TITLE },
+  description: HOMEPAGE_DESCRIPTION,
+  openGraph: {
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
+  },
+};
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 
@@ -150,11 +172,11 @@ export default function LandingPage() {
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.08] mb-6 tracking-tight text-slate-900">
-                  Your dream trip,
+                  {HOMEPAGE_H1_LEAD}
                   <br />
-                  planned around{" "}
+                  {HOMEPAGE_H1_TAIL}{" "}
                   <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                    your style
+                    {HOMEPAGE_H1_EMPHASIS}
                   </span>
                 </h1>
 

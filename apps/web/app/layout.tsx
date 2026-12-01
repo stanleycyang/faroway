@@ -163,6 +163,7 @@ const softwareApplicationSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "Faroway",
+  url: `${baseUrl}/create`,
   applicationCategory: "TravelApplication",
   operatingSystem: [
     "Web",

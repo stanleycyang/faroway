@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { JournalImage } from "@/components/blog/JournalImage";
 import Link from "next/link";
 import { getAllPostMetas, getPostBySlug, getRelatedPosts } from "@/lib/blog";
+import { matchPostDestinations } from "@/lib/blog/destination-links";
+import { buildBlogPostingJsonLd } from "@/lib/seo/blog-posting";
 import { Breadcrumbs } from "@/components/blog/Breadcrumbs";
+import { RelatedDestinations } from "@/components/blog/RelatedDestinations";
 import { ReadingProgressBar } from "@/components/blog/ReadingProgressBar";
 import { TableOfContents } from "@/components/blog/TableOfContents";
 import { ShareButtons } from "@/components/blog/ShareButtons";
@@ -298,24 +301,8 @@ export default async function BlogPostPage({
 
   const postUrl = `${baseUrl}/blog/${post.slug}`;
   const contentHtml = renderMarkdown(post.content);
-
-  // Article JSON-LD
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.description,
-    image: `${baseUrl}/blog/${encodeURIComponent(post.slug)}/opengraph-image`,
-    datePublished: post.date,
-    dateModified: post.lastUpdated || post.date,
-    author: { "@type": "Person", name: post.author.name },
-    publisher: {
-      "@type": "Organization",
-      name: "Faroway",
-      logo: { "@type": "ImageObject", url: `${baseUrl}/icon.png` },
-    },
-    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
-  };
+  const destinationLinks = matchPostDestinations(post);
+  const blogPostingJsonLd = buildBlogPostingJsonLd(post, baseUrl);
 
   const categorySlug = post.category.toLowerCase().replace(/\s+/g, "-");
   const isFinancialContent =
@@ -354,7 +341,7 @@ export default async function BlogPostPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <script
@@ -482,6 +469,7 @@ export default async function BlogPostPage({
                 </aside>
               )}
               <ProseWrapper html={contentHtml} />
+              <RelatedDestinations matches={destinationLinks} />
 
               {/* Tags */}
               <div className="mt-14 pt-6 border-t border-gray-200">
