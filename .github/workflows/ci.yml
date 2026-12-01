@@ -54,6 +54,9 @@ jobs:
       - name: Format check
         run: bun turbo format:check
 
+      - name: Mobile EAS release config check
+        run: bun scripts/check-eas-release.ts
+
   test:
     name: Tests
     timeout-minutes: 10
@@ -82,12 +85,43 @@ jobs:
       - name: Offline itinerary quality and affiliate evals
         run: bun run test:evals
 
+  monetization-e2e:
+    name: Monetization Browser E2E
+    # ubuntu-latest is 26.04. Playwright 1.60 cannot install Chromium there.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Cache bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      - name: Run monetization component and contract browser E2E (Chromium)
+        run: bun run test:e2e:monetization
+        timeout-minutes: 10
+
   full-verification:
     name: Full Release Verification
     if: github.event_name == 'workflow_dispatch' && inputs.full_verification
     # ubuntu-latest is 26.04. Playwright 1.60 cannot install Chromium there.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     needs: [quality, test]
     steps:
       - uses: actions/checkout@v4
@@ -108,9 +142,9 @@ jobs:
         run: bunx playwright install --with-deps chromium
         working-directory: apps/web
 
-      - name: Run isolated browser verification suites (planning, checkout, recovery)
+      - name: Run isolated browser verification suites (planning, checkout, recovery, monetization)
         run: bun run test:e2e:isolated
-        timeout-minutes: 20
+        timeout-minutes: 35
 
   build-web:
     name: Build Web

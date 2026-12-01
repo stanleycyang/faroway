@@ -189,11 +189,17 @@ requireCondition(
   "EAS production EXPO_PUBLIC_API_URL must not be localhost, a placeholder, or a preview URL.",
 );
 requireCondition(
+  !/^https:\/\/faroway\.ai\/?$/i.test(
+    productionEnv.EXPO_PUBLIC_API_URL?.trim() ?? "",
+  ),
+  "EAS production EXPO_PUBLIC_API_URL must use https://www.faroway.ai (apex faroway.ai returns 307 and strips Authorization headers on iOS).",
+);
+requireCondition(
   hasText(
     apiConfigPath,
-    /PRODUCTION_API_URL\s*=\s*['"]https:\/\/faroway\.ai['"]/,
+    /PRODUCTION_API_URL\s*=\s*['"]https:\/\/www\.faroway\.ai['"]/,
   ),
-  "Mobile production API fallback must be the live web/API origin.",
+  "Mobile production API fallback must be the canonical no-redirect live web/API origin (https://www.faroway.ai).",
 );
 requireCondition(
   !hasText(apiConfigPath, /faroway\.vercel\.app/i),

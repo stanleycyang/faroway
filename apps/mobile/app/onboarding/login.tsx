@@ -20,6 +20,7 @@ import { useAuthContext } from '../../components/AuthProvider';
 import { useUserStore } from '../../stores/userStore';
 import { isRequestCanceled } from '../../lib/authProviders';
 import { openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import { WEB_BASE_URL } from '../../constants/api';
 import { colors, borderRadius } from '../../constants/theme';
 
 export default function LoginScreen() {
@@ -161,7 +162,7 @@ export default function LoginScreen() {
             <Text
               style={styles.legalLink}
               accessibilityRole="link"
-              onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+              onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
             >
               Terms of Service
             </Text>{' '}
@@ -169,7 +170,7 @@ export default function LoginScreen() {
             <Text
               style={styles.legalLink}
               accessibilityRole="link"
-              onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+              onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
             >
               Privacy Policy
             </Text>

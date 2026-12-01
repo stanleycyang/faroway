@@ -1,15 +1,46 @@
 import { hotelSearchEnabled } from "@/lib/trips/hotel-quotes";
 import { isDeepStrictEqual } from "node:util";
 import { NextRequest, NextResponse } from "next/server";
+import { isAllowedAffiliateUrl } from "@faroway/constants";
 import { createClientFromRequest, getSupabase } from "@/lib/supabase/server";
 import { requireUserIdFromRequest } from "@/lib/auth/middleware";
 import { checkRateLimitAsync } from "@/lib/security/rate-limit";
+import {
+  buildTripEssentials,
+  type AffiliateLinkResult,
+} from "@/lib/affiliates";
 import {
   UpdateBriefSchema,
   validBriefComposition,
   isValidDateRange,
 } from "@/lib/trips/brief";
 import { loadTripForUserUncached } from "@/lib/trips/load-trip";
+
+type TripEssentialKey = "insurance" | "esim" | "carRental" | "visa" | "fx";
+type VerifiedAffiliateLink = AffiliateLinkResult & { url: string };
+
+function buildVerifiedTripEssentials(trip: {
+  id: string;
+  destination: string;
+  start_date: string;
+  end_date: string;
+}): Partial<Record<TripEssentialKey, VerifiedAffiliateLink>> {
+  if (!trip.destination?.trim()) return {};
+  const raw = buildTripEssentials({
+    destination: trip.destination,
+    startDate: trip.start_date,
+    endDate: trip.end_date,
+    trackingId: trip.id,
+  });
+  const verified: Partial<Record<TripEssentialKey, VerifiedAffiliateLink>> = {};
+  for (const key of ["insurance", "esim", "carRental", "visa", "fx"] as const) {
+    const entry = raw[key];
+    if (entry.url && isAllowedAffiliateUrl(entry.url)) {
+      verified[key] = { ...entry, url: entry.url };
+    }
+  }
+  return verified;
+}
 
 type Params = {
   params: Promise<{
@@ -34,9 +65,14 @@ export async function GET(request: NextRequest, { params }: Params) {
       return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     }
 
-    return NextResponse.json(result, {
-      headers: { "Cache-Control": "private, no-store" },
-    });
+    const essentials = buildVerifiedTripEssentials(result.trip);
+
+    return NextResponse.json(
+      { ...result, essentials },
+      {
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
   } catch (error) {
     console.error("Error fetching trip:", error);
     return NextResponse.json(

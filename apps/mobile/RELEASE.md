@@ -7,7 +7,7 @@ second `app.json`; it can drift from the release config.
 
 Required production environment variables or EAS environment values:
 
-- `EXPO_PUBLIC_API_URL`: public web/API origin, for example `https://faroway.ai`.
+- `EXPO_PUBLIC_API_URL`: canonical public web/API origin, for example `https://www.faroway.ai`.
 - `EXPO_PUBLIC_SUPABASE_URL`: Supabase project URL.
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon key.
 - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`: Google Sign-In web client ID.

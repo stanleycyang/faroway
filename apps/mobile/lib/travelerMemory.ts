@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { travelVibes } from '@faroway/constants';
+import { BUDGET_LABELS, normalizeBudgetTier, normalizeVibeList } from '@faroway/constants';
 import type { TravelerRequirements } from '@faroway/types';
 import type { TripInput } from './tripTypes';
+import { isValidIataAirportCode } from './flightOrigin';
 import { travelerRequirementsSchema } from './travelerRequirements';
 
 export type TravelerPace = 'relaxed' | 'balanced' | 'packed';
@@ -18,8 +19,6 @@ export interface TravelerMemoryDefaults {
 }
 
 const STORAGE_PREFIX = '@faroway/traveler_memory:v1:';
-const VALID_VIBES = new Set(travelVibes.map((v) => v.id));
-const VALID_BUDGETS = new Set(['budget', 'moderate', 'luxury']);
 const VALID_PACES = new Set(['relaxed', 'balanced', 'packed']);
 const VALID_TYPES = new Set(['solo', 'couple', 'family', 'friends', 'business']);
 
@@ -57,15 +56,16 @@ export function normalizeTravelerMemory(value: unknown): TravelerMemoryDefaults 
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
 
-  const homeAirport =
+  const candidateHomeAirport =
     typeof raw.homeAirport === 'string' && raw.homeAirport.trim()
-      ? raw.homeAirport.trim().toUpperCase().slice(0, 10)
+      ? raw.homeAirport.trim().toUpperCase()
+      : undefined;
+  const homeAirport =
+    candidateHomeAirport && isValidIataAirportCode(candidateHomeAirport)
+      ? candidateHomeAirport
       : undefined;
 
-  const defaultBudget =
-    typeof raw.defaultBudget === 'string' && VALID_BUDGETS.has(raw.defaultBudget)
-      ? (raw.defaultBudget as TravelerMemoryDefaults['defaultBudget'])
-      : undefined;
+  const defaultBudget = normalizeBudgetTier(raw.defaultBudget);
 
   const defaultPace =
     typeof raw.defaultPace === 'string' && VALID_PACES.has(raw.defaultPace)
@@ -78,11 +78,10 @@ export function normalizeTravelerMemory(value: unknown): TravelerMemoryDefaults 
       : undefined;
 
   const defaultVibes = Array.isArray(raw.defaultVibes)
-    ? Array.from(
-        new Set(
-          raw.defaultVibes.filter((v): v is string => typeof v === 'string' && VALID_VIBES.has(v))
-        )
-      ).slice(0, 5)
+    ? normalizeVibeList(
+        raw.defaultVibes.filter((v): v is string => typeof v === 'string'),
+        5
+      )
     : [];
 
   const requirements = normalizeRequirements(raw.requirements);
@@ -183,13 +182,7 @@ export function summarizeTravelerMemory(memory: TravelerMemoryDefaults | null): 
     items.push(`Home airport: ${memory.homeAirport}`);
   }
   if (memory.defaultBudget) {
-    const label =
-      memory.defaultBudget === 'moderate'
-        ? 'Comfort'
-        : memory.defaultBudget === 'luxury'
-          ? 'Luxury'
-          : 'Budget';
-    items.push(`Comfort: ${label}`);
+    items.push(`Budget: ${BUDGET_LABELS[memory.defaultBudget]}`);
   }
   if (memory.defaultTravelerType) {
     items.push(
@@ -235,8 +228,8 @@ export function mergeTravelerMemoryIntoDraft(
   const locked = explicitFields ?? new Set<string>();
 
   if (memory.homeAirport && !draft?.originAirport && !locked.has('originAirport')) {
-    const normalizedAirport = memory.homeAirport.trim().toUpperCase().slice(0, 10);
-    if (normalizedAirport) {
+    const normalizedAirport = memory.homeAirport.trim().toUpperCase();
+    if (isValidIataAirportCode(normalizedAirport)) {
       updates.originAirport = normalizedAirport;
     }
   }
@@ -317,8 +310,12 @@ export function extractMemoryFromDraft(
       ? (draft.travelerType as TravelerMemoryDefaults['defaultTravelerType'])
       : undefined;
 
+  const normalizedAirport = draft.originAirport?.trim().toUpperCase();
   return {
-    homeAirport: draft.originAirport?.trim().slice(0, 10) || undefined,
+    homeAirport:
+      normalizedAirport && isValidIataAirportCode(normalizedAirport)
+        ? normalizedAirport
+        : undefined,
     defaultBudget: validBudget,
     defaultTravelerType: validType,
     defaultVibes: Array.isArray(draft.vibes) ? draft.vibes.slice(0, 5) : [],

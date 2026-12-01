@@ -46,7 +46,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['PlusJakartaSans-Regular', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        editorial: ['PlayfairDisplay-Bold', 'Playfair Display', 'Georgia', 'serif'],
       },
     },
   },

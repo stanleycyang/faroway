@@ -1,5 +1,21 @@
+import type { AffiliatePartnerId, AffiliateVertical } from '@faroway/constants';
 import type { TravelerRequirements } from '@faroway/types';
 import type { TripDay, Hotel } from './itineraryTypes';
+
+export type TripEssentialKey = 'insurance' | 'esim' | 'carRental' | 'visa' | 'fx';
+
+export interface ServerTripEssential {
+  partner: AffiliatePartnerId;
+  label: string;
+  vertical: AffiliateVertical;
+  url: string;
+  configured: boolean;
+  isSearchFallback: boolean;
+  viaNetwork?: 'travelpayouts';
+  disclosure: string;
+}
+
+export type TripEssentialsMap = Partial<Record<TripEssentialKey, ServerTripEssential>>;
 
 export interface Trip {
   planNeedsRefresh?: boolean;
@@ -13,11 +29,13 @@ export interface Trip {
   travelerType: string;
   originCity?: string;
   originAirport?: string;
+  flightConsent?: boolean;
   requirements?: TravelerRequirements | null;
   vibes: string[];
   budget?: string;
   days: TripDay[];
   hotel?: Hotel;
+  essentials?: TripEssentialsMap;
   coverImage: string;
   createdAt: string;
   updatedAt?: string;
@@ -34,6 +52,7 @@ export interface TripInput {
   travelerType: string;
   originCity?: string;
   originAirport?: string;
+  flightConsent?: boolean;
   requirements?: TravelerRequirements | null;
   vibes: string[];
   budget?: string;

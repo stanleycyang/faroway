@@ -22,7 +22,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-50 to-red-50 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#FAF8F3] flex items-center justify-center p-4">
       <div className="max-w-lg w-full text-center">
         {/* Error Icon */}
         <div className="relative mb-8">
@@ -69,7 +69,7 @@ export default function Error({
             onClick={retry}
             disabled={retrying}
             aria-busy={retrying}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary-600 transition-all shadow-lg shadow-primary/25 hover:shadow-xl disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-full font-semibold hover:bg-primary-800 transition-all shadow-lg shadow-primary-900/20 hover:shadow-xl disabled:opacity-60"
           >
             <RefreshCw
               className={`w-5 h-5 ${retrying ? "animate-spin motion-reduce:animate-none" : ""}`}
@@ -79,21 +79,21 @@ export default function Error({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-gray-700 rounded-full font-semibold border border-gray-200 hover:border-primary hover:text-primary transition-all"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-white text-slate-700 rounded-full font-semibold border border-slate-300 hover:border-primary-700 hover:text-primary-700 transition-all"
           >
-            <Home className="w-5 h-5" />
+            <Home className="w-5 h-5" aria-hidden="true" />
             Back to Home
           </Link>
         </div>
 
         {/* Help Link */}
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <p className="text-sm text-gray-500 mb-2">Still having issues?</p>
+        <div className="mt-8 pt-6 border-t border-slate-200">
+          <p className="text-sm text-slate-600 mb-2">Still having issues?</p>
           <a
             href="mailto:support@faroway.ai"
-            className="inline-flex items-center gap-2 text-primary hover:text-primary-600 font-medium transition-colors"
+            className="inline-flex items-center gap-2 text-primary-700 hover:text-primary-800 font-medium transition-colors"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
             Contact Support
           </a>
         </div>

@@ -23,7 +23,7 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'release-verification')
     # ubuntu-latest is 26.04. Playwright 1.60 cannot install Chromium there.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
