@@ -59,7 +59,7 @@
         "autoIncrement": true
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://faroway.ai"
+        "EXPO_PUBLIC_API_URL": "https://www.faroway.ai"
       },
       "bun": "1.4.4"
     }

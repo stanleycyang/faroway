@@ -10,7 +10,7 @@
 
 import Constants from 'expo-constants';
 
-export const PRODUCTION_API_URL = 'https://faroway.ai';
+export const PRODUCTION_API_URL = 'https://www.faroway.ai';
 export const PRODUCTION_WEB_URL = 'https://www.faroway.ai';
 
 export interface ResolveApiBaseUrlOptions {
@@ -30,7 +30,15 @@ export interface ResolveWebBaseUrlOptions {
  */
 export function resolveApiBaseUrl({ isDev, envUrl, hostUri }: ResolveApiBaseUrlOptions): string {
   // 1. Explicit env var always wins, in any environment.
-  if (envUrl) return envUrl;
+  if (envUrl) {
+    // Canonical production host is www.faroway.ai; apex faroway.ai returns HTTP 307
+    // to www.faroway.ai, which causes iOS NSURLSession / Fetch to strip Authorization headers.
+    const trimmed = envUrl.trim().replace(/\/+$/, '');
+    if (/^https:\/\/faroway\.ai$/i.test(trimmed)) {
+      return PRODUCTION_API_URL;
+    }
+    return envUrl;
+  }
 
   // 2. Dev: derive LAN IP from Expo's host so physical devices can reach
   //    the Next.js dev server. Falls back to localhost for simulators.

@@ -13,8 +13,23 @@ import {
 } from '../../constants/api';
 
 describe('API configuration', () => {
-  it('ships with the release API origin as the production fallback', () => {
-    expect(PRODUCTION_API_URL).toBe('https://faroway.ai');
+  it('ships with the canonical no-redirect release API origin as the production fallback', () => {
+    expect(PRODUCTION_API_URL).toBe('https://www.faroway.ai');
+  });
+
+  it('normalizes apex faroway.ai to canonical www.faroway.ai to avoid 307 auth-stripping redirects', () => {
+    expect(
+      resolveApiBaseUrl({
+        isDev: false,
+        envUrl: 'https://faroway.ai',
+      })
+    ).toBe('https://www.faroway.ai');
+    expect(
+      resolveApiBaseUrl({
+        isDev: false,
+        envUrl: 'https://faroway.ai/',
+      })
+    ).toBe('https://www.faroway.ai');
   });
 
   it('uses an explicit API URL when provided', () => {
