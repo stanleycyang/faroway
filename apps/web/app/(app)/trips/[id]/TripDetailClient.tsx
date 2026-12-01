@@ -1700,41 +1700,43 @@ export function TripDetailClient({
             />
           )}
 
-          {(itinerary?.days?.some((day) => day.transport) ||
-            resolvedFlightFallbackLinks.length > 0) && (
-            <details className="mb-6 rounded-2xl border border-slate-200 bg-white">
-              <summary className="min-h-14 cursor-pointer px-5 py-4 text-sm font-semibold">
-                Getting there
-              </summary>
-              <div className="px-5 pb-4">
-                {/* Featured Flights */}
-                {!trip.preferences?.planNeedsRefresh &&
-                  itinerary?.days?.some((day) => day.transport) && (
+          {!trip.preferences?.planNeedsRefresh &&
+            (itinerary?.days?.some((day) => day.transport) ||
+              resolvedFlightFallbackLinks.length > 0) && (
+              <details className="mb-6 rounded-2xl border border-slate-200 bg-white">
+                <summary className="min-h-14 cursor-pointer px-5 py-4 text-sm font-semibold">
+                  Getting there
+                </summary>
+                <div className="px-5 pb-4">
+                  {/* Featured Flights */}
+                  {itinerary?.days?.some((day) => day.transport) && (
                     <FeaturedFlights days={itinerary?.days || null} />
                   )}
-                {!itinerary?.days?.some((day) => day.transport) &&
-                  resolvedFlightFallbackLinks.length > 0 && (
-                    <FlightComparisonStrip
-                      tripId={tripId}
-                      destination={trip.destination}
-                      startDate={trip.start_date}
-                      endDate={trip.end_date}
-                      flightLinks={resolvedFlightFallbackLinks}
-                    />
-                  )}
-              </div>
-            </details>
-          )}
+                  {!itinerary?.days?.some((day) => day.transport) &&
+                    resolvedFlightFallbackLinks.length > 0 && (
+                      <FlightComparisonStrip
+                        tripId={tripId}
+                        destination={trip.destination}
+                        startDate={trip.start_date}
+                        endDate={trip.end_date}
+                        flightLinks={resolvedFlightFallbackLinks}
+                      />
+                    )}
+                </div>
+              </details>
+            )}
 
-          <TripEssentialsStrip
-            tripId={tripId}
-            destination={trip.destination}
-            startDate={trip.start_date}
-            endDate={trip.end_date}
-            hotelPartnerLinks={resolvedHotelPartnerLinks}
-            flightFallbackLinks={resolvedFlightFallbackLinks}
-            essentials={resolvedEssentials}
-          />
+          {!trip.preferences?.planNeedsRefresh && (
+            <TripEssentialsStrip
+              tripId={tripId}
+              destination={trip.destination}
+              startDate={trip.start_date}
+              endDate={trip.end_date}
+              hotelPartnerLinks={resolvedHotelPartnerLinks}
+              flightFallbackLinks={resolvedFlightFallbackLinks}
+              essentials={resolvedEssentials}
+            />
+          )}
         </section>
         {itinerary?.days?.length ? (
           <LiveTripBudget
@@ -1945,47 +1947,49 @@ export function TripDetailClient({
       )}
 
       {/* Sticky Booking Bar */}
-      {isComplete && (bookableCount > 0 || bookingItems.length > 0) && (
-        <div
-          role="region"
-          aria-label="Booking options"
-          aria-hidden={!stickyBookingVisible}
-          inert={!stickyBookingVisible}
-          className={`fixed bottom-0 left-0 right-0 z-50 transition-all duration-300 ${
-            stickyBookingVisible
-              ? "translate-y-0 opacity-100"
-              : "translate-y-full opacity-0"
-          }`}
-        >
-          <div className="bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
-                  <Ticket className="w-5 h-5 text-primary-700" />
+      {isComplete &&
+        !trip.preferences?.planNeedsRefresh &&
+        (bookableCount > 0 || bookingItems.length > 0) && (
+          <div
+            role="region"
+            aria-label="Booking options"
+            aria-hidden={!stickyBookingVisible}
+            inert={!stickyBookingVisible}
+            className={`fixed bottom-0 left-0 right-0 z-50 transition-all duration-300 ${
+              stickyBookingVisible
+                ? "translate-y-0 opacity-100"
+                : "translate-y-full opacity-0"
+            }`}
+          >
+            <div className="bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+                    <Ticket className="w-5 h-5 text-primary-700" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-gray-900 truncate">
+                      {bookableCount > 0
+                        ? `${bookableCount} experience${bookableCount > 1 ? "s" : ""} to book`
+                        : `${bookingItems.length} booking option${bookingItems.length > 1 ? "s" : ""} ready`}
+                    </p>
+                    <p className="text-xs text-slate-600 truncate">
+                      Stays, flights, experiences &amp; trip essentials
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-gray-900 truncate">
-                    {bookableCount > 0
-                      ? `${bookableCount} experience${bookableCount > 1 ? "s" : ""} to book`
-                      : `${bookingItems.length} booking option${bookingItems.length > 1 ? "s" : ""} ready`}
-                  </p>
-                  <p className="text-xs text-slate-600 truncate">
-                    Stays, flights, experiences &amp; trip essentials
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  disabled={!stickyBookingVisible}
+                  onClick={() => setBookingsSheetOpen(true)}
+                  className="flex-shrink-0 inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 bg-primary-700 text-white rounded-full text-sm font-bold shadow-md hover:bg-primary-800 transition-all active:scale-[0.98]"
+                >
+                  Review &amp; book
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={!stickyBookingVisible}
-                onClick={() => setBookingsSheetOpen(true)}
-                className="flex-shrink-0 inline-flex min-h-11 items-center gap-1.5 px-5 py-2.5 bg-primary-700 text-white rounded-full text-sm font-bold shadow-md hover:bg-primary-800 transition-all active:scale-[0.98]"
-              >
-                Review &amp; book
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
       <BookingsSheet
         open={bookingsSheetOpen}
         onClose={() => setBookingsSheetOpen(false)}
