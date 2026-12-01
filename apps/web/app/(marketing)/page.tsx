@@ -5,11 +5,10 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import {
-  HOMEPAGE_DESCRIPTION,
   HOMEPAGE_H1_EMPHASIS,
   HOMEPAGE_H1_LEAD,
   HOMEPAGE_H1_TAIL,
-  HOMEPAGE_TITLE,
+  HOMEPAGE_METADATA,
 } from "@/lib/seo/homepage";
 import {
   Star,
@@ -32,19 +31,7 @@ import { AppStoreButtons } from "@/components/AppStoreButtons";
 import { IMAGE_PATHS, getImageUrl } from "@faroway/constants";
 import { HAS_MOBILE_STORE_LINKS } from "@/lib/store-links";
 
-export const metadata: Metadata = {
-  title: { absolute: HOMEPAGE_TITLE },
-  description: HOMEPAGE_DESCRIPTION,
-  openGraph: {
-    title: HOMEPAGE_TITLE,
-    description: HOMEPAGE_DESCRIPTION,
-    url: "/",
-  },
-  twitter: {
-    title: HOMEPAGE_TITLE,
-    description: HOMEPAGE_DESCRIPTION,
-  },
-};
+export const metadata: Metadata = HOMEPAGE_METADATA;
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 

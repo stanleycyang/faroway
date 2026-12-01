@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   HOMEPAGE_DESCRIPTION,
+  HOMEPAGE_METADATA,
   HOMEPAGE_TITLE,
   homepageH1Text,
 } from "@/lib/seo/homepage";
@@ -24,5 +25,29 @@ describe("homepage SEO copy", () => {
     expect(HOMEPAGE_TITLE).not.toMatch(/60/);
     expect(HOMEPAGE_DESCRIPTION).not.toMatch(/60/);
     expect(homepageH1Text()).not.toMatch(/60/);
+  });
+
+  it("keeps the large share card and Open Graph image", () => {
+    expect(HOMEPAGE_METADATA.twitter).toMatchObject({
+      card: "summary_large_image",
+      title: HOMEPAGE_TITLE,
+      description: HOMEPAGE_DESCRIPTION,
+      images: ["/api/og"],
+    });
+    expect(HOMEPAGE_METADATA.openGraph).toMatchObject({
+      type: "website",
+      locale: "en_US",
+      siteName: "Faroway",
+      title: HOMEPAGE_TITLE,
+      description: HOMEPAGE_DESCRIPTION,
+      images: [
+        {
+          url: "/api/og",
+          width: 1200,
+          height: 630,
+          alt: "Faroway - Plan a Trip with AI",
+        },
+      ],
+    });
   });
 });
