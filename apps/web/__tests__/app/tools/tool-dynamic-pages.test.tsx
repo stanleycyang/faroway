@@ -38,21 +38,33 @@ afterEach(() => {
 });
 
 describe("Dynamic Tool Server Pages (visa-checker, trip-cost, best-time-to-visit)", () => {
-  it("renders VisaDestinationPage with ISO code badges, iVisa + SafetyWing CTAs, and zero flag emojis", async () => {
+  it("renders VisaDestinationPage with ISO code badges, iVisa CTA, and gates SafetyWing behind ESSENTIALS_ESIM_INSURANCE_ENABLED", async () => {
     vi.stubEnv("IVISA_AFFILIATE_ID", "ivisa-123");
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-123");
 
-    const element = await VisaDestinationPage({
+    const defaultEl = await VisaDestinationPage({
       params: Promise.resolve({ destination: "tokyo" }),
     });
-    const html = renderToStaticMarkup(element);
+    const defaultHtml = renderToStaticMarkup(defaultEl);
 
-    expect(html).toContain("font-editorial");
-    expect(html).toContain("Check entry &amp; visa requirements on iVisa");
-    expect(html).toContain("Get travel medical insurance with SafetyWing");
-    expect(html).toContain(AFFILIATE_DISCLOSURE_SHORT);
-    expect(html).not.toMatch(/\p{Extended_Pictographic}/u);
-    expect(html).not.toContain("text-gradient");
+    expect(defaultHtml).toContain("font-editorial");
+    expect(defaultHtml).toContain(
+      "Check entry &amp; visa requirements on iVisa",
+    );
+    expect(defaultHtml).not.toContain("SafetyWing");
+    expect(defaultHtml).not.toContain("travel medical insurance");
+    expect(defaultHtml).toContain(AFFILIATE_DISCLOSURE_SHORT);
+    expect(defaultHtml).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(defaultHtml).not.toContain("text-gradient");
+
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const enabledEl = await VisaDestinationPage({
+      params: Promise.resolve({ destination: "tokyo" }),
+    });
+    const enabledHtml = renderToStaticMarkup(enabledEl);
+    expect(enabledHtml).toContain(
+      "Get travel medical insurance with SafetyWing",
+    );
   });
 
   it("renders TripCostDestinationPage with Stay22, Skyscanner, and Wise JPY CTAs", async () => {

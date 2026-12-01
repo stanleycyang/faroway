@@ -598,37 +598,40 @@ test("SharedTripView interactive monetization: Book on Viator, Book this trip sh
   await expect(page).toHaveURL(fixtureUrl + "/");
   await expect(checkoutModal).toHaveCount(0);
 
-  // 3. Trigger a SharedTripEssentialsStrip CTA on the same tab
+  // 3. Verify eSIM (Airalo) & Insurance (SafetyWing) are hidden for MVP, and trigger an active SharedTripEssentialsStrip CTA
   const essentialsRegion = page.getByRole("region", {
     name: "Stays, flights & trip essentials",
   });
   await expect(essentialsRegion).toBeVisible();
-  const airaloBtn = essentialsRegion.getByRole("button", {
-    name: /Airalo/i,
+  await expect(
+    essentialsRegion.getByRole("button", { name: /Airalo|SafetyWing/i }),
+  ).toHaveCount(0);
+  const carRentalBtn = essentialsRegion.getByRole("button", {
+    name: /DiscoverCars/i,
   });
-  await expect(airaloBtn).toBeVisible();
-  await airaloBtn.click();
+  await expect(carRentalBtn).toBeVisible();
+  await carRentalBtn.click();
 
   await expect(page.getByRole("dialog")).toContainText(
-    "Your next step, with Airalo",
+    "Your next step, with DiscoverCars",
   );
-  const airaloPopupPromise = page.waitForEvent("popup");
+  const essentialPopupPromise = page.waitForEvent("popup");
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Continue to Airalo" })
+    .getByRole("button", { name: "Continue to DiscoverCars" })
     .click();
   await expect.poll(() => clickPosts.length).toBe(3);
 
   expect(clickPosts[2]).toMatchObject({
-    affiliatePartner: "airalo",
+    affiliatePartner: "discovercars",
     source: "shared_trip",
     placement: "shared_trip_essentials",
   });
   expect(checkoutRequests).toHaveLength(0);
-  const airaloPopup = await airaloPopupPromise;
+  const essentialPopup = await essentialPopupPromise;
   await expect
-    .poll(() => airaloPopup.url())
-    .toMatch(/airalo\.com.*sub_id=e2e-clk-3/);
-  await airaloPopup.close();
+    .poll(() => essentialPopup.url())
+    .toMatch(/discovercars\.com.*sub_id=e2e-clk-3/);
+  await essentialPopup.close();
   await expect(page).toHaveURL(fixtureUrl + "/");
 });

@@ -6,6 +6,7 @@ import {
   buildAiraloUrl,
   buildSafetyWingUrl,
   buildWiseUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { BlogEssentialsStrip } from "@/components/blog/BlogEssentialsStrip";
@@ -60,9 +61,14 @@ export default async function BlogIndex({
     departureDate: "",
     trackingId: "blog-index",
   });
-  const esimLink = buildAiraloUrl({ trackingId: "blog-index" });
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
+  const esimLink = showEsimAndInsurance
+    ? buildAiraloUrl({ trackingId: "blog-index" })
+    : null;
   const fxLink = buildWiseUrl({});
-  const insuranceLink = buildSafetyWingUrl({ trackingId: "blog-index" });
+  const insuranceLink = showEsimAndInsurance
+    ? buildSafetyWingUrl({ trackingId: "blog-index" })
+    : null;
 
   const collectionSchema = {
     "@context": "https://schema.org",

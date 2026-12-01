@@ -108,6 +108,28 @@ export function PackingListClient({
       }
     }
 
+    const hasEsimAction = Boolean(
+      bundle?.esim.url && isAllowedAffiliateUrl(bundle.esim.url),
+    );
+    const hasInsuranceAction = Boolean(
+      bundle?.insurance.url && isAllowedAffiliateUrl(bundle.insurance.url),
+    );
+    const secondaryEssentialLabel =
+      tripType === "hiking" || tripType === "beach"
+        ? "rental car"
+        : "entry requirements";
+    const packingSubtitleItems = [
+      ...(hasEsimAction ? ["eSIM data"] : []),
+      ...(hasInsuranceAction ? ["travel protection"] : []),
+      secondaryEssentialLabel,
+    ];
+    const packingSubtitleList =
+      packingSubtitleItems.length <= 1
+        ? packingSubtitleItems[0]
+        : packingSubtitleItems.length === 2
+          ? `${packingSubtitleItems[0]} and ${packingSubtitleItems[1]}`
+          : `${packingSubtitleItems.slice(0, -1).join(", ")}, and ${packingSubtitleItems[packingSubtitleItems.length - 1]}`;
+
     return (
       <main className="min-h-screen">
         <div className="max-w-2xl mx-auto px-6 pt-28 lg:pt-32 pb-16">
@@ -142,7 +164,7 @@ export function PackingListClient({
             <div className="mt-10 print-hidden">
               <ToolAffiliateCard
                 title={`Pre-trip essentials for ${destination.name}`}
-                subtitle={`Check off your eSIM data, travel protection, and ${tripType === "hiking" || tripType === "beach" ? "rental car" : "entry requirements"} before departure.`}
+                subtitle={`Check off your ${packingSubtitleList} before departure.`}
                 placement="packing_essentials"
                 campaign={`tool-packing-${destination.slug}`}
                 actions={actions}

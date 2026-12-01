@@ -5,10 +5,20 @@ import {
   isTravelpayoutsConfigured,
 } from "./travelpayouts";
 import {
+  envFlag,
   envTrim,
   finalizeAffiliateLink,
   type AffiliateLinkResult,
 } from "./types";
+
+/**
+ * MVP product gate for eSIM (Airalo) and Travel Insurance (SafetyWing).
+ * Defaults to false so neither Web nor Mobile surfaces eSIM or Travel Insurance
+ * until explicitly enabled post-MVP via ESSENTIALS_ESIM_INSURANCE_ENABLED=true.
+ */
+export function isEsimAndInsuranceEnabled(): boolean {
+  return envFlag("ESSENTIALS_ESIM_INSURANCE_ENABLED");
+}
 
 interface CountryTravelMeta {
   countryName: string;
@@ -740,13 +750,14 @@ export function buildAiraloUrl(params: {
     });
   }
 
+  // Never emit bare airalo.com without Airalo affiliate/Impact credentials or a valid Travelpayouts program.
   return finalizeAffiliateLink({
     partner: "airalo",
     label: meta
       ? `Get ${meta.countryName} eSIM data on Airalo`
       : "Get global eSIM data on Airalo",
     vertical: "esim",
-    url: baseUrl.toString(),
+    url: null,
     configured: false,
     isSearchFallback: true,
   });
@@ -928,17 +939,42 @@ export function buildTripEssentials(params: {
   fx: AffiliateLinkResult;
 } {
   const countryOrDest = params.country?.trim() || params.destination;
+  const esimAndInsuranceEnabled = isEsimAndInsuranceEnabled();
+  const destMeta = esimAndInsuranceEnabled
+    ? null
+    : resolveDestinationTravelMeta(countryOrDest);
+
   return {
-    insurance: buildSafetyWingUrl({
-      destination: params.destination,
-      startDate: params.startDate,
-      endDate: params.endDate,
-      trackingId: params.trackingId,
-    }),
-    esim: buildAiraloUrl({
-      countryOrDestination: countryOrDest,
-      trackingId: params.trackingId,
-    }),
+    insurance: esimAndInsuranceEnabled
+      ? buildSafetyWingUrl({
+          destination: params.destination,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          trackingId: params.trackingId,
+        })
+      : finalizeAffiliateLink({
+          partner: "safetywing",
+          label: "Get travel medical insurance with SafetyWing",
+          vertical: "insurance",
+          url: null,
+          configured: false,
+          isSearchFallback: false,
+        }),
+    esim: esimAndInsuranceEnabled
+      ? buildAiraloUrl({
+          countryOrDestination: countryOrDest,
+          trackingId: params.trackingId,
+        })
+      : finalizeAffiliateLink({
+          partner: "airalo",
+          label: destMeta
+            ? `Get ${destMeta.countryName} eSIM data on Airalo`
+            : "Get global eSIM data on Airalo",
+          vertical: "esim",
+          url: null,
+          configured: false,
+          isSearchFallback: true,
+        }),
     carRental: buildDiscoverCarsUrl({
       destination: params.destination,
       startDate: params.startDate,

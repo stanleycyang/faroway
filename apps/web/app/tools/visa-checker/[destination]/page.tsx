@@ -7,6 +7,7 @@ import { getGuideBySlug, getGuideSlugs } from "@/lib/destination-guides";
 import {
   buildSafetyWingUrl,
   buildVisaToolUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import {
   getVisaInfoForDestination,
@@ -89,10 +90,15 @@ export default async function VisaDestinationPage({
     destinationCountry: dest.country,
     trackingId,
   });
-  const insuranceLink = buildSafetyWingUrl({
-    destination: dest.name,
-    trackingId,
-  });
+  const insuranceLink = isEsimAndInsuranceEnabled()
+    ? buildSafetyWingUrl({
+        destination: dest.name,
+        trackingId,
+      })
+    : null;
+  const hasInsuranceAction = Boolean(
+    insuranceLink?.url && isAllowedAffiliateUrl(insuranceLink.url),
+  );
 
   const affiliateActions: ToolAffiliateAction[] = [];
   if (visaLink.url && isAllowedAffiliateUrl(visaLink.url)) {
@@ -102,7 +108,7 @@ export default async function VisaDestinationPage({
       itemType: "activity",
     });
   }
-  if (insuranceLink.url && isAllowedAffiliateUrl(insuranceLink.url)) {
+  if (insuranceLink?.url && isAllowedAffiliateUrl(insuranceLink.url)) {
     affiliateActions.push({
       key: `tool-visa-${destination}-insurance-${insuranceLink.partner}`,
       link: insuranceLink,
@@ -210,7 +216,11 @@ export default async function VisaDestinationPage({
               <div className="mt-6">
                 <ToolAffiliateCard
                   title={`Apply or check official entry requirements for ${dest.country}`}
-                  subtitle="Verify visa paperwork and optional travel medical insurance with trusted partners."
+                  subtitle={
+                    hasInsuranceAction
+                      ? "Verify visa paperwork and optional travel medical insurance with trusted partners."
+                      : "Verify official entry rules and visa paperwork with trusted partners."
+                  }
                   placement="visa_destination_summary"
                   campaign={trackingId}
                   actions={affiliateActions}

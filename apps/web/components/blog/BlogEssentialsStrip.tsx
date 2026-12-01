@@ -51,8 +51,9 @@ export function BlogEssentialsStrip({
                 Ready to turn inspiration into a trip?
               </h2>
               <p className="mt-1 text-sm text-slate-700">
-                Compare airfare, stay connected with eSIM data, and pack travel
-                money essentials from trusted partners.
+                {validEsim
+                  ? "Compare airfare, stay connected with eSIM data, and pack travel money essentials from trusted partners."
+                  : "Compare airfare and prepare travel money essentials from trusted partners."}
               </p>
             </div>
           </div>
@@ -119,24 +120,33 @@ export function BlogEssentialsStrip({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5E3] pt-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-700">
-            <span className="inline-flex items-center gap-1">
-              <Plane
-                className="h-3.5 w-3.5 text-[#0F766E]"
-                aria-hidden="true"
-              />
-              Flights
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Wifi className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-              eSIM
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Wallet
-                className="h-3.5 w-3.5 text-[#0F766E]"
-                aria-hidden="true"
-              />
-              Travel Money
-            </span>
+            {validFlights.length > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Plane
+                  className="h-3.5 w-3.5 text-[#0F766E]"
+                  aria-hidden="true"
+                />
+                Flights
+              </span>
+            )}
+            {validEsim && (
+              <span className="inline-flex items-center gap-1">
+                <Wifi
+                  className="h-3.5 w-3.5 text-[#0F766E]"
+                  aria-hidden="true"
+                />
+                eSIM
+              </span>
+            )}
+            {validFx && (
+              <span className="inline-flex items-center gap-1">
+                <Wallet
+                  className="h-3.5 w-3.5 text-[#0F766E]"
+                  aria-hidden="true"
+                />
+                Travel Money
+              </span>
+            )}
             {validInsurance && (
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck

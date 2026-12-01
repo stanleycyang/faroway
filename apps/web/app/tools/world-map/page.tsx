@@ -5,6 +5,7 @@ import { buildFlightFallbackLinks } from "@/lib/affiliates/flights";
 import {
   buildAiraloUrl,
   buildSafetyWingUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import type { WorldMapAffiliateBundle } from "@/components/tools/world-map/world-map-affiliates";
 import { WorldMapClient } from "./WorldMapClient";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 
 export default function WorldMapPage() {
   const guides = getAllGuides();
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
   const bundlesByCountryKey: Record<string, WorldMapAffiliateBundle> = {};
 
   for (const guide of guides) {
@@ -40,11 +42,15 @@ export default function WorldMapPage() {
     const bundle: WorldMapAffiliateBundle = {
       stay: hotels.primary,
       flight: flights[0] ?? null,
-      esim: buildAiraloUrl({
-        countryOrDestination: guide.country,
-        trackingId,
-      }),
-      insurance: buildSafetyWingUrl({ destination: guide.name, trackingId }),
+      esim: showEsimAndInsurance
+        ? buildAiraloUrl({
+            countryOrDestination: guide.country,
+            trackingId,
+          })
+        : null,
+      insurance: showEsimAndInsurance
+        ? buildSafetyWingUrl({ destination: guide.name, trackingId })
+        : null,
     };
     bundlesByCountryKey[guide.country.toLowerCase()] = bundle;
     bundlesByCountryKey[guide.name.toLowerCase()] = bundle;
@@ -61,8 +67,12 @@ export default function WorldMapPage() {
   const defaultLinks: WorldMapAffiliateBundle = {
     stay: defaultHotels.primary,
     flight: defaultFlights[0] ?? null,
-    esim: buildAiraloUrl({ trackingId: "tool-world-map" }),
-    insurance: buildSafetyWingUrl({ trackingId: "tool-world-map" }),
+    esim: showEsimAndInsurance
+      ? buildAiraloUrl({ trackingId: "tool-world-map" })
+      : null,
+    insurance: showEsimAndInsurance
+      ? buildSafetyWingUrl({ trackingId: "tool-world-map" })
+      : null,
   };
 
   const appSchema = {

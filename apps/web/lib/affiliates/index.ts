@@ -89,6 +89,7 @@ export {
 
 // Trip Essentials (SafetyWing, Airalo, DiscoverCars, iVisa/Sherpa, Wise)
 export {
+  isEsimAndInsuranceEnabled,
   resolveDestinationTravelMeta,
   buildSafetyWingUrl,
   buildAiraloUrl,

@@ -53,7 +53,11 @@ afterEach(() => {
 });
 
 describe("Destinations pages brand, contrast, copy & monetization", () => {
-  it("DestinationsIndex renders all 42 guides, ready-in-minutes copy, essentials strip, and zero contrast/emoji violations", async () => {
+  it("DestinationsIndex renders all 42 guides, ready-in-minutes copy, gated essentials strip, and zero contrast/emoji violations", async () => {
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "airalo-123");
+    vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-123");
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "");
+
     const html = renderToStaticMarkup(<DestinationsIndex />);
     expect(html).toContain("42 Curated Guides");
     expect(html).toContain("ready in minutes and free to start");
@@ -62,14 +66,25 @@ describe("Destinations pages brand, contrast, copy & monetization", () => {
     expect(html).not.toContain("from-primary to-amber-500");
     expect(html).not.toContain("text-primary-600");
     expect(html).not.toMatch(/\p{Extended_Pictographic}/u);
-    expect(html).toContain("Compare Stays, Flights &amp; Travel Essentials");
+    expect(html).toContain("Compare Stays &amp; Flights");
+    expect(html).not.toContain("Airalo");
+    expect(html).not.toContain("SafetyWing");
     expect(html).toContain(AFFILIATE_DISCLOSURE_SHORT);
+
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const flaggedHtml = renderToStaticMarkup(<DestinationsIndex />);
+    expect(flaggedHtml).toContain(
+      "Compare Stays, Flights &amp; Travel Essentials",
+    );
+    expect(flaggedHtml).toContain("Airalo");
+    expect(flaggedHtml).toContain("SafetyWing");
   });
 
-  it("DestinationGuidePage omits Viator/SafetyWing/Stay22 when unconfigured and passes Petra JOD currency to Wise", async () => {
+  it("DestinationGuidePage omits Viator/SafetyWing/Airalo/Stay22 by default and passes Petra JOD currency to Wise", async () => {
     vi.stubEnv("VIATOR_CONTENT_ENABLED", "");
     vi.stubEnv("STAY22_AID", "");
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "");
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "");
     vi.stubEnv("TRAVELPAYOUTS_MARKER", "");
 
     const petraElement = await DestinationGuidePage({
@@ -84,7 +99,8 @@ describe("Destinations pages brand, contrast, copy & monetization", () => {
     expect(petraHtml).not.toMatch(/text-primary(?![-\w])/);
     expect(petraHtml).not.toContain("text-amber-600");
     expect(petraHtml).toContain("Spend abroad with Wise multi-currency card");
-    expect(petraHtml).toContain("Get global eSIM data on Airalo");
+    expect(petraHtml).not.toContain("Airalo");
+    expect(petraHtml).not.toContain("eSIM data");
     expect(petraHtml).not.toContain("SafetyWing");
     expect(petraHtml).not.toContain("Stay22");
     expect(petraHtml).not.toContain("Viator");
@@ -102,10 +118,10 @@ describe("Destinations pages brand, contrast, copy & monetization", () => {
       (e: { key: string; link: { url: string | null } }) => e.key === "esim",
     );
     expect(wiseEntry?.link.url).toContain("usd-to-jod-rate");
-    expect(esimEntry?.link.url).toContain("global-esim");
+    expect(esimEntry).toBeUndefined();
   });
 
-  it("DestinationGuidePage activates Stay22, Viator, and SafetyWing when configured without leaking secrets", async () => {
+  it("DestinationGuidePage activates Stay22, Viator, and gated SafetyWing/Airalo when flagged on without leaking secrets", async () => {
     vi.stubEnv("VIATOR_CONTENT_ENABLED", "true");
     vi.stubEnv("VIATOR_CONTENT_APPROVAL_REF", "ref-ok");
     vi.stubEnv("VIATOR_PARTNER_ID", "P000123");
@@ -113,6 +129,8 @@ describe("Destinations pages brand, contrast, copy & monetization", () => {
     vi.stubEnv("VIATOR_API_KEY", "secret-viator-token");
     vi.stubEnv("STAY22_AID", "stay22-123");
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-123");
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "airalo-123");
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
 
     const element = await DestinationGuidePage({
       params: Promise.resolve({ slug: "tokyo" }),

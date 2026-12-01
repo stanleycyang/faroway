@@ -5,6 +5,7 @@ import { buildActivityFallbackLinks } from "@/lib/affiliates/activities";
 import {
   buildAiraloUrl,
   buildSafetyWingUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import type { QuizAffiliateBundle } from "@/components/tools/quiz/QuizResults";
 import { TravelQuizClient } from "@/components/tools/quiz/TravelQuizClient";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 
 export default function TravelQuizPage() {
   const guides = getAllGuides();
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
   const affiliateBundlesBySlug: Record<string, QuizAffiliateBundle> = {};
   for (const dest of guides) {
     const trackingId = `tool-travel-quiz-${dest.slug}`;
@@ -38,8 +40,12 @@ export default function TravelQuizPage() {
     affiliateBundlesBySlug[dest.slug] = {
       stay: hotels.primary,
       activity: activities[0] ?? null,
-      esim: buildAiraloUrl({ countryOrDestination: dest.country, trackingId }),
-      insurance: buildSafetyWingUrl({ destination: dest.name, trackingId }),
+      esim: showEsimAndInsurance
+        ? buildAiraloUrl({ countryOrDestination: dest.country, trackingId })
+        : null,
+      insurance: showEsimAndInsurance
+        ? buildSafetyWingUrl({ destination: dest.name, trackingId })
+        : null,
     };
   }
 

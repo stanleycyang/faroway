@@ -8,6 +8,7 @@ import { buildFlightFallbackLinks } from "@/lib/affiliates/flights";
 import {
   buildAiraloUrl,
   buildSafetyWingUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import { DestinationsIndexEssentialsStrip } from "@/components/destinations/DestinationsIndexEssentialsStrip";
 
@@ -39,8 +40,13 @@ export default function DestinationsIndex() {
     departureDate: "",
     trackingId: "destinations-index",
   });
-  const esim = buildAiraloUrl({ trackingId: "destinations-index" });
-  const insurance = buildSafetyWingUrl({ trackingId: "destinations-index" });
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
+  const esim = showEsimAndInsurance
+    ? buildAiraloUrl({ trackingId: "destinations-index" })
+    : null;
+  const insurance = showEsimAndInsurance
+    ? buildSafetyWingUrl({ trackingId: "destinations-index" })
+    : null;
 
   // JSON-LD BreadcrumbList
   const breadcrumbSchema = {

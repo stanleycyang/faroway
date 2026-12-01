@@ -104,14 +104,15 @@ export function BlogAffiliateSection({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-                Travel Money &amp; Coverage
+                {validInsurance ? "Travel Money & Coverage" : "Travel Money"}
               </p>
               <h2 className="font-editorial mt-1 text-2xl font-bold text-slate-900">
                 Smart Financial Essentials for Your Trip
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                Compare low-fee multi-currency spending and travel medical
-                protection alongside the tips in this guide.
+                {validInsurance
+                  ? "Compare low-fee multi-currency spending and travel medical protection alongside the tips in this guide."
+                  : "Compare low-fee multi-currency spending alongside the tips in this guide."}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-3">
@@ -155,10 +156,9 @@ export function BlogAffiliateSection({
                   className="text-xs leading-relaxed text-slate-600"
                 />
                 <p className="text-xs leading-relaxed text-slate-700">
-                  Editorial disclosure: Financial rates, card terms, FX fees,
-                  and insurance coverage vary by country and change over time.
-                  Verify current terms directly with the provider before
-                  applying or purchasing.
+                  {validInsurance
+                    ? "Editorial disclosure: Financial rates, card terms, FX fees, and insurance coverage vary by country and change over time. Verify current terms directly with the provider before applying or purchasing."
+                    : "Editorial disclosure: Financial rates, card terms, and FX fees vary by country and change over time. Verify current terms directly with the provider before applying or purchasing."}
                 </p>
               </div>
             </div>
@@ -286,8 +286,13 @@ export function BlogAffiliateSection({
                       className="h-4 w-4 text-[#C03A31]"
                       aria-hidden="true"
                     />
-                  ) : (
+                  ) : validEssentials.some((e) => e.key === "esim") ? (
                     <Wifi
+                      className="h-4 w-4 text-[#C03A31]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CreditCard
                       className="h-4 w-4 text-[#C03A31]"
                       aria-hidden="true"
                     />

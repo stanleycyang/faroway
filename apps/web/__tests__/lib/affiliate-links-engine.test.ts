@@ -26,6 +26,7 @@ import {
   buildVisaToolUrl,
   buildWiseUrl,
   generateDuffelLink,
+  isEsimAndInsuranceEnabled,
   parseDuffelReturnStatus,
   resolveDestinationTravelMeta,
   resolveFlightIataCode,
@@ -59,16 +60,20 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       endDate: "2026-07-07",
     });
 
-    // SafetyWing must return url: null when neither SAFETYWING_REFERENCE_ID nor TRAVELPAYOUTS_MARKER is set
+    // SafetyWing and Airalo must return url: null when credentials are unset or MVP gate is off
     expect(essentials.insurance.url).toBeNull();
     expect(essentials.insurance.configured).toBe(false);
+    expect(essentials.esim.url).toBeNull();
+    expect(essentials.esim.configured).toBe(false);
+    expect(
+      buildAiraloUrl({ countryOrDestination: "Tokyo, Japan" }),
+    ).toMatchObject({
+      partner: "airalo",
+      url: null,
+      configured: false,
+    });
 
-    for (const item of [
-      essentials.esim,
-      essentials.carRental,
-      essentials.visa,
-      essentials.fx,
-    ]) {
+    for (const item of [essentials.carRental, essentials.visa, essentials.fx]) {
       expect(item.configured).toBe(false);
       expect(item.url).toBeTruthy();
       expect(isAllowedAffiliateUrl(item.url!)).toBe(true);
@@ -610,6 +615,9 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
   });
 
   it("disambiguates homonymous US/Canadian/Australian cities and subregions in resolveDestinationTravelMeta", () => {
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "air_test");
+
     expect(resolveDestinationTravelMeta("Paris, Texas")).toMatchObject({
       iso2: "US",
       currency: "USD",
@@ -704,7 +712,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       sourceCurrency: "USD",
     });
     expect(santaFeEssentials.esim.url).toBe(
-      "https://www.airalo.com/united-states-esim",
+      "https://www.airalo.com/united-states-esim?ref=air_test",
     );
     expect(santaFeEssentials.visa.url).toBe(
       "https://www.ivisa.com/apply-online?destination=United+States",
@@ -811,7 +819,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       sourceCurrency: "USD",
     });
     expect(torontoEssentials.esim.url).toBe(
-      "https://www.airalo.com/canada-esim",
+      "https://www.airalo.com/canada-esim?ref=air_test",
     );
     expect(torontoEssentials.visa.url).toBe(
       "https://www.ivisa.com/apply-online?destination=Canada",
@@ -859,7 +867,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       sourceCurrency: "USD",
     });
     expect(torontoPostalEssentials.esim.url).toBe(
-      "https://www.airalo.com/canada-esim",
+      "https://www.airalo.com/canada-esim?ref=air_test",
     );
     expect(torontoPostalEssentials.visa.url).toBe(
       "https://www.ivisa.com/apply-online?destination=Canada",
@@ -887,7 +895,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       sourceCurrency: "USD",
     });
     expect(ontarioCaZipEssentials.esim.url).toBe(
-      "https://www.airalo.com/united-states-esim",
+      "https://www.airalo.com/united-states-esim?ref=air_test",
     );
     expect(ontarioCaZipEssentials.visa.url).toBe(
       "https://www.ivisa.com/apply-online?destination=United+States",
@@ -1171,7 +1179,7 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
       }),
     ).toMatchObject({ url: null, configured: false });
 
-    // Without TRAVELPAYOUTS_*_PROGRAM_ID, SafetyWing/Tiqets stay null and Airalo/DiscoverCars fall back to direct unconfigured URLs
+    // Without TRAVELPAYOUTS_*_PROGRAM_ID, SafetyWing/Airalo/Tiqets fail closed to null while DiscoverCars falls back to a direct unconfigured URL
     expect(buildSafetyWingUrl({ destination: "Tokyo" })).toMatchObject({
       partner: "safetywing",
       url: null,
@@ -1187,14 +1195,89 @@ describe("Multi-Partner Affiliate Deep-Link & Essentials Engine", () => {
     const airaloDirect = buildAiraloUrl({
       countryOrDestination: "Tokyo, Japan",
     });
-    expect(airaloDirect.partner).toBe("airalo");
-    expect(airaloDirect.configured).toBe(false);
-    expect(airaloDirect.url).toBe("https://www.airalo.com/japan-esim");
+    expect(airaloDirect).toMatchObject({
+      partner: "airalo",
+      url: null,
+      configured: false,
+    });
 
     const dcDirect = buildDiscoverCarsUrl({ destination: "Lisbon" });
     expect(dcDirect.partner).toBe("discovercars");
     expect(dcDirect.configured).toBe(false);
     expect(dcDirect.url).toContain("https://www.discovercars.com/");
+  });
+
+  it("gates eSIM and Travel Insurance in buildTripEssentials behind ESSENTIALS_ESIM_INSURANCE_ENABLED=true while keeping direct builders unit-testable", () => {
+    vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw_ref_mvp");
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "air_ref_mvp");
+
+    // Default off (env unset): direct builders still work, but buildTripEssentials hides both
+    expect(isEsimAndInsuranceEnabled()).toBe(false);
+    expect(buildSafetyWingUrl({ destination: "Tokyo, Japan" })).toMatchObject({
+      partner: "safetywing",
+      configured: true,
+    });
+    expect(
+      buildAiraloUrl({ countryOrDestination: "Tokyo, Japan" }),
+    ).toMatchObject({
+      partner: "airalo",
+      configured: true,
+      url: "https://www.airalo.com/japan-esim?ref=air_ref_mvp",
+    });
+
+    const gatedOff = buildTripEssentials({ destination: "Tokyo, Japan" });
+    expect(gatedOff.insurance).toMatchObject({
+      partner: "safetywing",
+      url: null,
+      configured: false,
+    });
+    expect(gatedOff.esim).toMatchObject({
+      partner: "airalo",
+      url: null,
+      configured: false,
+    });
+    expect(gatedOff.carRental.url).toBeTruthy();
+    expect(gatedOff.visa.url).toBeTruthy();
+    expect(gatedOff.fx.url).toBeTruthy();
+
+    // Explicit false keeps both gated off
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "false");
+    expect(isEsimAndInsuranceEnabled()).toBe(false);
+    const explicitlyOff = buildTripEssentials({ destination: "Tokyo, Japan" });
+    expect(explicitlyOff.insurance.url).toBeNull();
+    expect(explicitlyOff.esim.url).toBeNull();
+
+    // Enabled post-MVP: both emit configured partner URLs
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    expect(isEsimAndInsuranceEnabled()).toBe(true);
+    const enabled = buildTripEssentials({ destination: "Tokyo, Japan" });
+    expect(enabled.insurance).toMatchObject({
+      partner: "safetywing",
+      configured: true,
+    });
+    expect(enabled.insurance.url).toContain("referenceID=sw_ref_mvp");
+    expect(enabled.esim).toMatchObject({
+      partner: "airalo",
+      configured: true,
+      url: "https://www.airalo.com/japan-esim?ref=air_ref_mvp",
+    });
+
+    // Enabled without partner credentials still fails closed
+    vi.unstubAllEnvs();
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const enabledUnconfigured = buildTripEssentials({
+      destination: "Tokyo, Japan",
+    });
+    expect(enabledUnconfigured.insurance).toMatchObject({
+      partner: "safetywing",
+      url: null,
+      configured: false,
+    });
+    expect(enabledUnconfigured.esim).toMatchObject({
+      partner: "airalo",
+      url: null,
+      configured: false,
+    });
   });
 
   it("maps curated destinations to IATA codes and supports destination-only Skyscanner & Aviasales routes", () => {

@@ -89,6 +89,13 @@ export function VisaCheckerClient({
     }
   }
 
+  const hasInsuranceAction = Boolean(
+    destination &&
+    passport &&
+    insuranceLinksByDest?.[destination.slug]?.url &&
+    isAllowedAffiliateUrl(insuranceLinksByDest[destination.slug].url!),
+  );
+
   return (
     <div>
       <ToolHero
@@ -227,8 +234,16 @@ export function VisaCheckerClient({
 
             {actions.length > 0 && (
               <ToolAffiliateCard
-                title={`Prepare entry & protection for ${destination.name}`}
-                subtitle={`Verify official ${destination.country} entry rules or add travel medical coverage.`}
+                title={
+                  hasInsuranceAction
+                    ? `Prepare entry & protection for ${destination.name}`
+                    : `Prepare entry requirements for ${destination.name}`
+                }
+                subtitle={
+                  hasInsuranceAction
+                    ? `Verify official ${destination.country} entry rules or add travel medical coverage.`
+                    : `Verify official ${destination.country} entry rules and visa options before departure.`
+                }
                 placement="visa_checker_result"
                 campaign="tool-visa-checker"
                 actions={actions}

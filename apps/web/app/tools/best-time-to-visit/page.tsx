@@ -7,7 +7,10 @@ import { getContinents, getGuidesByContinent } from "@/lib/destination-guides";
 import { getClimateData } from "@/lib/tools/climate-data";
 import { buildHotelPartnerLinks } from "@/lib/affiliates/hotels";
 import { buildFlightFallbackLinks } from "@/lib/affiliates/flights";
-import { buildAiraloUrl } from "@/lib/affiliates/essentials";
+import {
+  buildAiraloUrl,
+  isEsimAndInsuranceEnabled,
+} from "@/lib/affiliates/essentials";
 import { ToolHero } from "@/components/tools/ToolHero";
 import { ToolCTA } from "@/components/tools/ToolCTA";
 import {
@@ -39,7 +42,10 @@ export default function BestTimeToVisitPage() {
     departureDate: "",
     trackingId,
   });
-  const esim = buildAiraloUrl({ trackingId });
+  const esim = isEsimAndInsuranceEnabled()
+    ? buildAiraloUrl({ trackingId })
+    : null;
+  const hasEsimAction = Boolean(esim?.url && isAllowedAffiliateUrl(esim.url));
 
   const affiliateActions: ToolAffiliateAction[] = [
     ...(hotelResult.primary?.url &&
@@ -60,7 +66,7 @@ export default function BestTimeToVisitPage() {
         link: f,
         itemType: "flight" as const,
       })),
-    ...(esim.url && isAllowedAffiliateUrl(esim.url)
+    ...(esim?.url && isAllowedAffiliateUrl(esim.url)
       ? [
           {
             key: `${trackingId}-esim`,
@@ -166,7 +172,11 @@ export default function BestTimeToVisitPage() {
 
         {affiliateActions.length > 0 && (
           <ToolAffiliateCard
-            title="Compare seasonal flights, stays & eSIM coverage"
+            title={
+              hasEsimAction
+                ? "Compare seasonal flights, stays & eSIM coverage"
+                : "Compare seasonal flights & stays"
+            }
             subtitle="Once you pick your ideal travel window, compare partner rates in one click."
             placement="best_time_index"
             campaign={trackingId}

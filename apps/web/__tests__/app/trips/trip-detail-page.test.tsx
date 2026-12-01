@@ -122,9 +122,11 @@ describe("TripDetailPage server-computed affiliate props", () => {
       string,
       { url: string | null; partner: string }
     >;
-    expect(essentials.insurance?.partner).toBe("safetywing");
-    expect(essentials.insurance?.url).toContain("referenceID=sw-server-ref");
-    expect(essentials.esim?.partner).toBe("airalo");
+    // MVP default omits eSIM & Travel Insurance even when partner keys are set.
+    expect(essentials.insurance?.url).toBeNull();
+    expect(essentials.esim?.url).toBeNull();
+    expect(essentials.fx?.partner).toBe("wise");
+    expect(essentials.fx?.url).toContain("wise.com");
 
     const hotelLinks = element.props.hotelPartnerLinks as {
       primary: { partner: string; url: string | null } | null;
@@ -141,5 +143,42 @@ describe("TripDetailPage server-computed affiliate props", () => {
     expect(flightLinks[0]?.partner).toBe("skyscanner");
     expect(flightLinks[0]?.url).toContain("/sfo/hnd/990710/990715/");
     expect(flightLinks[0]?.url).toContain("associateid=sky-server-assoc");
+  });
+
+  it("includes SafetyWing & Airalo essentials when ESSENTIALS_ESIM_INSURANCE_ENABLED=true", async () => {
+    process.env.ESSENTIALS_ESIM_INSURANCE_ENABLED = "true";
+    process.env.AIRALO_AFFILIATE_ID = "airalo-server-aid";
+    getUserMock.mockResolvedValue({ data: { user: { id: "user-1" } } });
+    loadTripForUserMock.mockResolvedValue({
+      trip: {
+        id: "trip-123",
+        user_id: "user-1",
+        destination: "Tokyo, Japan",
+        start_date: "2099-07-10",
+        end_date: "2099-07-15",
+        travelers: 2,
+        budget_tier: "moderate",
+        status: "planned",
+        is_shared: false,
+        share_token: null,
+        preferences: {},
+        created_at: "2026-10-01T00:00:00Z",
+        updated_at: "2026-10-01T00:00:00Z",
+      },
+      itinerary: { overview: "Tokyo trip", days: [] },
+    });
+
+    const element = (await TripDetailPage({
+      params: Promise.resolve({ id: "trip-123" }),
+    })) as React.ReactElement<Record<string, unknown>>;
+
+    const essentials = element.props.essentials as Record<
+      string,
+      { url: string | null; partner: string }
+    >;
+    expect(essentials.insurance?.partner).toBe("safetywing");
+    expect(essentials.insurance?.url).toContain("referenceID=sw-server-ref");
+    expect(essentials.esim?.partner).toBe("airalo");
+    expect(essentials.esim?.url).toContain("airalo.com");
   });
 });

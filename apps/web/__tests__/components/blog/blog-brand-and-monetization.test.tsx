@@ -214,8 +214,9 @@ describe("Blog components brand, contrast, emoji & affiliate compliance", () => 
     expect(html).not.toContain("Evil NonAllowlisted");
     expect(html).toContain(AFFILIATE_DISCLOSURE_FULL);
     expect(html).toContain(
-      "Editorial disclosure: Financial rates, card terms, FX fees, and insurance coverage vary by country and change over time.",
+      "Editorial disclosure: Financial rates, card terms, and FX fees vary by country and change over time.",
     );
+    expect(html).not.toContain("insurance coverage");
 
     let root!: ReturnType<typeof create>;
     await act(async () => {

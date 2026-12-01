@@ -123,8 +123,9 @@ afterEach(() => {
 });
 
 describe("Blog Server Pages & OG Image Monetization", () => {
-  it("BlogIndex renders Travel Blog heading, BlogEssentialsStrip outside <article>, and NewsletterCTA", async () => {
+  it("BlogIndex renders Travel Blog heading, BlogEssentialsStrip outside <article>, and hides eSIM/Insurance by default", async () => {
     vi.stubEnv("AIRALO_AFFILIATE_ID", "airalo-test");
+    vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-test");
     const element = await BlogIndex({
       searchParams: Promise.resolve({}),
     });
@@ -133,42 +134,63 @@ describe("Blog Server Pages & OG Image Monetization", () => {
     expect(html).toContain("Subscribe Free");
     expect(html).toContain(AFFILIATE_DISCLOSURE_SHORT);
     expect(html).toContain("Ready to turn inspiration into a trip?");
+    expect(html).not.toContain("Airalo");
+    expect(html).not.toContain("SafetyWing");
+    expect(html).not.toContain("eSIM");
   });
 
-  it("BlogPostPage renders contextual Japan stays, activities, flights, and Airalo eSIM without leaking server secrets", async () => {
+  it("BlogPostPage renders contextual Japan stays, activities, flights, and hides eSIM by default while activating when flagged on", async () => {
     vi.stubEnv("STAY22_AID", "stay22-secret-aid");
     vi.stubEnv("VIATOR_API_KEY", "super-secret-viator-key");
     vi.stubEnv("AIRALO_AFFILIATE_ID", "airalo-ref-1");
 
-    const element = await BlogPostPage({
+    const defaultEl = await BlogPostPage({
       params: Promise.resolve({ slug: "best-time-to-visit-japan" }),
     });
-    const html = renderToStaticMarkup(element);
+    const defaultHtml = renderToStaticMarkup(defaultEl);
+    expect(defaultHtml).toContain("Book Tokyo Stays, Flights &amp; Essentials");
+    expect(defaultHtml).toContain("Check rates on Stay22");
+    expect(defaultHtml).not.toContain("Airalo");
+    expect(defaultHtml).toContain(AFFILIATE_DISCLOSURE_FULL);
+    expect(defaultHtml).not.toContain("super-secret-viator-key");
 
-    expect(html).toContain("Book Tokyo Stays, Flights &amp; Essentials");
-    expect(html).toContain("Check rates on Stay22");
-    expect(html).toContain("Get Japan eSIM data on Airalo");
-    expect(html).toContain(AFFILIATE_DISCLOSURE_FULL);
-    expect(html).not.toContain("super-secret-viator-key");
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const enabledEl = await BlogPostPage({
+      params: Promise.resolve({ slug: "best-time-to-visit-japan" }),
+    });
+    const enabledHtml = renderToStaticMarkup(enabledEl);
+    expect(enabledHtml).toContain("Get Japan eSIM data on Airalo");
   });
 
-  it("BlogPostPage renders issuer aside + dedicated financial block on Money posts", async () => {
+  it("BlogPostPage renders issuer aside + dedicated financial block on Money posts (SafetyWing gated behind MVP flag)", async () => {
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-ref-99");
     vi.stubEnv("WISE_AFFILIATE_ID", "wise-id-99");
 
-    const element = await BlogPostPage({
+    const defaultEl = await BlogPostPage({
       params: Promise.resolve({ slug: "best-travel-credit-cards-2026" }),
     });
-    const html = renderToStaticMarkup(element);
+    const defaultHtml = renderToStaticMarkup(defaultEl);
 
-    expect(html).toContain("Financial terms can change.");
-    expect(html).toContain("Smart Financial Essentials for Your Trip");
-    expect(html).toContain("Spend abroad with Wise multi-currency card");
-    expect(html).toContain("Get travel medical insurance with SafetyWing");
-    expect(html).toContain("Editorial disclosure: Financial rates, card terms");
+    expect(defaultHtml).toContain("Financial terms can change.");
+    expect(defaultHtml).toContain("Smart Financial Essentials for Your Trip");
+    expect(defaultHtml).toContain("Spend abroad with Wise multi-currency card");
+    expect(defaultHtml).not.toContain("SafetyWing");
+    expect(defaultHtml).not.toContain("travel medical protection");
+    expect(defaultHtml).toContain(
+      "Editorial disclosure: Financial rates, card terms",
+    );
+
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const enabledEl = await BlogPostPage({
+      params: Promise.resolve({ slug: "best-travel-credit-cards-2026" }),
+    });
+    const enabledHtml = renderToStaticMarkup(enabledEl);
+    expect(enabledHtml).toContain(
+      "Get travel medical insurance with SafetyWing",
+    );
   });
 
-  it("BlogPostPage renders global flight & essentials fallbacks for generic posts without hotel cards", async () => {
+  it("BlogPostPage renders global flight & travel money fallbacks for generic posts without hotel cards or unflagged eSIM", async () => {
     const element = await BlogPostPage({
       params: Promise.resolve({ slug: "smart-packing-tips" }),
     });
@@ -177,7 +199,9 @@ describe("Blog Server Pages & OG Image Monetization", () => {
     expect(html).toContain("Flights &amp; Trip Essentials for Your Next Trip");
     expect(html).not.toContain("Where to Stay");
     expect(html).toContain("Compare flights on Skyscanner");
-    expect(html).toContain("Get global eSIM data on Airalo");
+    expect(html).toContain("Spend abroad with Wise multi-currency card");
+    expect(html).not.toContain("Airalo");
+    expect(html).not.toContain("SafetyWing");
   });
 
   it("Blog OG image renders Route-F Brand 2.0 template with zero paper airplane or indigo", async () => {

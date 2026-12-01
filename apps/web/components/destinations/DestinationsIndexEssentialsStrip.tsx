@@ -35,9 +35,15 @@ export function DestinationsIndexEssentialsStrip({
     return null;
   }
 
+  const hasEssentials = Boolean(validEsim || validInsurance);
+
   return (
     <section
-      aria-label="Compare stays, flights, and travel essentials"
+      aria-label={
+        hasEssentials
+          ? "Compare stays, flights, and travel essentials"
+          : "Compare stays and flights"
+      }
       className="container mx-auto max-w-7xl px-6 pb-16"
     >
       <div className="rounded-2xl border border-[#DCE5E3] bg-[#EFF5F3] p-6 md:p-8">
@@ -48,7 +54,9 @@ export function DestinationsIndexEssentialsStrip({
             </div>
             <div>
               <h2 className="font-editorial text-xl font-bold text-slate-900">
-                Compare Stays, Flights &amp; Travel Essentials
+                {hasEssentials
+                  ? "Compare Stays, Flights & Travel Essentials"
+                  : "Compare Stays & Flights"}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 Check rates across trusted partners before locking in your next

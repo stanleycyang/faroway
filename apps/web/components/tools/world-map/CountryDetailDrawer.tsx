@@ -316,8 +316,9 @@ export function CountryDetailDrawer({
                   Plan &amp; book for {countryLabel}
                 </h3>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Compare stays, flights, and travel essentials for your next
-                  visit.
+                  {esimLink || insuranceLink
+                    ? "Compare stays, flights, and travel essentials for your next visit."
+                    : "Compare stays and flights for your next visit."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

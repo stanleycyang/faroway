@@ -21,6 +21,7 @@ import {
   buildSafetyWingUrl,
   buildTripEssentials,
   buildWiseUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import type { AffiliateLinkResult } from "@/lib/affiliates/types";
 import {
@@ -377,6 +378,8 @@ export default async function BlogPostPage({
     trackingId,
   }).filter((l) => Boolean(keepAllowed(l)));
 
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
+
   const essentialsEntries: BlogEssentialEntry[] = monetization.destination
     ? (() => {
         const built = buildTripEssentials({
@@ -400,16 +403,20 @@ export default async function BlogPostPage({
       })()
     : (
         [
-          {
-            key: "esim",
-            title: "eSIM Data",
-            link: buildAiraloUrl({ trackingId }),
-          },
-          {
-            key: "insurance",
-            title: "Travel Insurance",
-            link: buildSafetyWingUrl({ trackingId }),
-          },
+          ...(showEsimAndInsurance
+            ? ([
+                {
+                  key: "esim",
+                  title: "eSIM Data",
+                  link: buildAiraloUrl({ trackingId }),
+                },
+                {
+                  key: "insurance",
+                  title: "Travel Insurance",
+                  link: buildSafetyWingUrl({ trackingId }),
+                },
+              ] satisfies BlogEssentialEntry[])
+            : []),
           {
             key: "fx",
             title: "Travel Money",
@@ -426,12 +433,14 @@ export default async function BlogPostPage({
             targetCurrency: monetization.currency,
           }),
         ),
-        insurance: keepAllowed(
-          buildSafetyWingUrl({
-            destination: monetization.destination,
-            trackingId,
-          }),
-        ),
+        insurance: showEsimAndInsurance
+          ? keepAllowed(
+              buildSafetyWingUrl({
+                destination: monetization.destination,
+                trackingId,
+              }),
+            )
+          : null,
       }
     : undefined;
   const breadcrumbJsonLd = {

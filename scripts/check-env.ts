@@ -384,6 +384,12 @@ const WEB: EnvVar[] = [
     description: "Skyscanner associate ID",
   },
   {
+    name: "ESSENTIALS_ESIM_INSURANCE_ENABLED",
+    required: false,
+    description:
+      "Post-MVP feature flag enabling eSIM (Airalo) and Travel Insurance (SafetyWing) essentials",
+  },
+  {
     name: "SAFETYWING_REFERENCE_ID",
     required: false,
     description: "SafetyWing affiliate referenceID",

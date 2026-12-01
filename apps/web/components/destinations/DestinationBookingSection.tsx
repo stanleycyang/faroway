@@ -200,7 +200,31 @@ export function DestinationBookingSection({
                 <div>
                   <h3 className="font-bold text-slate-900">Trip Essentials</h3>
                   <p className="text-xs text-slate-600">
-                    eSIM data, car rentals, visa check &amp; travel money
+                    {(() => {
+                      const labels: Record<
+                        DestinationEssentialEntry["key"],
+                        string
+                      > = {
+                        esim: "eSIM data",
+                        insurance: "travel insurance",
+                        carRental: "car rentals",
+                        visa: "visa check",
+                        fx: "travel money",
+                      };
+                      const activeLabels = validEssentials.map(
+                        (e) => labels[e.key],
+                      );
+                      if (activeLabels.length === 0)
+                        return "Pre-trip partner essentials";
+                      if (activeLabels.length === 1) {
+                        const first = activeLabels[0];
+                        return first.charAt(0).toUpperCase() + first.slice(1);
+                      }
+                      const head = activeLabels.slice(0, -1).join(", ");
+                      const tail = activeLabels[activeLabels.length - 1];
+                      const joined = `${head} & ${tail}`;
+                      return joined.charAt(0).toUpperCase() + joined.slice(1);
+                    })()}
                   </p>
                 </div>
               </div>

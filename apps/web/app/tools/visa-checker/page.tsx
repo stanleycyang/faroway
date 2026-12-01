@@ -11,6 +11,7 @@ import { getVisaSummary, visaStatusConfig } from "@/lib/tools/visa-data";
 import {
   buildSafetyWingUrl,
   buildVisaToolUrl,
+  isEsimAndInsuranceEnabled,
 } from "@/lib/affiliates/essentials";
 import type { AffiliateLinkResult } from "@/lib/affiliates/types";
 import { VisaCheckerClient } from "@/components/tools/visa/VisaCheckerClient";
@@ -34,6 +35,7 @@ export default function VisaCheckerPage() {
   const continents = getContinents().filter((c) => c !== "All");
   const allGuides = getAllGuides();
 
+  const showEsimAndInsurance = isEsimAndInsuranceEnabled();
   const visaLinksByDest: Record<string, AffiliateLinkResult> = {};
   const insuranceLinksByDest: Record<string, AffiliateLinkResult> = {};
   for (const g of allGuides) {
@@ -41,10 +43,12 @@ export default function VisaCheckerPage() {
       destinationCountry: g.country,
       trackingId: `tool-visa-${g.slug}`,
     });
-    insuranceLinksByDest[g.slug] = buildSafetyWingUrl({
-      destination: g.name,
-      trackingId: `tool-visa-${g.slug}`,
-    });
+    if (showEsimAndInsurance) {
+      insuranceLinksByDest[g.slug] = buildSafetyWingUrl({
+        destination: g.name,
+        trackingId: `tool-visa-${g.slug}`,
+      });
+    }
   }
 
   const appSchema = {
