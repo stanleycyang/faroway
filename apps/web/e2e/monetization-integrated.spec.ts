@@ -284,6 +284,24 @@ async function checkNoRawEmojis(page: Page) {
 }
 
 async function auditContrastAndBrandTokens(page: Page) {
+  await page.evaluate(async () => {
+    const runningTransitions = document
+      .getAnimations()
+      .filter(
+        (anim) =>
+          typeof CSSTransition !== "undefined" &&
+          anim instanceof CSSTransition &&
+          anim.playState === "running",
+      );
+    if (runningTransitions.length > 0) {
+      await Promise.race([
+        Promise.all(
+          runningTransitions.map((anim) => anim.finished.catch(() => {})),
+        ),
+        new Promise((resolve) => setTimeout(resolve, 1_000)),
+      ]);
+    }
+  });
   const audit = await page.evaluate(() => {
     type Rgba = [number, number, number, number];
     const canvas = document.createElement("canvas");
