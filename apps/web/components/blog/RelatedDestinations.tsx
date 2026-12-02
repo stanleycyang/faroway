@@ -11,7 +11,7 @@ export function RelatedDestinations({
       <p className="mt-10 text-sm text-slate-600">
         <Link
           href="/create"
-          className="font-semibold text-primary-700 hover:text-primary-800"
+          className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-800"
         >
           Plan a trip with the AI trip planner
         </Link>
@@ -22,9 +22,9 @@ export function RelatedDestinations({
   return (
     <aside
       aria-label="Related destinations"
-      className="mt-10 rounded-2xl border border-primary-200 bg-gradient-to-br from-primary-50/70 to-white p-6"
+      className="mt-10 rounded-2xl border border-[#DCE5E3] bg-[#FAF8F3] p-6"
     >
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-600">
         Plan this trip
       </p>
       <ul className="space-y-4">
@@ -32,7 +32,7 @@ export function RelatedDestinations({
           <li key={match.slug}>
             <p className="font-semibold text-slate-900">
               {match.name}
-              <span className="font-normal text-slate-500">
+              <span className="font-normal text-slate-600">
                 {" "}
                 · {match.country}
               </span>
@@ -40,13 +40,13 @@ export function RelatedDestinations({
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <Link
                 href={match.guideHref}
-                className="font-medium text-primary-700 hover:text-primary-800"
+                className="inline-flex min-h-11 items-center font-medium text-primary-700 hover:text-primary-800"
               >
                 {match.name} destination guide
               </Link>
               <Link
                 href={match.plannerHref}
-                className="font-medium text-slate-700 hover:text-primary-700"
+                className="inline-flex min-h-11 items-center font-medium text-slate-700 hover:text-primary-700"
               >
                 Plan {match.name} with the AI trip planner
               </Link>
