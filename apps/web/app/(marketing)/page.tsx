@@ -1,8 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ResilientImage as Image } from "@/components/ResilientImage";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import {
+  HOMEPAGE_H1_EMPHASIS,
+  HOMEPAGE_H1_LEAD,
+  HOMEPAGE_H1_TAIL,
+  HOMEPAGE_METADATA,
+} from "@/lib/seo/homepage";
 import {
   Check,
   Sparkles,
@@ -32,6 +39,8 @@ import { FadeInOnScroll } from "@/components/landing/FadeInOnScroll";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
 import { IMAGE_PATHS, getImageUrl } from "@faroway/constants";
 import { HAS_MOBILE_STORE_LINKS } from "@/lib/store-links";
+
+export const metadata: Metadata = HOMEPAGE_METADATA;
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 
@@ -159,10 +168,10 @@ export default function LandingPage() {
                 </div>
 
                 <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6 tracking-tight text-slate-900">
-                  Your dream trip,
+                  {HOMEPAGE_H1_LEAD}
                   <br />
-                  planned around{" "}
-                  <span className="text-[#C03A31]">your style</span>
+                  {HOMEPAGE_H1_TAIL}{" "}
+                  <span className="text-[#C03A31]">{HOMEPAGE_H1_EMPHASIS}</span>
                 </h1>
 
                 <p className="text-lg lg:text-xl text-slate-600 mb-8 max-w-xl leading-relaxed">
