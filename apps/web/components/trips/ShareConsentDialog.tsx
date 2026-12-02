@@ -12,8 +12,13 @@ export function ShareConsentDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (open) dialog.current?.showModal();
-    else dialog.current?.close();
+    const el = dialog.current;
+    if (!el) return;
+    if (open) {
+      if (!el.open) el.showModal();
+    } else if (el.open) {
+      el.close();
+    }
   }, [open]);
   return (
     <dialog
@@ -42,7 +47,7 @@ export function ShareConsentDialog({
         <button
           type="button"
           onClick={onConfirm}
-          className="min-h-11 rounded-lg bg-primary px-4 text-white"
+          className="min-h-11 rounded-lg bg-primary-700 px-4 font-semibold text-white hover:bg-primary-800"
         >
           Create public link
         </button>

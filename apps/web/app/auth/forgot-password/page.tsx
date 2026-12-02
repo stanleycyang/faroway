@@ -71,10 +71,14 @@ function ForgotPasswordContent() {
 
   if (emailSent) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f7f8fa] px-4">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="min-h-screen flex items-center justify-center bg-paper px-4 py-12"
+      >
         <div className="w-full max-w-md text-center">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
-            <Check className="w-10 h-10 text-green-600" />
+          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center">
+            <Check className="w-10 h-10 text-emerald-700" aria-hidden="true" />
           </div>
 
           <h1
@@ -97,27 +101,43 @@ function ForgotPasswordContent() {
             </p>
           </div>
 
-          <Link
-            href={`/auth/login${returnQuery}`}
-            className="inline-flex items-center gap-2 text-slate-700 hover:text-slate-900 font-medium transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to sign in
-          </Link>
+          <div className="flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setEmailSent(false);
+                setError("");
+              }}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+            >
+              Try a different email
+            </button>
+            <Link
+              href={`/auth/login${returnQuery}`}
+              className="inline-flex min-h-11 items-center gap-2 text-slate-700 hover:text-slate-900 font-medium transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              Back to sign in
+            </Link>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f7f8fa] px-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen flex items-center justify-center bg-paper px-4 py-12"
+    >
       <div className="w-full max-w-md">
         {/* Back Button */}
         <Link
           href={`/auth/login${returnQuery}`}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-8 transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to sign in
         </Link>
 
@@ -137,6 +157,7 @@ function ForgotPasswordContent() {
         {/* Error Message */}
         {error && (
           <div
+            id="forgot-password-error"
             role="alert"
             className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"
           >
@@ -155,11 +176,15 @@ function ForgotPasswordContent() {
                 Email address
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Mail
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-600"
+                  aria-hidden="true"
+                />
                 <input
                   id="email"
                   type="email"
                   inputMode="email"
+                  enterKeyHint="send"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
@@ -168,8 +193,10 @@ function ForgotPasswordContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? "forgot-password-error" : undefined}
                   placeholder="you@example.com"
-                  className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                  className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-base text-gray-900 placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
                 />
               </div>
             </div>
@@ -194,7 +221,7 @@ function ForgotPasswordContent() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

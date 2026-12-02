@@ -211,6 +211,7 @@ function ConflictSession({ topInset }: { topInset: number }) {
         }}
       >
         <ScrollView
+          accessibilityViewIsModal
           contentContainerStyle={{
             padding: 24,
             paddingTop: topInset > 0 ? topInset + 20 : 64,

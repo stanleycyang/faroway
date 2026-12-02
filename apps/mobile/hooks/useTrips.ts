@@ -9,6 +9,8 @@ import { regenerateTrip } from '../services/planningService';
 import { requestWithTimeout } from '../services/request';
 import { applyPendingTripChanges } from '../lib/offline/storage';
 import { buildTripUpdatePayload } from '../lib/offline/trip-payload';
+import { resolveFlightSearchPreferences } from '../lib/flightOrigin';
+import type { TripEssentialsMap } from '../lib/tripTypes';
 import { useState, useCallback, useRef } from 'react';
 import {
   captureTripAccount,
@@ -41,6 +43,7 @@ interface ApiTrip {
     travelerType?: string;
     originCity?: string;
     originAirport?: string;
+    flightSearch?: unknown | null;
     requirements?: TravelerRequirements | null;
   };
   vibes?: string[];
@@ -49,18 +52,24 @@ interface ApiTrip {
   status: string;
   cover_image?: string;
   itinerary?: ApiItinerary;
+  essentials?: TripEssentialsMap;
   created_at: string;
   updated_at: string;
 }
 
 /**
  * Transform API trip to app Trip format.
- * The single-trip endpoint returns { trip, itinerary } as separate top-level keys,
- * so itinerary must be passed explicitly.
+ * The single-trip endpoint returns { trip, itinerary, essentials } as separate top-level keys,
+ * so itinerary and essentials must be passed explicitly.
  */
-function transformApiTrip(apiTrip: ApiTrip, itinerary?: ApiItinerary): Trip {
+function transformApiTrip(
+  apiTrip: ApiTrip,
+  itinerary?: ApiItinerary,
+  essentials?: TripEssentialsMap
+): Trip {
   const itineraryData = itinerary || apiTrip.itinerary;
   const rawDays = itineraryData?.days || [];
+  const resolvedEssentials = essentials ?? apiTrip.essentials;
 
   return {
     id: apiTrip.id,
@@ -72,6 +81,9 @@ function transformApiTrip(apiTrip: ApiTrip, itinerary?: ApiItinerary): Trip {
     travelerType: apiTrip.traveler_type || apiTrip.preferences?.travelerType || 'solo',
     originCity: apiTrip.preferences?.originCity,
     originAirport: apiTrip.preferences?.originAirport,
+    ...(apiTrip.preferences?.flightSearch !== undefined
+      ? { flightConsent: apiTrip.preferences.flightSearch !== null }
+      : {}),
     requirements: readTravelerRequirements(apiTrip.preferences?.requirements),
     vibes: apiTrip.vibes || [],
     budget: apiTrip.budget_tier || apiTrip.budget || undefined,
@@ -80,6 +92,9 @@ function transformApiTrip(apiTrip: ApiTrip, itinerary?: ApiItinerary): Trip {
     hotel: apiTrip.preferences?.planNeedsRefresh
       ? undefined
       : transformApiHotel(itineraryData?.topHotel),
+    ...(resolvedEssentials && typeof resolvedEssentials === 'object'
+      ? { essentials: resolvedEssentials }
+      : {}),
     coverImage: apiTrip.cover_image || destinationImage(apiTrip.destination),
     createdAt: apiTrip.created_at,
     updatedAt: apiTrip.updated_at,
@@ -224,6 +239,7 @@ export function useTrips() {
             travelerType: submittedInput.travelerType,
             originCity: submittedInput.originCity,
             originAirport: submittedInput.originAirport,
+            flightConsent: submittedInput.flightConsent,
             requirements: submittedInput.requirements,
             vibes: [...submittedInput.vibes],
             budget: submittedInput.budget,
@@ -242,6 +258,12 @@ export function useTrips() {
         }
 
         const headers = await account.headers();
+        const flightPreferences = resolveFlightSearchPreferences({
+          travelers: submittedInput.travelers,
+          originCity: submittedInput.originCity,
+          originAirport: submittedInput.originAirport,
+          flightConsent: submittedInput.flightConsent,
+        });
         const response = await tripResponse(`${API_BASE_URL}/api/trips`, {
           method: 'POST',
           headers,
@@ -252,8 +274,7 @@ export function useTrips() {
             travelers: submittedInput.travelers,
             preferences: {
               travelerType: submittedInput.travelerType,
-              originCity: submittedInput.originCity,
-              originAirport: submittedInput.originAirport,
+              ...flightPreferences,
               requirements: submittedInput.requirements,
               vibes: submittedInput.vibes,
               budget: submittedInput.budget,
@@ -344,7 +365,7 @@ export function useTrips() {
               'This trip response could not be verified. Reopen your trips and try again.'
             );
           if (!mutationRead.isCurrent()) continue;
-          const trip = transformApiTrip(data.trip, data.itinerary);
+          const trip = transformApiTrip(data.trip, data.itinerary, data.essentials);
           await offlineStorage.saveTrip(trip, account.ownerId!);
           assertCurrent();
           // Keep canonical data separate from the owner's durable pending intent.

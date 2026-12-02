@@ -1,3 +1,4 @@
+import { Globe2 } from "lucide-react";
 import type { Stats } from "@/lib/tools/world-map/stats";
 import { toRoman, toWords } from "@/lib/tools/world-map/typography";
 
@@ -16,7 +17,6 @@ interface HeroProps {
 // "Plate {roman}" so each profile gets its own plate number.
 export function StatsHeader({
   profileName,
-  profileEmoji,
   stats,
   plateNumber = 1,
   readOnly,
@@ -33,16 +33,21 @@ export function StatsHeader({
   return (
     <div className="flex flex-col">
       {/* eyebrow: name · plate · year */}
-      <div className="flex items-baseline gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-slate-500">
-        <span className="text-base leading-none not-italic">
-          {profileEmoji || "🌍"}
-        </span>
+      <div className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.24em] text-slate-600">
+        <Globe2
+          className="w-3.5 h-3.5 text-[#143D46] shrink-0"
+          aria-hidden="true"
+        />
         <span className="truncate">
           {readOnly ? `${profileName}'s Atlas` : `${profileName}'s Atlas`}
         </span>
-        <span className="text-slate-300">·</span>
+        <span className="text-slate-600" aria-hidden="true">
+          ·
+        </span>
         <span>Plate {toRoman(plateNumber) || "I"}</span>
-        <span className="text-slate-300">·</span>
+        <span className="text-slate-600" aria-hidden="true">
+          ·
+        </span>
         <span>{year}</span>
       </div>
 
@@ -50,25 +55,25 @@ export function StatsHeader({
       <div className="mt-3 h-px w-12 bg-ink/20" />
 
       {/* hero numeral — Playfair Italic when spelled, Black when numeric */}
-      <div className="mt-5 flex items-baseline gap-3 text-ink">
+      <div className="mt-5 flex flex-wrap items-baseline gap-3 text-ink">
         {spelled ? (
-          <h1
+          <p
             aria-label={`${stats.totalVisited} of ${stats.totalCountries} countries visited`}
-            className="font-editorial italic font-bold leading-[0.95] tracking-[-0.02em] text-[56px] sm:text-[72px] lg:text-[88px] text-balance"
+            className="font-editorial italic font-bold leading-[0.95] tracking-[-0.02em] text-[44px] sm:text-[72px] lg:text-[88px] text-balance"
             style={{ paddingBottom: "0.05em" }}
           >
             {heroLabel}
-          </h1>
+          </p>
         ) : (
-          <h1
+          <p
             aria-label={`${stats.totalVisited} of ${stats.totalCountries} countries visited`}
-            className="font-editorial font-black leading-[0.85] tracking-[-0.04em] text-[88px] sm:text-[120px] lg:text-[140px]"
+            className="font-editorial font-black leading-[0.85] tracking-[-0.04em] text-[72px] sm:text-[120px] lg:text-[140px]"
             style={{ paddingBottom: "0.18em" }}
           >
             {heroLabel}
-          </h1>
+          </p>
         )}
-        <div className="font-sans font-semibold text-slate-400 text-2xl sm:text-3xl">
+        <div className="font-sans font-semibold text-slate-600 text-2xl sm:text-3xl">
           / {stats.totalCountries}
         </div>
       </div>
@@ -76,7 +81,9 @@ export function StatsHeader({
       {/* tagline */}
       <div className="mt-2 flex items-center gap-2 text-base font-semibold text-slate-600">
         <span>{stats.totalVisited === 1 ? "country" : "countries"}</span>
-        <span className="text-slate-300">·</span>
+        <span className="text-slate-600" aria-hidden="true">
+          ·
+        </span>
         <span>
           {stats.continentsVisited}/{stats.continentsTotal} continents
         </span>

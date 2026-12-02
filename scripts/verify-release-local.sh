@@ -15,6 +15,7 @@ done
 # Uses disposable databases and synthetic browser services; no hosted SQL,
 # GitHub Actions dispatch, deployment or paid provider request.
 bun run check
+bun scripts/check-eas-release.ts
 bun run test
 bun run test:evals
 bun run test:db

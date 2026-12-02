@@ -80,8 +80,8 @@ const statusConfig: Record<
   },
   complete: {
     label: "Plan ready",
-    color: "text-green-700",
-    bg: "bg-green-100",
+    color: "text-emerald-800",
+    bg: "bg-emerald-100",
   },
   failed: {
     label: "Planning interrupted",
@@ -174,24 +174,25 @@ export function TripCard({ trip, today }: TripCardProps & { today?: string }) {
           journeyFallback
         />
 
-        {/* Status Badge */}
-        <div
-          className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium ${statusInfo.bg} ${statusInfo.color} flex items-center gap-1`}
-        >
-          {statusInfo.label}
-        </div>
-
-        {/* Days until badge */}
-        {!daysInfo.isPast && (
-          <div className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-medium bg-white/90 text-gray-700 backdrop-blur-sm">
-            {daysInfo.text}
+        {/* Status & countdown badges */}
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 flex-wrap">
+          <div
+            className={`px-3 py-1 rounded-full text-xs font-medium ${statusInfo.bg} ${statusInfo.color} flex items-center gap-1`}
+          >
+            {statusInfo.label}
           </div>
-        )}
+
+          {!daysInfo.isPast && (
+            <div className="px-3 py-1 rounded-full text-xs font-medium bg-white/90 text-gray-700 backdrop-blur-sm">
+              {daysInfo.text}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Content */}
       <div className="p-4 flex-1 flex flex-col">
-        <h3 className="font-editorial text-slate-900 text-2xl">
+        <h3 className="font-editorial text-slate-900 text-2xl leading-snug line-clamp-2">
           {trip.destination}
         </h3>
 
@@ -199,7 +200,7 @@ export function TripCard({ trip, today }: TripCardProps & { today?: string }) {
           {formatDateRange(trip.start_date, trip.end_date)}
         </p>
 
-        <div className="mt-auto pt-4 flex items-center justify-between text-sm text-gray-500">
+        <div className="mt-auto pt-4 flex items-center justify-between text-sm text-slate-600">
           <span className="flex items-center gap-1">
             <Users className="h-4 w-4" aria-hidden="true" />
             {trip.travelers} traveler{trip.travelers > 1 ? "s" : ""}

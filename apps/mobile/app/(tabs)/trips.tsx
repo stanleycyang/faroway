@@ -1,5 +1,5 @@
 import { useLocalCalendarDate } from '../../hooks/useLocalCalendarDate';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -16,13 +16,22 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TripCard, Button } from '../../components/ui';
+import { TripCardSkeleton } from '../../components/ui/LoadingSkeleton';
 import { useTrips } from '../../hooks/useTrips';
 import { useAuthContext } from '../../components/AuthProvider';
 import { isRequestCanceled } from '../../lib/authProviders';
 import { useTripStore } from '../../stores/tripStore';
-import { colors, borderRadius } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { openSafeHttpsUrl } from '../../lib/openExternalUrl';
+import { WEB_BASE_URL } from '../../constants/api';
 import { formatTripDate, tripDurationDays } from '../../lib/tripDate';
 
 import { tripDatePhase } from '@faroway/constants';
@@ -36,10 +45,13 @@ function GuestTripsView() {
   const router = useRouter();
   const { trips: localTrips } = useTripStore();
   const [authLoading, setAuthLoading] = useState(false);
+  const authLockRef = useRef(false);
 
   const isLoading = loading || authLoading;
 
   const handleGoogleSignIn = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setAuthLoading(true);
     try {
       await signInWithGoogle();
@@ -50,11 +62,14 @@ function GuestTripsView() {
         Alert.alert('Sign In Failed', msg);
       }
     } finally {
+      authLockRef.current = false;
       setAuthLoading(false);
     }
   };
 
   const handleAppleSignIn = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setAuthLoading(true);
     try {
       await signInWithApple();
@@ -65,6 +80,7 @@ function GuestTripsView() {
         Alert.alert('Sign In Failed', e.message || 'Please try again');
       }
     } finally {
+      authLockRef.current = false;
       setAuthLoading(false);
     }
   };
@@ -91,7 +107,7 @@ function GuestTripsView() {
       </View>
 
       {localTrips.length > 0 ? (
-        <View style={{ paddingHorizontal: 24, marginBottom: 8 }}>
+        <View style={{ marginBottom: 8 }}>
           <Text
             accessibilityRole="header"
             style={{ fontSize: 18, fontWeight: '700', color: '#0f172a', marginBottom: 12 }}
@@ -169,7 +185,7 @@ function GuestTripsView() {
         By continuing, you agree to our{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
           accessibilityRole="link"
         >
           Terms
@@ -177,7 +193,7 @@ function GuestTripsView() {
         and{' '}
         <Text
           style={styles.termsLink}
-          onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+          onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
           accessibilityRole="link"
         >
           Privacy Policy
@@ -296,20 +312,32 @@ function AuthenticatedTripsView() {
         )}
 
         {initialLoad && loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={colors.action.primary} />
+          <View
+            style={styles.skeletonList}
+            accessibilityRole="progressbar"
+            accessibilityLabel="Loading trips"
+          >
+            <TripCardSkeleton />
+            <TripCardSkeleton />
+            <TripCardSkeleton />
           </View>
         ) : error && trips.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateTitle}>Your trips couldn’t load</Text>
             <Text style={styles.emptyStateSubtitle}>
-              We couldn’t confirm your saved trips. Use the retry above when you’re ready.
+              We couldn’t confirm your saved trips. Check your connection and try again.
             </Text>
+            <Button
+              title="Try again"
+              onPress={() => void onRefresh()}
+              size="md"
+              style={styles.emptyStateButton}
+            />
           </View>
         ) : trips.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyStateIcon}>
-              <Ionicons name="airplane-outline" size={48} color={colors.surface[400]} />
+              <Ionicons name="airplane-outline" size={48} color={colors.surface[600]} />
             </View>
             <Text style={styles.emptyStateTitle}>No trips yet</Text>
             <Text style={styles.emptyStateSubtitle}>
@@ -329,6 +357,22 @@ function AuthenticatedTripsView() {
                 <Text style={styles.noResultsText}>
                   No {activeTab === 'upcoming' ? 'upcoming' : 'past'} trips
                 </Text>
+                <View style={styles.noResultsActions}>
+                  <Button
+                    title="Show all trips"
+                    onPress={() => {
+                      hapticFeedback.selection();
+                      setActiveTab('all');
+                    }}
+                    variant="outline"
+                    size="md"
+                  />
+                  <Button
+                    title="Plan a new trip"
+                    onPress={() => router.push('/create')}
+                    size="md"
+                  />
+                </View>
               </View>
             ) : (
               filteredTrips.map((trip) => (
@@ -375,6 +419,22 @@ export default function TripsScreen() {
       </View>
 
       {isAuthenticated ? <AuthenticatedTripsView /> : <GuestTripsView />}
+
+      {/* Thumb-zone Plan Trip CTA */}
+      <TouchableOpacity
+        style={styles.planTripFab}
+        onPress={() => {
+          hapticFeedback.medium();
+          router.push('/create');
+        }}
+        activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityLabel="Plan Trip"
+        accessibilityHint="Opens the AI trip planner"
+      >
+        <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+        <Text style={styles.planTripFabText}>Plan Trip</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -384,7 +444,7 @@ export default function TripsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     flexDirection: 'row',
@@ -395,8 +455,10 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   headerTitle: {
+    fontFamily: fontFamilies.display,
     fontSize: 28,
-    fontWeight: '700',
+    lineHeight: 34,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   addButton: {
@@ -411,7 +473,7 @@ const styles = StyleSheet.create({
   // ─── Guest / Signed-Out ──────────
   guestScrollContent: {
     paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingBottom: 88,
   },
   heroSection: {
     alignItems: 'center',
@@ -429,8 +491,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroTitle: {
+    fontFamily: fontFamilies.display,
     fontSize: 24,
-    fontWeight: '700',
+    lineHeight: 30,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
     textAlign: 'center',
     marginBottom: 12,
@@ -449,13 +513,13 @@ const styles = StyleSheet.create({
   },
   termsText: {
     fontSize: 12,
-    color: '#64748b',
+    color: travel.muted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 24,
   },
   termsLink: {
-    color: colors.primary[600],
+    color: colors.action.primary,
     textDecorationLine: 'underline',
   },
   socialButton: {
@@ -497,8 +561,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tab: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 18,
     borderRadius: borderRadius.full,
     backgroundColor: '#f1f5f9',
   },
@@ -508,14 +574,14 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748b',
+    color: colors.surface[600],
   },
   tabTextActive: {
     color: '#fff',
   },
   scrollContent: {
     paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingBottom: 88,
   },
   emptyState: {
     alignItems: 'center',
@@ -531,10 +597,13 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   emptyStateTitle: {
+    fontFamily: fontFamilies.display,
     fontSize: 24,
-    fontWeight: '700',
+    lineHeight: 30,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
     marginBottom: 12,
+    textAlign: 'center',
   },
   emptyStateSubtitle: {
     fontSize: 16,
@@ -549,10 +618,21 @@ const styles = StyleSheet.create({
   noResults: {
     paddingVertical: 48,
     alignItems: 'center',
+    gap: 16,
   },
   noResultsText: {
     fontSize: 16,
-    color: '#64748b',
+    color: travel.muted,
+  },
+  noResultsActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  skeletonList: {
+    paddingTop: 4,
+    gap: 8,
   },
   loadingContainer: {
     paddingVertical: 80,
@@ -577,5 +657,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: '#dc2626',
+  },
+  planTripFab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 16,
+    minHeight: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.action.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    ...shadows.lg,
+  },
+  planTripFabText: {
+    fontFamily: fontFamilies.sansBold,
+    fontSize: 15,
+    fontWeight: fontWeightForPlatform('700'),
+    color: '#FFFFFF',
   },
 });

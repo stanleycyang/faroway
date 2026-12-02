@@ -157,7 +157,9 @@ function ReportForm({ token }: SharedItineraryReportFormProps) {
             onChange={(event) => setDetails(event.target.value)}
             maxLength={1000}
             rows={5}
-            className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none ring-primary/20 transition focus:border-primary focus:ring-4"
+            aria-invalid={Boolean(state.error) || undefined}
+            aria-describedby={state.error ? "report-form-error" : undefined}
+            className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-base sm:text-sm text-gray-900 outline-none ring-primary/20 transition focus:border-primary focus:ring-4"
           />
         </div>
 
@@ -173,15 +175,23 @@ function ReportForm({ token }: SharedItineraryReportFormProps) {
             name="reporterEmail"
             maxLength={254}
             type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={reporterEmail}
             onChange={(event) => setReporterEmail(event.target.value)}
+            aria-invalid={Boolean(state.error) || undefined}
+            aria-describedby={state.error ? "report-form-error" : undefined}
             placeholder="Optional"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none ring-primary/20 transition focus:border-primary focus:ring-4"
+            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base sm:text-sm text-gray-900 outline-none ring-primary/20 transition focus:border-primary focus:ring-4"
           />
         </div>
 
         {state.error && (
           <p
+            id="report-form-error"
             role="alert"
             className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
           >

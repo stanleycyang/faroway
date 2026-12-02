@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -13,7 +13,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
-import { borderRadius } from '../../constants/theme';
+import { AFFILIATE_DISCLOSURE_SHORT } from '@faroway/constants';
+import { borderRadius, colors } from '../../constants/theme';
+import {
+  confirmAndOpenAffiliateLink,
+  itemTypeForAffiliateActivityType,
+  itemTypeForAffiliatePartner,
+  resolveAffiliatePartnerForItem,
+  resolveTripEssentials,
+  type ConfirmAffiliateOpenParams,
+  type TripEssentialOption,
+} from '../../lib/affiliateCheckout';
+import { isAllowedAffiliateUrl } from '../../services/api';
+import { openInAppBrowserWithFallback } from '../../lib/openExternalUrl';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import {
   buildStopDirectionsUrl,
   computeBookingReadiness,
@@ -34,6 +47,7 @@ export interface OnTripCompanionCardProps {
   onShiftSchedule: (offsetMinutes: number) => void;
   onTriggerRainSwap: (dayNumber: number) => void;
   onSelectActiveDay?: (dayIndex: number) => void;
+  onStartHandoff?: (params: ConfirmAffiliateOpenParams) => void;
 }
 
 async function openExternalMapsUrl(url: string) {
@@ -59,10 +73,13 @@ export function OnTripCompanionCard({
   onShiftSchedule,
   onTriggerRainSwap,
   onSelectActiveDay,
+  onStartHandoff,
 }: OnTripCompanionCardProps) {
   const [showTaxiModal, setShowTaxiModal] = useState(false);
   const [showChecklist, setShowChecklist] = useState(false);
   const [clockTick, setClockTick] = useState(() => Date.now());
+  const standaloneHandoffLockRef = useRef(false);
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     const interval = setInterval(() => setClockTick(Date.now()), 60_000);
@@ -78,6 +95,8 @@ export function OnTripCompanionCard({
     () => computeBookingReadiness(trip, new Date(clockTick)),
     [trip, clockTick]
   );
+
+  const essentials = useMemo(() => resolveTripEssentials(trip.essentials), [trip.essentials]);
 
   const currentDay = trip.days[selectedDayIndex];
   const outdoorStops = useMemo(() => findOutdoorStopsOnDay(currentDay), [currentDay]);
@@ -96,6 +115,55 @@ export function OnTripCompanionCard({
     hapticFeedback.light();
     const url = buildStopDirectionsUrl(upNext.nextStop, trip.destination, trip.country, platform);
     void openExternalMapsUrl(url);
+  };
+
+  const openPartnerBrowser = (url: string) =>
+    openInAppBrowserWithFallback(url, {
+      presentationStyle: WebBrowser.WebBrowserPresentationStyle?.AUTOMATIC,
+      controlsColor: colors.action.primary,
+    });
+
+  const dispatchAffiliateHandoff = (params: ConfirmAffiliateOpenParams) => {
+    if (onStartHandoff) {
+      onStartHandoff(params);
+      return;
+    }
+    if (standaloneHandoffLockRef.current) return;
+    standaloneHandoffLockRef.current = true;
+    try {
+      confirmAndOpenAffiliateLink(params, openPartnerBrowser);
+    } finally {
+      setTimeout(() => {
+        standaloneHandoffLockRef.current = false;
+      }, 400);
+    }
+  };
+
+  const handleOpenFlaggedStop = (item: BookingReadinessSummary['flaggedStops'][number]) => {
+    if (!item.bookingUrl || !isAllowedAffiliateUrl(item.bookingUrl)) return;
+    const partner = resolveAffiliatePartnerForItem(item.bookingUrl, item.affiliatePartner);
+    dispatchAffiliateHandoff({
+      itemType: itemTypeForAffiliateActivityType(item.activityType || 'activity'),
+      itemId: item.id || `${item.dayNumber}-${item.title}`,
+      itemName: item.title,
+      affiliatePartner: partner,
+      affiliateUrl: item.bookingUrl,
+      tripId: trip.id,
+      priceLabel: item.price,
+      source: 'booking_checklist',
+    });
+  };
+
+  const handleOpenEssential = (essential: TripEssentialOption) => {
+    dispatchAffiliateHandoff({
+      itemType: itemTypeForAffiliatePartner(essential.partner),
+      itemId: essential.id,
+      itemName: essential.title,
+      affiliatePartner: essential.partner,
+      affiliateUrl: essential.url,
+      tripId: trip.id,
+      source: 'on_trip',
+    });
   };
 
   const urgencyColors =
@@ -270,17 +338,60 @@ export function OnTripCompanionCard({
 
           {showChecklist && readiness.flaggedStops.length > 0 ? (
             <View style={styles.checklistBox}>
-              {readiness.flaggedStops.map((item) => (
-                <View key={`${item.dayNumber}-${item.title}`} style={styles.checklistRow}>
-                  <Text style={styles.checklistDay}>Day {item.dayNumber}</Text>
-                  <View style={styles.checklistBody}>
-                    <Text style={styles.checklistStop}>{item.title}</Text>
-                    <Text style={styles.checklistReason}>{item.reason}</Text>
+              {readiness.flaggedStops.map((item) => {
+                const canBookDirect = Boolean(
+                  item.bookingUrl && isAllowedAffiliateUrl(item.bookingUrl)
+                );
+                return (
+                  <View key={`${item.dayNumber}-${item.title}`} style={styles.checklistRow}>
+                    <Text style={styles.checklistDay}>Day {item.dayNumber}</Text>
+                    <View style={styles.checklistBody}>
+                      <Text style={styles.checklistStop}>{item.title}</Text>
+                      <Text style={styles.checklistReason}>{item.reason}</Text>
+                    </View>
+                    {canBookDirect ? (
+                      <TouchableOpacity
+                        style={styles.checklistActionBtn}
+                        onPress={() => handleOpenFlaggedStop(item)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Check options for ${item.title}`}
+                      >
+                        <Text style={styles.checklistActionText}>Book</Text>
+                        <Ionicons name="open-outline" size={12} color="#ffffff" />
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
-                </View>
-              ))}
+                );
+              })}
+              <Text style={styles.companionDisclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
             </View>
           ) : null}
+        </View>
+      ) : null}
+
+      {/* Trip Essentials Strip (server-configured partner links only) */}
+      {essentials.length > 0 ? (
+        <View style={styles.essentialsCard}>
+          <Text style={styles.essentialsTitle}>Trip essentials</Text>
+          <View style={styles.essentialsRow}>
+            {essentials.map((essential) => (
+              <TouchableOpacity
+                key={essential.id}
+                style={styles.essentialChip}
+                onPress={() => handleOpenEssential(essential)}
+                accessibilityRole="button"
+                accessibilityLabel={`${essential.title} via ${essential.partnerLabel}`}
+              >
+                <Ionicons name={essential.icon} size={16} color="#143D46" />
+                <View style={styles.essentialTextWrap}>
+                  <Text style={styles.essentialLabel}>{essential.title}</Text>
+                  <Text style={styles.essentialPartner}>{essential.partnerLabel}</Text>
+                </View>
+                <Ionicons name="open-outline" size={14} color="#C03A31" />
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={styles.companionDisclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
         </View>
       ) : null}
 
@@ -288,11 +399,15 @@ export function OnTripCompanionCard({
       {showTaxiModal && taxiCard ? (
         <SafeModal
           visible={showTaxiModal}
-          animationType="slide"
+          animationType={reduceMotion ? 'none' : 'slide'}
           presentationStyle="fullScreen"
           onRequestClose={() => setShowTaxiModal(false)}
         >
-          <SafeAreaView style={styles.taxiModalContainer} edges={['top', 'bottom']}>
+          <SafeAreaView
+            style={styles.taxiModalContainer}
+            edges={['top', 'bottom']}
+            accessibilityViewIsModal
+          >
             <View style={styles.taxiModalHeader}>
               <Text style={styles.taxiModalKicker}>DRIVER CARD</Text>
               <TouchableOpacity
@@ -562,6 +677,72 @@ const styles = StyleSheet.create({
   checklistReason: {
     fontSize: 12,
     lineHeight: 17,
+    color: '#475569',
+  },
+  checklistActionBtn: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: colors.action.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'center',
+  },
+  checklistActionText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  essentialsCard: {
+    backgroundColor: '#FAF8F3',
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: '#DCE5E3',
+    padding: 14,
+    gap: 8,
+  },
+  essentialsTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#143D46',
+  },
+  essentialsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  essentialChip: {
+    flex: 1,
+    minWidth: 140,
+    minHeight: 48,
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#DCE5E3',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  essentialTextWrap: {
+    flex: 1,
+  },
+  essentialLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  essentialPartner: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  companionDisclosure: {
+    fontSize: 11,
+    lineHeight: 15,
     color: '#475569',
   },
   taxiModalContainer: {

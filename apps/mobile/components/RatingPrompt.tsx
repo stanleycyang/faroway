@@ -1,6 +1,19 @@
 import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const useOptionalSafeAreaInsets =
+  typeof useSafeAreaInsets === 'function'
+    ? useSafeAreaInsets
+    : () => ({ top: 0, right: 0, bottom: 0, left: 0 });
+import { Ionicons } from '@expo/vector-icons';
 import { usePromptStore } from '../stores/promptStore';
-import { colors, borderRadius, shadows } from '../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../constants/theme';
 import { requestStoreReview } from '../lib/storeReview';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 
@@ -13,6 +26,7 @@ interface RatingPromptProps {
 export function RatingPrompt({ visible, tripCount, onClose }: RatingPromptProps) {
   const { markRatingPrompted, markRated } = usePromptStore();
   const reduceMotion = useReduceMotion();
+  const insets = useOptionalSafeAreaInsets();
 
   const handleRate = async () => {
     const result = await requestStoreReview();
@@ -43,14 +57,17 @@ export function RatingPrompt({ visible, tripCount, onClose }: RatingPromptProps)
       onRequestClose={handleMaybeLater}
     >
       <View style={styles.overlay}>
-        <View style={styles.bottomSheet}>
+        <View
+          style={[styles.bottomSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}
+          accessibilityViewIsModal
+        >
           {/* Handle */}
           <View style={styles.handle} />
 
           <View style={styles.content}>
             {/* Icon */}
             <View style={styles.iconContainer}>
-              <Text style={styles.emoji}>⭐</Text>
+              <Ionicons name="star" size={32} color="#B45309" />
             </View>
 
             {/* Title & Subtitle */}
@@ -99,21 +116,21 @@ export function RatingPrompt({ visible, tripCount, onClose }: RatingPromptProps)
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
     justifyContent: 'flex-end',
   },
   bottomSheet: {
-    backgroundColor: colors.surface[800],
+    backgroundColor: travel.paperBg,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingTop: 12,
-    paddingBottom: 40,
+    paddingBottom: 24,
     ...shadows.lg,
   },
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: colors.surface[600],
+    backgroundColor: '#CBD5E1',
     borderRadius: 2,
     alignSelf: 'center',
     marginBottom: 20,
@@ -126,56 +143,62 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: 'rgba(245,158,11,0.15)',
+    backgroundColor: '#FEF3C7',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
-  emoji: {
-    fontSize: 36,
-  },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#fff',
+    fontFamily: fontFamilies.display,
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: fontWeightForPlatform('700'),
+    color: travel.ink,
     marginBottom: 8,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 16,
-    color: colors.surface[400],
+    color: travel.muted,
     textAlign: 'center',
     marginBottom: 24,
     lineHeight: 22,
   },
   rateButton: {
     width: '100%',
-    backgroundColor: colors.primary[500],
-    paddingVertical: 16,
+    minHeight: 50,
+    backgroundColor: colors.action.primary,
+    paddingVertical: 15,
     borderRadius: borderRadius.lg,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 12,
   },
   rateButtonText: {
+    fontFamily: fontFamilies.sansBold,
     fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
+    fontWeight: fontWeightForPlatform('700'),
+    color: '#FFFFFF',
   },
   maybeLaterButton: {
-    paddingVertical: 12,
-    marginBottom: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: 10,
+    marginBottom: 4,
   },
   maybeLaterText: {
     fontSize: 15,
-    color: colors.surface[300],
+    color: travel.ocean,
     fontWeight: '600',
   },
   dontAskButton: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 8,
   },
   dontAskText: {
     fontSize: 13,
-    color: colors.surface[400],
+    color: travel.muted,
     fontWeight: '500',
   },
 });

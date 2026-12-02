@@ -21,8 +21,13 @@ export function Skeleton({
   const reduceMotion = useReduceMotion();
 
   useEffect(() => {
-    if (reduceMotion) {
-      animatedValue.setValue(1);
+    if (
+      reduceMotion ||
+      typeof Animated.loop !== 'function' ||
+      typeof Animated.sequence !== 'function' ||
+      typeof Animated.timing !== 'function'
+    ) {
+      animatedValue.setValue?.(1);
       return;
     }
 

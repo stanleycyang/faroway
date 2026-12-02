@@ -43,9 +43,33 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const googleIosUrlScheme = process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME;
   const plugins: NonNullable<ExpoConfig['plugins']> = [
     'expo-router',
+    [
+      'expo-font',
+      {
+        fonts: [
+          './assets/fonts/PlusJakartaSans-Regular.ttf',
+          './assets/fonts/PlusJakartaSans-Medium.ttf',
+          './assets/fonts/PlusJakartaSans-SemiBold.ttf',
+          './assets/fonts/PlusJakartaSans-Bold.ttf',
+          './assets/fonts/PlusJakartaSans-ExtraBold.ttf',
+          './assets/fonts/PlayfairDisplay-SemiBold.ttf',
+          './assets/fonts/PlayfairDisplay-Bold.ttf',
+          './assets/fonts/PlayfairDisplay-BoldItalic.ttf',
+        ],
+      },
+    ],
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        backgroundColor: '#143D46',
+        imageWidth: 200,
+      },
+    ],
     ['expo-secure-store', { configureFaceIDPermission: false }],
     'expo-apple-authentication',
     './plugins/withIsolatedAppLinks',
+    './plugins/withIosDeploymentTarget',
     ...(googleIosUrlScheme
       ? ([
           [
@@ -61,7 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-notifications',
       {
         icon: './assets/notification-icon.png',
-        color: '#FF6B6B',
+        color: '#C03A31',
         sounds: [],
         defaultChannel: 'default',
       },
@@ -81,7 +105,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     splash: {
       image: './assets/splash.png',
       resizeMode: 'contain',
-      backgroundColor: '#0a0a0a',
+      backgroundColor: '#143D46',
     },
     assetBundlePatterns: ['**/*'],
     ios: {
@@ -98,7 +122,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#0a0a0a',
+        backgroundColor: '#C03A31',
       },
       package: qa ? 'ai.faroway.app.qa' : 'ai.faroway.app',
       ...(process.env.EXPO_PUBLIC_PLAY_STORE_URL

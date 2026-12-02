@@ -9,7 +9,7 @@ import {
   Pressable,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, borderRadius } from '../../constants/theme';
+import { colors, borderRadius, fontFamilies, fontWeightForPlatform } from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
@@ -110,21 +110,22 @@ export function Button({
     return {
       ...baseStyle,
       ...variantStyles[variant],
-      opacity: disabled ? 0.4 : 1,
+      opacity: disabled && !isPrimary ? 0.55 : 1,
       width: fullWidth ? '100%' : undefined,
     };
   };
 
   const getTextStyles = (): TextStyle => {
     const variantStyles: Record<string, TextStyle> = {
-      primary: { color: colors.action.onPrimary },
+      primary: { color: disabled ? colors.surface[600] : colors.action.onPrimary },
       secondary: { color: '#0f172a' },
       outline: { color: '#0f172a' },
       ghost: { color: colors.surface[600] },
     };
 
     return {
-      fontWeight: '700',
+      fontFamily: fontFamilies.sansBold,
+      fontWeight: fontWeightForPlatform('700'),
       flexShrink: 1,
       textAlign: 'center',
       letterSpacing: 0,
@@ -142,7 +143,7 @@ export function Button({
               ? '#fff'
               : variant === 'secondary'
                 ? '#0f172a'
-                : colors.primary[400]
+                : colors.action.primary
           }
           size="small"
         />
@@ -172,7 +173,9 @@ export function Button({
         {isPrimary ? (
           <LinearGradient
             colors={
-              disabled ? ['#cbd5e1', '#cbd5e1'] : [colors.action.primary, colors.action.primary]
+              disabled
+                ? [colors.surface[200], colors.surface[200]]
+                : [colors.action.primary, colors.action.primary]
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}

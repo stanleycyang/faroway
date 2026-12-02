@@ -244,12 +244,13 @@ describe("POST /api/trips", () => {
 });
 
 describe("GET /api/trips/[id]", () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.clearAllMocks();
     mockAuthReturn = { data: { user: mockUser }, error: null };
   });
 
-  it("returns trip with itinerary data", async () => {
+  it("returns trip with itinerary data and omits MVP-gated esim/insurance by default", async () => {
     // Route uses a joined query: trips with itineraries(...)
     mockTripReturn = {
       data: { ...mockTrip, itineraries: [mockItinerary] },
@@ -264,7 +265,49 @@ describe("GET /api/trips/[id]", () => {
     expect(json.trip.id).toBe("trip-1");
     expect(json.itinerary).toBeDefined();
     expect(json.itinerary.overview).toBe("A week in Tokyo");
+    expect(json.essentials).toBeDefined();
+    expect(json.essentials.esim).toBeUndefined();
+    expect(json.essentials.insurance).toBeUndefined();
+    expect(json.essentials.carRental?.partner).toBe("discovercars");
+    expect(json.essentials.visa?.partner).toBe("ivisa");
+    expect(json.essentials.fx?.partner).toBe("wise");
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("gates esim and insurance behind ESSENTIALS_ESIM_INSURANCE_ENABLED=true even when partner keys are set", async () => {
+    mockTripReturn = {
+      data: { ...mockTrip, itineraries: [mockItinerary] },
+      error: null,
+    };
+    vi.stubEnv("AIRALO_AFFILIATE_ID", "air_prod_1");
+    vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw_prod_1");
+
+    const gatedRes = await getTrip(
+      makeRequest("GET", "/api/trips/trip-1"),
+      makeParams("trip-1"),
+    );
+    const gatedJson = await gatedRes.json();
+    expect(gatedRes.status).toBe(200);
+    expect(gatedJson.essentials.esim).toBeUndefined();
+    expect(gatedJson.essentials.insurance).toBeUndefined();
+
+    vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "true");
+    const enabledRes = await getTrip(
+      makeRequest("GET", "/api/trips/trip-1"),
+      makeParams("trip-1"),
+    );
+    const enabledJson = await enabledRes.json();
+    expect(enabledRes.status).toBe(200);
+    expect(enabledJson.essentials.esim?.partner).toBe("airalo");
+    expect(enabledJson.essentials.esim?.configured).toBe(true);
+    expect(enabledJson.essentials.esim?.url).toBe(
+      "https://www.airalo.com/japan-esim?ref=air_prod_1",
+    );
+    expect(enabledJson.essentials.insurance?.partner).toBe("safetywing");
+    expect(enabledJson.essentials.insurance?.configured).toBe(true);
+    expect(enabledJson.essentials.insurance?.url).toContain(
+      "https://safetywing.com/nomad-insurance/?referenceID=sw_prod_1",
+    );
   });
 
   it("returns 404 for nonexistent trip", async () => {

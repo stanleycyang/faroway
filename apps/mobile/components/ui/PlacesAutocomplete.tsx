@@ -46,20 +46,34 @@ export function PlacesAutocomplete({ onSelect }: PlacesAutocompleteProps) {
   );
 
   const handleUseAsDestination = useCallback(() => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
     hapticFeedback.selection();
     Keyboard.dismiss();
-    onSelect(query.trim(), '');
+    onSelect(trimmed, '');
     setQuery('');
     clear();
   }, [query, onSelect, clear]);
 
-  const showDropdown = query.length >= 2;
+  const handleSubmit = useCallback(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+    if (predictions.length > 0) {
+      handleSelect(predictions[0]);
+      return;
+    }
+    handleUseAsDestination();
+  }, [query, predictions, handleSelect, handleUseAsDestination]);
+
+  const trimmedQuery = query.trim();
+  const showDropdown = trimmedQuery.length >= 2;
 
   return (
     <View style={styles.wrapper}>
       <SearchInput
         value={query}
         onChangeText={handleChangeText}
+        onSubmit={handleSubmit}
         placeholder="Search cities, countries..."
         accessibilityLabel="Search cities and countries"
       />
@@ -96,7 +110,7 @@ export function PlacesAutocomplete({ onSelect }: PlacesAutocompleteProps) {
                   <Ionicons
                     name="location"
                     size={18}
-                    color={colors.primary[400]}
+                    color={colors.action.primary}
                     style={styles.rowIcon}
                   />
                   <View style={styles.rowText}>
@@ -122,10 +136,10 @@ export function PlacesAutocomplete({ onSelect }: PlacesAutocompleteProps) {
                 onPress={handleUseAsDestination}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`Use ${query} as destination`}
+                accessibilityLabel={`Use ${trimmedQuery} as destination`}
               >
-                <Ionicons name="add-circle-outline" size={16} color={colors.primary[400]} />
-                <Text style={styles.fallbackButtonText}>Use "{query}" as destination</Text>
+                <Ionicons name="add-circle-outline" size={16} color={colors.action.primary} />
+                <Text style={styles.fallbackButtonText}>Use "{trimmedQuery}" as destination</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -177,7 +191,7 @@ const styles = StyleSheet.create({
   },
   secondary: {
     fontSize: 13,
-    color: colors.surface[400],
+    color: colors.surface[600],
     marginTop: 2,
   },
   skeletonContainer: {
@@ -199,7 +213,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: colors.surface[400],
+    color: colors.surface[600],
   },
   fallbackButton: {
     flexDirection: 'row',
@@ -215,6 +229,6 @@ const styles = StyleSheet.create({
   fallbackButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.primary[400],
+    color: colors.primary[800],
   },
 });

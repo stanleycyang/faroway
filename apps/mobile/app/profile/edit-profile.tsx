@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useUserStore } from '../../stores/userStore';
 import { updateUserProfile } from '../../services/api';
 import { ProfileEditorBoundary, type EditorProfile } from '../../components/ProfileEditorBoundary';
-import { colors, borderRadius } from '../../constants/theme';
+import { colors, borderRadius, travel } from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 
 export default function EditProfileScreen() {
@@ -155,6 +155,7 @@ function EditProfileScreenEditor({ profile }: { profile: EditorProfile }) {
 
         <ScrollView
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* Avatar */}
@@ -193,6 +194,10 @@ function EditProfileScreenEditor({ profile }: { profile: EditorProfile }) {
                   placeholder="Enter your name"
                   placeholderTextColor={colors.surface[600]}
                   autoCapitalize="words"
+                  autoComplete="name"
+                  textContentType="name"
+                  returnKeyType="done"
+                  onSubmitEditing={() => void handleSave()}
                   accessibilityLabel="Display name"
                 />
               </View>
@@ -221,7 +226,7 @@ function EditProfileScreenEditor({ profile }: { profile: EditorProfile }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     flexDirection: 'row',
@@ -292,7 +297,7 @@ const styles = StyleSheet.create({
   },
   avatarHint: {
     fontSize: 13,
-    color: '#64748b',
+    color: travel.muted,
   },
   formSection: {
     gap: 24,
@@ -331,12 +336,12 @@ const styles = StyleSheet.create({
   inputDisabledText: {
     flex: 1,
     paddingVertical: 16,
-    color: '#64748b',
+    color: travel.muted,
     fontSize: 16,
   },
   inputHint: {
     fontSize: 14,
-    color: '#64748b',
+    color: travel.muted,
   },
   signedOutContainer: {
     flex: 1,

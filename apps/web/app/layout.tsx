@@ -120,12 +120,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#143D46" },
   ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  viewportFit: "cover",
 };
 
 // JSON-LD Structured Data
@@ -217,9 +218,7 @@ export default function RootLayout({
       >
         <SkipToContent />
         <ViatorContentPolicy enabled={isViatorContentEnabled()}>
-          <div id="main-content" tabIndex={-1}>
-            {children}
-          </div>
+          {children}
         </ViatorContentPolicy>
         {process.env.NODE_ENV === "production" &&
           process.env.VERCEL === "1" && <Analytics />}

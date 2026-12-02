@@ -20,6 +20,14 @@ jest.mock('react-native', () => ({
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: 'SafeAreaView',
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
+}));
+jest.mock('../../constants/api', () => ({
+  API_BASE_URL: 'https://faroway.ai',
+  WEB_BASE_URL: 'https://www.faroway.ai',
+}));
 jest.mock('../../hooks/useReduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../../components/AuthProvider', () => ({
   useAuthContext: () => ({ signInWithGoogle: mockGoogle, signInWithApple: mockGoogle }),

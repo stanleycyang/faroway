@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { logger } from './logger';
 
@@ -31,6 +31,39 @@ export function isSafeHttpsUrl(rawUrl: string): boolean {
 }
 
 /**
+ * Open a verified https:// URL in expo-web-browser, automatically falling back to
+ * `Linking.openURL` when WebBrowser reports `{ type: 'locked' }` (e.g. concurrent
+ * iOS presentation) or throws (e.g. Android devices without Custom Tabs).
+ */
+export async function openInAppBrowserWithFallback(
+  rawUrl: string,
+  browserOptions?: WebBrowser.WebBrowserOpenOptions
+): Promise<void> {
+  const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (!isSafeHttpsUrl(trimmed)) {
+    throw new Error('Blocked unsafe external URL');
+  }
+
+  try {
+    const result = await WebBrowser.openBrowserAsync(trimmed, browserOptions);
+    if (result && result.type === 'locked') {
+      if (Linking && typeof Linking.openURL === 'function') {
+        await Linking.openURL(trimmed);
+        return;
+      }
+      throw new Error('In-app browser is locked');
+    }
+    return;
+  } catch (error) {
+    if (Linking && typeof Linking.openURL === 'function') {
+      await Linking.openURL(trimmed);
+      return;
+    }
+    throw error;
+  }
+}
+
+/**
  * Opens an https:// URL in an in-app browser with scheme validation and error handling.
  * Returns true if the URL was valid and opened without throwing; false otherwise.
  */
@@ -55,7 +88,7 @@ export async function openSafeHttpsUrl(
   }
 
   try {
-    await WebBrowser.openBrowserAsync(trimmed, browserOptions);
+    await openInAppBrowserWithFallback(trimmed, browserOptions);
     return true;
   } catch (error) {
     logger.error('[openSafeHttpsUrl] Failed to open browser:', error);

@@ -16,10 +16,22 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+const useOptionalSafeAreaInsets =
+  typeof useSafeAreaInsets === 'function'
+    ? useSafeAreaInsets
+    : () => ({ top: 0, right: 0, bottom: 0, left: 0 });
 import { useAuthContext } from './AuthProvider';
 import { isRequestCanceled } from '../lib/authProviders';
 import { openSafeHttpsUrl } from '../lib/openExternalUrl';
-import { colors, borderRadius, shadows } from '../constants/theme';
+import { WEB_BASE_URL } from '../constants/api';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+} from '../constants/theme';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 
 type AuthGateTrigger = 'save' | 'book' | 'share' | 'access' | 'general' | 'generate';
@@ -114,6 +126,7 @@ export function AuthGate({
     if (mounted.current) setLoading(false);
   };
   const reduceMotion = useReduceMotion();
+  const insets = useOptionalSafeAreaInsets();
 
   const handleGoogle = async () => {
     const token = begin();
@@ -190,7 +203,10 @@ export function AuthGate({
         )}
 
         {/* Bottom Sheet */}
-        <View style={styles.bottomSheet} accessibilityViewIsModal>
+        <View
+          style={[styles.bottomSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}
+          accessibilityViewIsModal
+        >
           {/* Handle */}
           <View style={styles.handle} />
 
@@ -219,7 +235,7 @@ export function AuthGate({
                     <Ionicons
                       name={benefit.icon as React.ComponentProps<typeof Ionicons>['name']}
                       size={20}
-                      color={colors.primary[500]}
+                      color={colors.action.primary}
                     />
                     <Text style={styles.benefitText}>{benefit.text}</Text>
                   </View>
@@ -291,7 +307,7 @@ export function AuthGate({
               By continuing, you agree to our{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void openSafeHttpsUrl('https://faroway.ai/terms')}
+                onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/terms`)}
                 accessibilityRole="link"
               >
                 Terms
@@ -299,7 +315,7 @@ export function AuthGate({
               and{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void openSafeHttpsUrl('https://faroway.ai/privacy')}
+                onPress={() => void openSafeHttpsUrl(`${WEB_BASE_URL}/privacy`)}
                 accessibilityRole="link"
               >
                 Privacy Policy
@@ -366,12 +382,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  emoji: {
-    fontSize: 36,
-  },
   title: {
+    fontFamily: fontFamilies.display,
     fontSize: 28,
-    fontWeight: '700',
+    lineHeight: 34,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#182B31',
     marginBottom: 8,
     textAlign: 'center',
@@ -449,12 +464,12 @@ const styles = StyleSheet.create({
   },
   terms: {
     fontSize: 12,
-    color: colors.surface[500],
+    color: colors.surface[600],
     textAlign: 'center',
     lineHeight: 18,
   },
   termsLink: {
-    color: colors.primary[400],
+    color: colors.action.primary,
     fontWeight: '600',
   },
 });

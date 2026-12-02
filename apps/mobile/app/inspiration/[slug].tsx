@@ -16,7 +16,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getInspirationBySlug, popularDestinations } from '@faroway/constants';
-import { colors, borderRadius, shadows } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
@@ -129,7 +136,7 @@ export default function InspirationDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Text style={{ fontSize: 16, color: colors.primary[500], fontWeight: '600' }}>
+          <Text style={{ fontSize: 16, color: colors.action.primary, fontWeight: '600' }}>
             Go back
           </Text>
         </TouchableOpacity>
@@ -208,7 +215,7 @@ export default function InspirationDetailScreen() {
           useNativeDriver: USE_NATIVE_DRIVER,
         })}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 136 + insets.bottom }}
       >
         {/* Hero Section */}
         <View style={[styles.heroContainer, { height: heroHeight }]}>
@@ -311,7 +318,13 @@ export default function InspirationDetailScreen() {
       </TouchableOpacity>
 
       {/* Bottom Sticky CTA */}
-      <Animated.View style={[styles.bottomCta, makeSectionStyle(sectionAnims[2])]}>
+      <Animated.View
+        style={[
+          styles.bottomCta,
+          { paddingBottom: Math.max(insets.bottom, 16) },
+          makeSectionStyle(sectionAnims[2]),
+        ]}
+      >
         <TouchableOpacity
           style={[
             styles.surpriseButton,
@@ -343,7 +356,7 @@ export default function InspirationDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   heroContainer: {
     overflow: 'hidden',
@@ -366,13 +379,11 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   heroTextContainer: {},
-  heroEmoji: {
-    fontSize: 40,
-    marginBottom: 8,
-  },
   heroTitle: {
+    fontFamily: fontFamilies.display,
     fontSize: 34,
-    fontWeight: '700',
+    lineHeight: 40,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#fff',
     marginBottom: 6,
   },
@@ -513,6 +524,6 @@ const styles = StyleSheet.create({
   ctaSubtext: {
     marginTop: 10,
     fontSize: 13,
-    color: '#94a3b8',
+    color: colors.surface[600],
   },
 });

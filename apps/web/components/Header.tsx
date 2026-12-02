@@ -19,6 +19,7 @@ export function Header() {
   const { user, loading: authLoading } = useUser();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -43,15 +44,52 @@ export function Header() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMobileMenuOpen(false);
-      toggleRef.current?.focus();
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key === "Tab") {
+        const menuItems = Array.from(
+          menuRef.current?.querySelectorAll?.<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        );
+        const focusables = [
+          ...(toggleRef.current ? [toggleRef.current] : []),
+          ...menuItems,
+        ];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (!active || active === first || !focusables.includes(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !focusables.includes(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    const onMouseDown = (event: MouseEvent) => {
+      if (
+        navRef.current &&
+        event.target instanceof Node &&
+        !navRef.current.contains(event.target)
+      ) {
+        setMobileMenuOpen(false);
+      }
     };
     document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onMouseDown);
     menuRef.current?.querySelector?.("a")?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onMouseDown);
     };
   }, [mobileMenuOpen]);
 
@@ -60,6 +98,7 @@ export function Header() {
   return (
     <header>
       <nav
+        ref={navRef}
         aria-label="Main"
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           isScrolled
@@ -71,12 +110,12 @@ export function Header() {
           <div className="flex items-center justify-between h-16 lg:h-20">
             <Logo size="md" variant="dark" />
 
-            <div className="hidden lg:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
               {NAV_ITEMS.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all"
+                  className="px-3 xl:px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all whitespace-nowrap"
                 >
                   {item.label}
                 </Link>
@@ -87,7 +126,7 @@ export function Header() {
               {!authLoading && user ? (
                 <Link
                   href="/dashboard"
-                  className="hidden md:inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                  className="hidden md:inline-flex min-h-11 items-center rounded-full px-3 xl:px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
                 >
                   My trips
                 </Link>
@@ -95,13 +134,13 @@ export function Header() {
                 <>
                   <Link
                     href="/auth/login"
-                    className="hidden md:inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                    className="hidden md:inline-flex min-h-11 items-center rounded-full px-3 xl:px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
                   >
                     Sign in
                   </Link>
                   <Link
                     href="/dashboard"
-                    className="hidden lg:inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                    className="hidden lg:inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
                   >
                     My trips
                   </Link>
@@ -109,7 +148,7 @@ export function Header() {
               )}
               <Link
                 href="/create"
-                className="inline-flex min-h-11 items-center gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary-600 hover:to-amber-600 text-white px-3.5 sm:px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
+                className="inline-flex min-h-11 items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-3.5 sm:px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-primary-900/20 hover:shadow-primary-900/30 transition-all hover:-translate-y-0.5 whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
                 <span className="sm:hidden">Plan</span>
@@ -137,7 +176,7 @@ export function Header() {
             <div
               id="mobile-nav"
               ref={menuRef}
-              className="lg:hidden pb-4 border-t border-slate-200"
+              className="lg:hidden pb-4 border-t border-slate-200 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
             >
               <div className="flex flex-col gap-1 pt-2">
                 {NAV_ITEMS.map((item) => (
@@ -169,7 +208,7 @@ export function Header() {
                 <Link
                   href="/create"
                   onClick={closeMenu}
-                  className="mx-4 mt-2 inline-flex min-h-11 items-center justify-center gap-2 bg-gradient-to-r from-primary to-amber-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-primary/25"
+                  className="mx-4 mt-2 inline-flex min-h-11 items-center justify-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-lg shadow-primary-900/20"
                 >
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
                   Plan My Trip

@@ -104,6 +104,12 @@ export function DashboardTripList({
                   : "You don't have any past trips yet."
             }
             showCTA={filter === "upcoming"}
+            ctaLabel="Plan a new trip"
+            showQuickStart={false}
+            secondaryAction={{
+              label: "Show all trips",
+              href: `/dashboard?filter=all&sort=${encodeURIComponent(sort)}`,
+            }}
           />
         ) : (
           <TripCardPages

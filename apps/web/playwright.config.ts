@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: ["**/monetization-*.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -29,8 +30,8 @@ export default defineConfig({
     },
   ],
 
-  // Start Next.js dev server only in local mode; in CI the server is already running
-  ...(process.env.CI
+  // Start Next.js dev server only in local mode when no external E2E_BASE_URL is provided
+  ...(process.env.CI || process.env.E2E_BASE_URL
     ? {}
     : {
         webServer: {

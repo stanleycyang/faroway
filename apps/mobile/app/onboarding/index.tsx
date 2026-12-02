@@ -15,6 +15,7 @@ import { useUserStore } from '../../stores/userStore';
 import { Button } from '../../components/ui/Button';
 import { VenuePhotoCredit } from '../../components/VenuePhotoCredit';
 import { firstRunDestinations } from '../../lib/firstRunDestinations';
+import { fontFamilies, fontWeightForPlatform } from '../../constants/theme';
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -50,7 +51,7 @@ export default function OnboardingScreen() {
         >
           <Ionicons name="arrow-back" size={24} color="#143D46" />
         </TouchableOpacity>
-        <Text style={styles.wordmark}>faroway</Text>
+        <Text style={styles.wordmark}>Faroway</Text>
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text accessibilityRole="header" style={styles.title}>
@@ -112,9 +113,23 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   back: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
-  wordmark: { fontSize: 22, fontWeight: '800', color: '#143D46', letterSpacing: -0.5 },
+  wordmark: {
+    fontFamily: fontFamilies.display,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: fontWeightForPlatform('700'),
+    color: '#143D46',
+    letterSpacing: -0.5,
+  },
   content: { padding: 24, paddingTop: 12, paddingBottom: 32 },
-  title: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#143D46', letterSpacing: -0.8 },
+  title: {
+    fontFamily: fontFamilies.display,
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: fontWeightForPlatform('700'),
+    color: '#143D46',
+    letterSpacing: -0.8,
+  },
   description: { fontSize: 17, lineHeight: 25, color: '#475D61', marginTop: 12, marginBottom: 24 },
   collectionTitle: {
     fontSize: 16,
@@ -129,7 +144,13 @@ const styles = StyleSheet.create({
   stackedDestination: { flexDirection: 'column', alignItems: 'stretch' },
   stackedPhoto: { width: '100%', height: 150 },
   destinationCopy: { flex: 1, minWidth: 0 },
-  destinationName: { fontSize: 21, fontWeight: '700', color: '#143D46' },
+  destinationName: {
+    fontFamily: fontFamilies.display,
+    fontSize: 21,
+    lineHeight: 27,
+    fontWeight: fontWeightForPlatform('700'),
+    color: '#143D46',
+  },
   country: { fontSize: 13, color: '#475D61', marginTop: 4 },
   detail: { fontSize: 14, lineHeight: 20, color: '#475D61', marginTop: 8 },
   note: { fontSize: 13, lineHeight: 20, textAlign: 'center', color: '#475D61' },

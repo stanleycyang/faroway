@@ -28,7 +28,7 @@ import { useTripStore, Trip, TripInput } from '../../stores/tripStore';
 import { useUserStore } from '../../stores/userStore';
 import { usePromptStore } from '../../stores/promptStore';
 import { useAuthContext } from '../../components/AuthProvider';
-import { popularDestinations } from '@faroway/constants';
+import { normalizeBudgetTier, popularDestinations } from '@faroway/constants';
 import { colors } from '../../constants/theme';
 import {
   useStreamingItinerary,
@@ -40,7 +40,7 @@ import {
   type SeededItineraryOutline,
 } from '../../lib/itineraryPreview';
 import { validatePreviewBlocks } from '../../lib/json-render/validate-preview';
-import { registry } from '../../lib/json-render/registry';
+import { registry, StreamingTripContext } from '../../lib/json-render/registry';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
 
@@ -93,7 +93,13 @@ function convertStreamingDataToTrip(
   };
 }
 
-function JsonRenderRenderer({ blocks }: { blocks: StreamingBlock[] }) {
+function JsonRenderRenderer({
+  blocks,
+  tripId,
+}: {
+  blocks: StreamingBlock[];
+  tripId?: string | null;
+}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReduceMotion();
   const prevLengthRef = useRef(0);
@@ -113,7 +119,7 @@ function JsonRenderRenderer({ blocks }: { blocks: StreamingBlock[] }) {
 
   if (blocks.length === 0) return null;
 
-  return (
+  const content = (
     <Animated.View style={{ opacity: fadeAnim }}>
       {blocks.map((comp, index) => {
         if (!comp || !comp.type) return null;
@@ -125,6 +131,16 @@ function JsonRenderRenderer({ blocks }: { blocks: StreamingBlock[] }) {
       })}
     </Animated.View>
   );
+
+  if (StreamingTripContext) {
+    return (
+      <StreamingTripContext.Provider value={tripId ?? undefined}>
+        {content}
+      </StreamingTripContext.Provider>
+    );
+  }
+
+  return content;
 }
 
 // Pulsing dot for streaming indicator
@@ -553,9 +569,10 @@ function GenerationSession() {
             travelerType: draftInput.travelerType || 'couple',
             originCity: draftInput.originCity,
             originAirport: draftInput.originAirport,
+            flightConsent: draftInput.flightConsent,
             requirements: readTravelerRequirements(draftInput.requirements) ?? undefined,
             vibes: draftInput.vibes || [],
-            budget: draftInput.budget ?? savedProfileBudget,
+            budget: normalizeBudgetTier(draftInput?.budget ?? savedProfileBudget) ?? 'moderate',
           }
         : undefined,
     [canGenerate, draftInput, savedProfileBudget]
@@ -873,7 +890,7 @@ function GenerationSession() {
                   );
                 })}
               </View>
-              <JsonRenderRenderer blocks={preview.blocks} />
+              <JsonRenderRenderer blocks={preview.blocks} tripId={streaming.tripId} />
             </View>
           )}
         </SafeAreaView>
@@ -890,7 +907,7 @@ function GenerationSession() {
             accessibilityLabel="View your generated trip"
           >
             <LinearGradient
-              colors={[colors.primary[500], colors.primary[700]]}
+              colors={[colors.action.primary, colors.primary[800]]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.viewButtonGradient}
@@ -910,12 +927,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#050505',
+    backgroundColor: '#143D46',
   },
   loadingGuardText: {
     marginTop: 14,
     fontSize: 15,
-    color: colors.neutral[400],
+    color: 'rgba(255,255,255,0.85)',
   },
   container: { flex: 1, backgroundColor: '#143D46' },
   bgImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
@@ -1001,12 +1018,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
-  hotelPreviewLabel: { fontSize: 13, color: '#F59E0B', fontWeight: '700' },
+  hotelPreviewLabel: { fontSize: 13, color: '#FDE68A', fontWeight: '700' },
   hotelPreviewContent: { padding: 16 },
   hotelPreviewInfo: {},
   hotelPreviewName: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 6 },
   hotelPreviewRating: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  hotelPreviewStars: { fontSize: 14, color: '#F59E0B', marginRight: 8 },
+  hotelPreviewStars: { fontSize: 14, color: '#FDE68A', marginRight: 8 },
   hotelPreviewScore: {
     fontSize: 14,
     color: '#fff',
@@ -1016,8 +1033,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     fontWeight: '600',
   },
-  hotelPreviewPrice: { fontSize: 22, fontWeight: '800', color: colors.primary[400] },
-  hotelPreviewPriceUnit: { fontSize: 14, fontWeight: '500', color: 'rgba(255,255,255,0.6)' },
+  hotelPreviewPrice: { fontSize: 22, fontWeight: '800', color: colors.primary[200] },
+  hotelPreviewPriceUnit: { fontSize: 14, fontWeight: '500', color: 'rgba(255,255,255,0.82)' },
 
   // Fun fact
   funFact: {
@@ -1027,7 +1044,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 8,
   },
-  funFactLabel: { fontSize: 12, color: colors.primary[400], fontWeight: '700', marginBottom: 6 },
+  funFactLabel: { fontSize: 12, color: colors.primary[200], fontWeight: '700', marginBottom: 6 },
   funFactText: { fontSize: 14, color: 'rgba(255,255,255,0.85)', lineHeight: 20 },
 
   // Seeded outline
@@ -1045,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   seededOutlineKicker: {
     fontSize: 12,
-    color: colors.primary[300],
+    color: colors.primary[200],
     fontWeight: '800',
     textTransform: 'uppercase',
     marginBottom: 4,
@@ -1142,7 +1159,6 @@ const styles = StyleSheet.create({
     padding: 24,
     marginTop: 20,
   },
-  errorEmoji: { fontSize: 48, marginBottom: 12 },
   errorTitle: { fontSize: 20, fontWeight: '700', color: '#fff', marginBottom: 8 },
   errorMessage: {
     fontSize: 14,
@@ -1162,7 +1178,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorButtonPrimary: {
-    backgroundColor: colors.primary[600],
+    backgroundColor: colors.action.primary,
   },
   errorButtonText: { color: '#fff', fontWeight: '600', fontSize: 16 },
 
