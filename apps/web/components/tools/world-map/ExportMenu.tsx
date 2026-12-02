@@ -42,6 +42,7 @@ function ExportSession({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(false);
   const busyRef = useRef(false);
@@ -90,13 +91,24 @@ function ExportSession({
   }
 
   useEffect(() => {
+    if (!open) return;
     function onClick(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
-    if (open) document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   function downloadJson() {
@@ -167,14 +179,15 @@ function ExportSession({
   }
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative ml-auto sm:ml-0" ref={menuRef}>
       <button
+        ref={triggerRef}
         type="button"
         aria-label="Share and export"
         aria-expanded={open}
         aria-controls={open ? "world-map-export-menu" : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 bg-[#143D46] text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#0E2C33] transition-colors shadow-sm"
+        className="inline-flex min-h-11 items-center gap-2 bg-[#143D46] text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#0E2C33] transition-colors shadow-sm"
       >
         <Download className="w-4 h-4" aria-hidden="true" />
         Share & Export
@@ -183,7 +196,7 @@ function ExportSession({
       {open && (
         <div
           id="world-map-export-menu"
-          className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl ring-1 ring-slate-200/70 overflow-hidden z-40 animate-fade-in"
+          className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-xl ring-1 ring-slate-200/70 overflow-hidden z-40 animate-fade-in"
         >
           {error && (
             <p
@@ -220,7 +233,7 @@ function ExportSession({
           <AspectButton
             label="Landscape"
             hint="Best for X / blog headers"
-            icon={<ImageIcon className="w-4 h-4" />}
+            icon={<ImageIcon className="w-4 h-4" aria-hidden="true" />}
             busy={busy === "png-landscape"}
             disabled={busy !== null || !profile}
             onClick={() => downloadPng("landscape")}
@@ -228,7 +241,7 @@ function ExportSession({
           <AspectButton
             label="Square"
             hint="Instagram feed"
-            icon={<Square className="w-4 h-4" />}
+            icon={<Square className="w-4 h-4" aria-hidden="true" />}
             busy={busy === "png-square"}
             disabled={busy !== null || !profile}
             onClick={() => downloadPng("square")}
@@ -236,7 +249,7 @@ function ExportSession({
           <AspectButton
             label="Story (9:16)"
             hint="Instagram / TikTok stories"
-            icon={<Smartphone className="w-4 h-4" />}
+            icon={<Smartphone className="w-4 h-4" aria-hidden="true" />}
             busy={busy === "png-story"}
             disabled={busy !== null || !profile}
             onClick={() => downloadPng("story")}
@@ -249,14 +262,14 @@ function ExportSession({
             disabled={busy !== null || !profile}
             className="w-full flex items-start gap-3 text-left px-4 py-3 hover:bg-slate-50 transition-colors"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
-              <Download className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center flex-shrink-0">
+              <Download className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
               <div className="text-sm font-semibold text-slate-900">
                 Download backup
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-600">
                 Full JSON with photos
               </div>
             </div>
@@ -271,14 +284,14 @@ function ExportSession({
             }}
             className="w-full flex items-start gap-3 text-left px-4 py-3 hover:bg-slate-50 transition-colors"
           >
-            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-              <Upload className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0">
+              <Upload className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
               <div className="text-sm font-semibold text-slate-900">
                 Restore from backup
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-600">
                 Merge or replace from JSON
               </div>
             </div>

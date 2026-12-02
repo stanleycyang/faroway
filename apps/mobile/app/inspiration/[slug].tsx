@@ -16,7 +16,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getInspirationBySlug, popularDestinations } from '@faroway/constants';
-import { colors, borderRadius, shadows, fontFamilies } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
@@ -208,7 +215,7 @@ export default function InspirationDetailScreen() {
           useNativeDriver: USE_NATIVE_DRIVER,
         })}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 136 + insets.bottom }}
       >
         {/* Hero Section */}
         <View style={[styles.heroContainer, { height: heroHeight }]}>
@@ -349,7 +356,7 @@ export default function InspirationDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   heroContainer: {
     overflow: 'hidden',
@@ -375,7 +382,8 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: fontFamilies.display,
     fontSize: 34,
-    fontWeight: '700',
+    lineHeight: 40,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#fff',
     marginBottom: 6,
   },

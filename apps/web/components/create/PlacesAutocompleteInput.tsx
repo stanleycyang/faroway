@@ -280,6 +280,7 @@ export function PlacesAutocompleteInput({
           ref={inputRef}
           type="text"
           inputMode="search"
+          enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="words"

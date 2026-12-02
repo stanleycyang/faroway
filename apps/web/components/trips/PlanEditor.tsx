@@ -74,10 +74,14 @@ export function PlanEditor({
         cache: "no-store",
         signal: AbortSignal.timeout(15_000),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       if (!mounted.current || sequence !== readSequence.current) return null;
-      if (!response.ok)
-        throw new Error(data.error || "Could not load plan editing.");
+      if (!response.ok || !data)
+        throw new Error(
+          typeof data?.error === "string"
+            ? data.error
+            : "Could not load plan editing.",
+        );
       const verified = PlanRead.safeParse(data);
       if (!verified.success)
         throw new Error(
@@ -170,7 +174,7 @@ export function PlanEditor({
         body: JSON.stringify(command),
         signal: AbortSignal.timeout(20_000),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       if (!mounted.current) return;
       const receipt = PlanSaveReceipt.safeParse(data);
       if (
@@ -253,11 +257,12 @@ export function PlanEditor({
       )}
       {message && !pending && (
         <button
+          type="button"
           disabled={busy}
           onClick={() => void checkSaved()}
-          className="min-h-11 mt-2 font-medium underline"
+          className="min-h-11 mt-2 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Refresh saved plan
+          {busy ? "Refreshing…" : "Refresh saved plan"}
         </button>
       )}
       {unreadableRetry && (
@@ -273,7 +278,7 @@ export function PlanEditor({
           <button
             type="button"
             disabled={busy}
-            className="min-h-11 mt-2 font-medium underline"
+            className="min-h-11 mt-2 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => {
               if (removeLocalRetry(storageKey)) {
                 setUnreadableRetry(false);
@@ -299,20 +304,23 @@ export function PlanEditor({
           </p>
           <div className="mt-2 flex flex-wrap gap-4">
             <button
+              type="button"
               disabled={busy}
               onClick={() => void checkSaved()}
-              className="min-h-11 font-medium underline"
+              className="min-h-11 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Check saved plan
+              {busy ? "Checking…" : "Check saved plan"}
             </button>
             <button
+              type="button"
               disabled={busy || !plan?.editable}
               onClick={() => void save(pending)}
-              className="min-h-11 font-medium underline"
+              className="min-h-11 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Retry saved change
+              {busy ? "Retrying…" : "Retry saved change"}
             </button>
             <button
+              type="button"
               disabled={busy}
               onClick={() => {
                 if (!removeLocalRetry(storageKey)) {
@@ -327,7 +335,7 @@ export function PlanEditor({
                   "Pending retry discarded from this browser. Any change already saved remains; refresh the plan to check it.",
                 );
               }}
-              className="min-h-11 font-medium underline"
+              className="min-h-11 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Discard pending change
             </button>
@@ -358,10 +366,11 @@ export function PlanEditor({
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() =>
                     void save(command(item.locked ? "unlock" : "lock", item.id))
                   }
-                  className="min-h-11 shrink-0 px-2 text-sm font-semibold text-primary-700 hover:text-primary-800"
+                  className="min-h-11 shrink-0 px-2 text-sm font-semibold text-primary-700 hover:text-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label={`${item.locked ? "Unlock" : "Lock"} ${item.name}`}
                 >
                   {item.locked ? "Unlock" : "Lock"}
@@ -384,7 +393,7 @@ export function PlanEditor({
                     setFirst(e.target.value);
                     setReviewing(false);
                   }}
-                  className="mt-1 w-full rounded-xl border p-3"
+                  className="mt-1 w-full rounded-xl border bg-white p-3 text-base sm:text-sm"
                 >
                   <option value="">Choose an activity</option>
                   {plan.items
@@ -404,7 +413,7 @@ export function PlanEditor({
                     setSecond(e.target.value);
                     setReviewing(false);
                   }}
-                  className="mt-1 w-full rounded-xl border p-3"
+                  className="mt-1 w-full rounded-xl border bg-white p-3 text-base sm:text-sm"
                 >
                   <option value="">Choose an activity</option>
                   {plan.items
@@ -417,9 +426,10 @@ export function PlanEditor({
                 </select>
               </label>
               <button
+                type="button"
                 disabled={!a || !b}
                 onClick={() => setReviewing(true)}
-                className="min-h-11 rounded-full bg-primary-700 px-5 py-2 font-semibold text-white hover:bg-primary-800 disabled:opacity-40 sm:col-span-2"
+                className="min-h-11 rounded-full bg-primary-700 px-5 py-2 font-semibold text-white hover:bg-primary-800 disabled:opacity-40 disabled:cursor-not-allowed sm:col-span-2"
               >
                 Review swap
               </button>
@@ -442,14 +452,16 @@ export function PlanEditor({
               </p>
               <div className="mt-3 flex gap-4">
                 <button
+                  type="button"
                   onClick={() => void save(command("swap", a.id, b.id))}
-                  className="min-h-11 font-semibold text-primary-700 hover:text-primary-800"
+                  className="min-h-11 font-semibold text-primary-700 hover:text-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Confirm swap
+                  {busy ? "Saving…" : "Confirm swap"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setReviewing(false)}
-                  className="min-h-11 underline"
+                  className="min-h-11 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Keep current plan
                 </button>

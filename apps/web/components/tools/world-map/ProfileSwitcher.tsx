@@ -16,28 +16,42 @@ export function ProfileSwitcher() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const active = profiles.find((p) => p.id === activeId);
 
   useEffect(() => {
+    if (!open) return;
     function onClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node))
         setOpen(false);
     }
-    if (open) document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, [open]);
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (editingId) return;
+      e.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, editingId]);
 
   if (!active) return null;
 
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls={open ? "world-map-profile-menu" : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 bg-white ring-1 ring-slate-200 hover:ring-slate-300 text-slate-700 px-3 py-2 rounded-full text-sm font-semibold transition-all"
+        className="inline-flex min-h-11 items-center gap-2 bg-white ring-1 ring-slate-200 hover:ring-slate-300 text-slate-700 px-3.5 py-2 rounded-full text-sm font-semibold transition-all"
       >
         <Globe2
           className="w-4 h-4 text-[#143D46] shrink-0"
@@ -53,7 +67,7 @@ export function ProfileSwitcher() {
       {open && (
         <div
           id="world-map-profile-menu"
-          className="absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl shadow-xl ring-1 ring-slate-200/70 overflow-hidden z-40 animate-fade-in"
+          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[min(16rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-xl ring-1 ring-slate-200/70 overflow-hidden z-40 animate-fade-in"
         >
           <div className="px-4 py-2 text-[10px] uppercase tracking-wider text-slate-600 font-semibold">
             Profiles
@@ -64,12 +78,12 @@ export function ProfileSwitcher() {
             return (
               <div
                 key={p.id}
-                className={`flex items-center gap-2 px-3 py-2 ${
+                className={`flex items-center gap-1 px-3 py-1 ${
                   isActive ? "bg-primary-50" : "hover:bg-slate-50"
                 } transition-colors`}
               >
                 {isEditing ? (
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-1 min-w-0 py-1">
                     <Globe2
                       className="w-4 h-4 text-[#143D46] shrink-0"
                       aria-hidden="true"
@@ -88,9 +102,12 @@ export function ProfileSwitcher() {
                           renameProfile(p.id, editName);
                           setEditingId(null);
                         }
-                        if (e.key === "Escape") setEditingId(null);
+                        if (e.key === "Escape") {
+                          e.stopPropagation();
+                          setEditingId(null);
+                        }
                       }}
-                      className="flex-1 min-w-0 text-sm bg-white ring-1 ring-primary-700/40 rounded px-2 py-0.5"
+                      className="flex-1 min-w-0 text-base sm:text-sm bg-white ring-1 ring-primary-700/40 rounded px-2 py-1"
                     />
                   </div>
                 ) : (
@@ -101,7 +118,7 @@ export function ProfileSwitcher() {
                       switchProfile(p.id);
                       setOpen(false);
                     }}
-                    className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                    className="flex min-h-11 items-center gap-2 flex-1 min-w-0 text-left"
                   >
                     <Globe2
                       className="w-4 h-4 text-[#143D46] shrink-0"
@@ -127,7 +144,7 @@ export function ProfileSwitcher() {
                       setEditName(p.name);
                     }
                   }}
-                  className="w-7 h-7 rounded-lg hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+                  className="w-11 h-11 rounded-lg hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center flex-shrink-0 disabled:opacity-40"
                 >
                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -145,7 +162,7 @@ export function ProfileSwitcher() {
                         deleteProfile(p.id);
                       }
                     }}
-                    className="w-7 h-7 rounded-lg hover:bg-red-50 text-slate-600 hover:text-red-700 flex items-center justify-center flex-shrink-0"
+                    className="w-11 h-11 rounded-lg hover:bg-red-50 text-slate-600 hover:text-red-700 flex items-center justify-center flex-shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -163,7 +180,7 @@ export function ProfileSwitcher() {
                 setOpen(false);
               }
             }}
-            className="w-full flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 text-sm font-semibold text-primary-700 transition-colors"
+            className="w-full min-h-11 flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 text-sm font-semibold text-primary-700 transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" /> New profile
           </button>

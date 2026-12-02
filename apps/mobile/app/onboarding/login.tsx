@@ -1,6 +1,6 @@
 import { emailLoginEnabled } from '../../lib/testLogin';
 import { TestEmailLogin } from '../../components/TestEmailLogin';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
   KeyboardAvoidingView,
@@ -21,15 +21,24 @@ import { useUserStore } from '../../stores/userStore';
 import { isRequestCanceled } from '../../lib/authProviders';
 import { openSafeHttpsUrl } from '../../lib/openExternalUrl';
 import { WEB_BASE_URL } from '../../constants/api';
-import { colors, borderRadius } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 
 export default function LoginScreen() {
   const router = useRouter();
   const { setOnboardingComplete } = useUserStore();
   const { signInWithGoogle, signInWithApple } = useAuthContext();
   const [isLoading, setIsLoading] = useState(false);
+  const authLockRef = useRef(false);
 
   const handleGoogleLogin = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setIsLoading(true);
     try {
       await signInWithGoogle();
@@ -41,11 +50,14 @@ export default function LoginScreen() {
         Alert.alert('Sign In Failed', msg);
       }
     } finally {
+      authLockRef.current = false;
       setIsLoading(false);
     }
   };
 
   const handleAppleLogin = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setIsLoading(true);
     try {
       await signInWithApple();
@@ -57,6 +69,7 @@ export default function LoginScreen() {
         Alert.alert('Sign In Failed', e.message || 'Please try again');
       }
     } finally {
+      authLockRef.current = false;
       setIsLoading(false);
     }
   };
@@ -149,9 +162,11 @@ export default function LoginScreen() {
 
           {/* Skip */}
           <TouchableOpacity
-            style={styles.skipButton}
+            style={[styles.skipButton, isLoading && styles.skipButtonDisabled]}
             onPress={handleSkipLogin}
+            disabled={isLoading}
             accessibilityRole="button"
+            accessibilityState={{ disabled: isLoading }}
             accessibilityLabel="Skip for now"
           >
             <Text style={styles.skipText}>Skip for now</Text>
@@ -185,7 +200,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     paddingHorizontal: 16,
@@ -209,8 +224,10 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   title: {
+    fontFamily: fontFamilies.display,
     fontSize: 32,
-    fontWeight: '700',
+    lineHeight: 38,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#182B31',
     marginBottom: 12,
   },
@@ -230,7 +247,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: borderRadius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: travel.line,
     gap: 12,
   },
   appleButton: {
@@ -249,6 +266,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 24,
     marginTop: 16,
+  },
+  skipButtonDisabled: {
+    opacity: 0.45,
   },
   skipText: {
     fontSize: 14,

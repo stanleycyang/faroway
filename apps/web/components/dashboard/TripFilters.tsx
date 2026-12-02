@@ -104,7 +104,7 @@ export function TripFilters({
           id="trip-sort"
           value={currentSort}
           onChange={(e) => updateParams("sort", e.target.value)}
-          className="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:border-primary-700"
+          className="flex-1 sm:flex-none px-3 py-2.5 min-h-[44px] bg-white border border-gray-200 rounded-lg text-base sm:text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:border-primary-700"
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>

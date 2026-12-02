@@ -229,6 +229,7 @@ export function DreamTripPromptBar({
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<DestinationSuggestion[]>([]);
+  const [hasSearchedSuggestions, setHasSearchedSuggestions] = useState(false);
 
   const [showMemoryEditor, setShowMemoryEditor] = useState(false);
   const [memorySavedNotice, setMemorySavedNotice] = useState<string | null>(
@@ -387,6 +388,7 @@ export function DreamTripPromptBar({
 
       if (!mounted.current) return;
       setSuggestions(results);
+      setHasSearchedSuggestions(true);
     } finally {
       suggestLock.current = false;
       if (mounted.current) setIsSuggesting(false);
@@ -489,9 +491,14 @@ export function DreamTripPromptBar({
         <input
           id="dream-trip-prompt-input"
           type="text"
+          enterKeyHint="send"
           maxLength={600}
           disabled={disabled || isParsing}
           value={promptText}
+          aria-invalid={Boolean(parseFeedback) || undefined}
+          aria-describedby={
+            parseFeedback ? "dream-trip-parse-feedback" : undefined
+          }
           onChange={(e) => {
             setPromptText(e.target.value);
             if (parseFeedback) setParseFeedback(null);
@@ -503,7 +510,7 @@ export function DreamTripPromptBar({
             }
           }}
           placeholder="e.g., 5 days in Kyoto in October for our anniversary, foodie, vegetarian, relaxed mornings"
-          className="min-h-11 flex-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+          className="min-h-11 flex-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-base sm:text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
         />
         <button
           type="button"
@@ -527,7 +534,7 @@ export function DreamTripPromptBar({
               setPromptText(example);
               void runPromptParse(example);
             }}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1 text-left text-xs text-slate-600 transition-colors hover:border-primary-700/50 hover:text-slate-900"
+            className="min-h-11 sm:min-h-9 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-left text-xs text-slate-600 transition-colors hover:border-primary-700/50 hover:text-slate-900 disabled:opacity-50"
           >
             {example}
           </button>
@@ -535,7 +542,11 @@ export function DreamTripPromptBar({
       </div>
 
       {parseFeedback && (
-        <p role="status" className="mt-2.5 text-xs font-medium text-amber-700">
+        <p
+          id="dream-trip-parse-feedback"
+          role="status"
+          className="mt-2.5 text-xs font-medium text-amber-700"
+        >
           {parseFeedback}
         </p>
       )}
@@ -565,7 +576,7 @@ export function DreamTripPromptBar({
               <button
                 type="button"
                 onClick={onUndo}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
               >
                 <Undo2 className="h-3 w-3" aria-hidden="true" />
                 Undo
@@ -598,9 +609,9 @@ export function DreamTripPromptBar({
               type="button"
               aria-label="Close destination suggester"
               onClick={() => setShowDecide(false)}
-              className="rounded-full p-1 text-slate-600 hover:bg-gray-100 hover:text-slate-900"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-gray-100 hover:text-slate-900"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -613,8 +624,13 @@ export function DreamTripPromptBar({
                 <input
                   id="decide-query-input"
                   type="text"
+                  enterKeyHint="send"
                   maxLength={400}
                   value={decideQuery}
+                  aria-invalid={Boolean(suggestError) || undefined}
+                  aria-describedby={
+                    suggestError ? "decide-query-error" : undefined
+                  }
                   onChange={(e) => {
                     setDecideQuery(e.target.value);
                     if (suggestError) setSuggestError(null);
@@ -626,13 +642,13 @@ export function DreamTripPromptBar({
                     }
                   }}
                   placeholder="e.g., Warm coastal town with great food, walkable, under 8h from NYC"
-                  className="min-h-10 flex-1 rounded-xl border border-gray-200 bg-slate-50/50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:bg-white focus:ring-2 focus:ring-primary-700/20"
+                  className="min-h-11 flex-1 rounded-xl border border-gray-200 bg-slate-50/50 px-3.5 py-2 text-base sm:text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:bg-white focus:ring-2 focus:ring-primary-700/20"
                 />
                 <button
                   type="button"
                   disabled={disabled || isSuggesting}
                   onClick={() => void runDestinationSuggest()}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800 disabled:opacity-50"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800 disabled:opacity-50"
                 >
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   {isSuggesting ? "Matching…" : "Suggest 3 places"}
@@ -654,7 +670,7 @@ export function DreamTripPromptBar({
                 value={decideOrigin}
                 onChange={(e) => setDecideOrigin(e.target.value)}
                 placeholder="e.g., SFO, NYC, London"
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700"
+                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
               />
             </div>
 
@@ -669,7 +685,7 @@ export function DreamTripPromptBar({
                 id="decide-month"
                 value={decideMonth}
                 onChange={(e) => setDecideMonth(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-primary-700"
+                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
               >
                 <option value="">Any month</option>
                 {MONTH_OPTIONS.filter(Boolean).map((m) => (
@@ -693,7 +709,7 @@ export function DreamTripPromptBar({
                 onChange={(e) =>
                   setDecideBudget(e.target.value as BudgetTier | "")
                 }
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-primary-700"
+                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
               >
                 <option value="">Any budget tier</option>
                 {BUDGET_TIERS.map((tier) => (
@@ -715,7 +731,7 @@ export function DreamTripPromptBar({
                   setDecideQuery(idea);
                   void runDestinationSuggest(idea);
                 }}
-                className="rounded-full border border-gray-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-primary-700/50 hover:text-slate-900"
+                className="min-h-11 sm:min-h-9 rounded-full border border-gray-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:border-primary-700/50 hover:text-slate-900 disabled:opacity-50"
               >
                 {idea}
               </button>
@@ -724,12 +740,39 @@ export function DreamTripPromptBar({
 
           {suggestError && (
             <p
-              role="status"
+              id="decide-query-error"
+              role="alert"
               className="mt-2 text-xs font-medium text-amber-700"
             >
               {suggestError}
             </p>
           )}
+
+          {hasSearchedSuggestions &&
+            !isSuggesting &&
+            !suggestError &&
+            suggestions.length === 0 && (
+              <div
+                role="status"
+                className="mt-4 rounded-xl border border-gray-200 bg-slate-50 p-4 text-center"
+              >
+                <p className="text-xs font-medium text-slate-700">
+                  No matching destinations found for those filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDecideOrigin("");
+                    setDecideMonth("");
+                    setDecideBudget("");
+                    setHasSearchedSuggestions(false);
+                  }}
+                  className="mt-2 inline-flex min-h-11 sm:min-h-9 items-center rounded-full border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-gray-50"
+                >
+                  Clear filters and try again
+                </button>
+              </div>
+            )}
 
           {suggestions.length > 0 && (
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -858,7 +901,7 @@ export function DreamTripPromptBar({
               type="button"
               disabled={disabled}
               onClick={handleSaveCurrentClick}
-              className="font-semibold text-primary-700 underline underline-offset-4 hover:text-primary-800"
+              className="min-h-11 sm:min-h-9 font-semibold text-primary-700 underline underline-offset-4 hover:text-primary-800"
             >
               Save current as defaults
             </button>
@@ -874,7 +917,7 @@ export function DreamTripPromptBar({
                 });
                 setMemorySavedNotice(null);
               }}
-              className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-gray-300"
+              className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:border-gray-300"
             >
               {memoryHasValues ? "Edit defaults" : "Set defaults"}
               {showMemoryEditor ? (
@@ -888,7 +931,7 @@ export function DreamTripPromptBar({
                 type="button"
                 disabled={disabled}
                 onClick={handleClearMemoryClick}
-                className="text-xs font-medium text-slate-600 hover:text-red-700"
+                className="min-h-11 sm:min-h-9 px-1 text-xs font-medium text-slate-600 hover:text-red-700"
               >
                 Clear
               </button>
@@ -916,7 +959,7 @@ export function DreamTripPromptBar({
               return (
                 <div
                   key={suggestion.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-primary-700/30 bg-primary-50/70 px-2.5 py-1 text-[11px] text-primary-900"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary-700/30 bg-primary-50/70 pl-3 pr-1.5 py-1 text-[11px] text-primary-900"
                 >
                   <span title={suggestion.reason}>{suggestionLabel}</span>
                   <button
@@ -927,7 +970,7 @@ export function DreamTripPromptBar({
                         `Added "${suggestionLabel}" to your defaults.`,
                       );
                     }}
-                    className="rounded-full bg-primary-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-primary-800"
+                    className="min-h-11 sm:min-h-9 rounded-full bg-primary-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-primary-800"
                   >
                     Save
                   </button>
@@ -935,9 +978,9 @@ export function DreamTripPromptBar({
                     type="button"
                     aria-label={`Dismiss ${suggestionLabel}`}
                     onClick={() => onDismissLearnedSuggestion(suggestion.id)}
-                    className="text-primary-700 hover:text-primary-950"
+                    className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-primary-700 hover:bg-primary-100 hover:text-primary-950"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               );
@@ -973,10 +1016,13 @@ export function DreamTripPromptBar({
                   id="memory-home-airport"
                   type="text"
                   maxLength={60}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={draftHomeAirport}
                   onChange={(e) => setDraftHomeAirport(e.target.value)}
                   placeholder="e.g., SFO, JFK, LHR"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-base sm:text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
                 />
               </div>
 
@@ -995,7 +1041,7 @@ export function DreamTripPromptBar({
                       e.target.value ? (e.target.value as BudgetTier) : null,
                     )
                   }
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-primary-700"
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
                 >
                   <option value="">No default</option>
                   {BUDGET_TIERS.map((tier) => (
@@ -1021,7 +1067,7 @@ export function DreamTripPromptBar({
                       e.target.value ? (e.target.value as TravelerPace) : null,
                     )
                   }
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-primary-700"
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-xs text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
                 >
                   <option value="">No default</option>
                   {(["relaxed", "balanced", "packed"] as const).map((pace) => (
@@ -1033,7 +1079,7 @@ export function DreamTripPromptBar({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 font-medium text-slate-700">
+            <label className="flex min-h-11 items-center gap-2 font-medium text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={draftAvoidEarly}
@@ -1066,7 +1112,7 @@ export function DreamTripPromptBar({
                               : prev,
                         )
                       }
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      className={`min-h-11 sm:min-h-9 rounded-full border px-3 py-1.5 text-[11px] font-medium ${
                         active
                           ? "border-primary-700 bg-primary-50 text-primary-800"
                           : "border-gray-200 bg-white text-slate-600 disabled:opacity-40"
@@ -1098,7 +1144,7 @@ export function DreamTripPromptBar({
                             : [...prev, diet],
                         )
                       }
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      className={`min-h-11 sm:min-h-9 rounded-full border px-3 py-1.5 text-[11px] font-medium ${
                         active
                           ? "border-primary-700 bg-primary-50 text-primary-800"
                           : "border-gray-200 bg-white text-slate-600"
@@ -1126,7 +1172,7 @@ export function DreamTripPromptBar({
                   value={draftAllergies}
                   onChange={(e) => setDraftAllergies(e.target.value)}
                   placeholder="e.g., peanuts, shellfish"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-base sm:text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
                 />
               </div>
               <div>
@@ -1143,7 +1189,7 @@ export function DreamTripPromptBar({
                   value={draftMobilityNotes}
                   onChange={(e) => setDraftMobilityNotes(e.target.value)}
                   placeholder="e.g., Stroller-friendly routes, midday rest"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700"
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-base sm:text-xs text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/25"
                 />
               </div>
             </div>
@@ -1167,7 +1213,7 @@ export function DreamTripPromptBar({
                             : [...prev, need],
                         )
                       }
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      className={`min-h-11 sm:min-h-9 rounded-full border px-3 py-1.5 text-[11px] font-medium ${
                         active
                           ? "border-primary-700 bg-primary-50 text-primary-800"
                           : "border-gray-200 bg-white text-slate-600"

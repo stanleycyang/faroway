@@ -6,7 +6,14 @@ const useOptionalSafeAreaInsets =
     : () => ({ top: 0, right: 0, bottom: 0, left: 0 });
 import { Ionicons } from '@expo/vector-icons';
 import { usePromptStore } from '../stores/promptStore';
-import { colors, borderRadius, shadows, fontFamilies, travel } from '../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../constants/theme';
 import { requestStoreReview } from '../lib/storeReview';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 
@@ -144,7 +151,8 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fontFamilies.display,
     fontSize: 26,
-    fontWeight: '700',
+    lineHeight: 32,
+    fontWeight: fontWeightForPlatform('700'),
     color: travel.ink,
     marginBottom: 8,
     textAlign: 'center',
@@ -169,7 +177,7 @@ const styles = StyleSheet.create({
   rateButtonText: {
     fontFamily: fontFamilies.sansBold,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: fontWeightForPlatform('700'),
     color: '#FFFFFF',
   },
   maybeLaterButton: {

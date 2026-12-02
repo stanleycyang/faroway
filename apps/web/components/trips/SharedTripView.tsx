@@ -586,7 +586,7 @@ export function SharedTripView({
             {/* Overview */}
             {itinerary?.overview && (
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-6">
-                <h2 className="text-lg font-bold text-gray-900 mb-3">
+                <h2 className="font-editorial text-2xl text-slate-900 mb-3">
                   Trip Overview
                 </h2>
                 <p className="text-gray-600 leading-relaxed">
@@ -606,7 +606,7 @@ export function SharedTripView({
             {/* Day-by-Day Itinerary */}
             {itinerary?.days && itinerary.days.length > 0 && (
               <div className="space-y-5">
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="font-editorial text-2xl text-slate-900">
                   Day-by-Day Itinerary
                 </h2>
                 {itinerary.days.map((day) => {
@@ -659,10 +659,10 @@ export function SharedTripView({
                               return (
                                 <div
                                   key={stop.stopKey}
-                                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white pl-3 pr-1.5 py-1 text-xs shadow-xs"
+                                  className="inline-flex max-w-full min-w-0 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200 bg-white pl-3 pr-1.5 py-1 text-xs shadow-xs"
                                 >
                                   <span
-                                    className="font-medium text-slate-800 max-w-[180px] truncate"
+                                    className="min-w-0 flex-1 font-medium text-slate-800 max-w-[120px] sm:max-w-[180px] truncate"
                                     title={stop.name}
                                   >
                                     {stop.name}
@@ -677,7 +677,7 @@ export function SharedTripView({
                                     }
                                     aria-pressed={votedUp}
                                     aria-label={`Thumbs up ${stop.name}`}
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold transition-colors ${
+                                    className={`inline-flex shrink-0 min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                                       votedUp
                                         ? "bg-[#143D46] text-white"
                                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -698,7 +698,7 @@ export function SharedTripView({
                                     }
                                     aria-pressed={votedHeart}
                                     aria-label={`Love ${stop.name}`}
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold transition-colors ${
+                                    className={`inline-flex shrink-0 min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                                       votedHeart
                                         ? "bg-primary-700 text-white"
                                         : "bg-primary-50 text-primary-800 hover:bg-primary-100"

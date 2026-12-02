@@ -927,12 +927,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#050505',
+    backgroundColor: '#143D46',
   },
   loadingGuardText: {
     marginTop: 14,
     fontSize: 15,
-    color: colors.neutral[400],
+    color: 'rgba(255,255,255,0.85)',
   },
   container: { flex: 1, backgroundColor: '#143D46' },
   bgImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
@@ -1018,12 +1018,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
-  hotelPreviewLabel: { fontSize: 13, color: '#F59E0B', fontWeight: '700' },
+  hotelPreviewLabel: { fontSize: 13, color: '#FDE68A', fontWeight: '700' },
   hotelPreviewContent: { padding: 16 },
   hotelPreviewInfo: {},
   hotelPreviewName: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 6 },
   hotelPreviewRating: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  hotelPreviewStars: { fontSize: 14, color: '#F59E0B', marginRight: 8 },
+  hotelPreviewStars: { fontSize: 14, color: '#FDE68A', marginRight: 8 },
   hotelPreviewScore: {
     fontSize: 14,
     color: '#fff',
@@ -1033,8 +1033,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     fontWeight: '600',
   },
-  hotelPreviewPrice: { fontSize: 22, fontWeight: '800', color: colors.primary[400] },
-  hotelPreviewPriceUnit: { fontSize: 14, fontWeight: '500', color: 'rgba(255,255,255,0.6)' },
+  hotelPreviewPrice: { fontSize: 22, fontWeight: '800', color: colors.primary[200] },
+  hotelPreviewPriceUnit: { fontSize: 14, fontWeight: '500', color: 'rgba(255,255,255,0.82)' },
 
   // Fun fact
   funFact: {
@@ -1044,7 +1044,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 8,
   },
-  funFactLabel: { fontSize: 12, color: colors.primary[400], fontWeight: '700', marginBottom: 6 },
+  funFactLabel: { fontSize: 12, color: colors.primary[200], fontWeight: '700', marginBottom: 6 },
   funFactText: { fontSize: 14, color: 'rgba(255,255,255,0.85)', lineHeight: 20 },
 
   // Seeded outline
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   },
   seededOutlineKicker: {
     fontSize: 12,
-    color: colors.primary[300],
+    color: colors.primary[200],
     fontWeight: '800',
     textTransform: 'uppercase',
     marginBottom: 4,

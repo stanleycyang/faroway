@@ -158,10 +158,13 @@ export default async function VisaDestinationPage({
 
       <main className="min-h-screen">
         {/* Hero */}
-        <section className="pt-28 lg:pt-32 pb-12 lg:pb-16">
+        <section className="pt-10 lg:pt-14 pb-12 lg:pb-16">
           <div className="max-w-7xl mx-auto px-6">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-sm text-slate-600 mb-6">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-2 text-sm text-slate-600 mb-6"
+            >
               <Link
                 href="/tools/visa-checker"
                 className="hover:text-primary-700 transition-colors"
@@ -169,7 +172,9 @@ export default async function VisaDestinationPage({
                 Visa Checker
               </Link>
               <ChevronRight className="w-3 h-3" aria-hidden="true" />
-              <span className="text-slate-900 font-medium">{dest.name}</span>
+              <span aria-current="page" className="text-slate-900 font-medium">
+                {dest.name}
+              </span>
             </nav>
 
             <span className="inline-block px-4 py-1.5 rounded-full bg-primary-50 border border-primary-200 text-primary-800 text-sm font-semibold mb-4">

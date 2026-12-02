@@ -65,10 +65,10 @@ export function BackupBanner() {
   return (
     <div className="border border-ink/15 bg-paper px-4 py-3 flex items-start gap-3">
       <div className="w-8 h-8 border border-ink/15 text-clay flex items-center justify-center flex-shrink-0">
-        <AlertTriangle className="w-4 h-4" />
+        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
       </div>
       <div className="flex-1">
-        <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">
+        <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-600">
           Reminder
         </div>
         <div className="font-editorial text-base font-bold text-ink mt-0.5">
@@ -83,7 +83,7 @@ export function BackupBanner() {
         <button
           type="button"
           onClick={() => downloadBackupJson()}
-          className="text-[11px] font-bold uppercase tracking-[0.18em] bg-ink hover:bg-slate-700 text-paper px-3 py-2 transition-colors"
+          className="min-h-11 text-[11px] font-bold uppercase tracking-[0.18em] bg-ink hover:bg-slate-700 text-paper px-3 py-2 transition-colors"
         >
           Back up
         </button>
@@ -98,9 +98,9 @@ export function BackupBanner() {
             setLocallyDismissed(true);
           }}
           aria-label="Dismiss"
-          className="w-7 h-7 text-slate-500 hover:bg-ink/5 flex items-center justify-center"
+          className="w-11 h-11 text-slate-600 hover:bg-ink/5 flex items-center justify-center"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>

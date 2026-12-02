@@ -1546,6 +1546,7 @@ function CreateTripPlanner({
           </h3>
         </div>
         <button
+          type="button"
           onClick={handleChangeDestination}
           className="absolute right-4 top-4 min-h-11 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900"
         >
@@ -1562,6 +1563,7 @@ function CreateTripPlanner({
       <>
         {selectedPlace && (
           <button
+            type="button"
             onClick={() => setShowDestinations(false)}
             className="mb-3 min-h-11 text-sm font-semibold underline underline-offset-4"
           >
@@ -1577,6 +1579,7 @@ function CreateTripPlanner({
         <div className="flex gap-3 overflow-x-auto snap-x snap-proximity pb-3 mt-4">
           {destinations.map((dest, index) => (
             <button
+              type="button"
               key={dest.id}
               aria-label={`Select ${dest.name}, ${dest.country}`}
               aria-pressed={selectedPlace?.name === dest.name}
@@ -1637,6 +1640,7 @@ function CreateTripPlanner({
       <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:h-20 lg:px-10">
           <button
+            type="button"
             onClick={() => {
               if (typeof window !== "undefined" && window.history.length > 1) {
                 router.back();
@@ -1707,7 +1711,7 @@ function CreateTripPlanner({
             <section
               id="planner-dates"
               aria-label="Trip dates"
-              className="scroll-mt-24 border-t border-gray-100 pt-8"
+              className="scroll-mt-24 border-t border-[#DCE5E3] pt-8"
             >
               <h2
                 tabIndex={-1}
@@ -1736,7 +1740,7 @@ function CreateTripPlanner({
             <section
               id="planner-travelers"
               aria-label="Travelers"
-              className="scroll-mt-24 border-t border-gray-100 pt-8"
+              className="scroll-mt-24 border-t border-[#DCE5E3] pt-8"
             >
               <h2
                 tabIndex={-1}
@@ -1853,6 +1857,7 @@ function CreateTripPlanner({
               >
                 {budgetOptions.map((option) => (
                   <button
+                    type="button"
                     key={option.id}
                     onClick={() => {
                       setUndoSnapshot(null);
@@ -1903,6 +1908,7 @@ function CreateTripPlanner({
               <div className="flex flex-wrap gap-2.5">
                 {vibes.map((vibe) => (
                   <button
+                    type="button"
                     key={vibe.id}
                     onClick={() => toggleVibe(vibe.id)}
                     aria-pressed={selectedVibes.includes(vibe.id)}
@@ -1991,7 +1997,7 @@ function CreateTripPlanner({
                       value={originCity}
                       onChange={(e) => setOriginCity(e.target.value)}
                       placeholder="e.g., San Francisco"
-                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                     />
                   </div>
                   <div>
@@ -2005,16 +2011,28 @@ function CreateTripPlanner({
                       id="create-origin-airport"
                       type="text"
                       maxLength={10}
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      spellCheck={false}
                       value={originAirport}
                       aria-invalid={hasInvalidOriginAirport || undefined}
+                      aria-describedby={
+                        hasInvalidOriginAirport
+                          ? "create-origin-airport-error"
+                          : undefined
+                      }
                       onChange={(e) =>
                         setOriginAirport(e.target.value.toUpperCase())
                       }
                       placeholder="e.g., SFO"
-                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm uppercase text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base sm:text-sm uppercase text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                     />
                     {hasInvalidOriginAirport && (
-                      <p className="mt-1.5 text-xs text-slate-600">
+                      <p
+                        id="create-origin-airport-error"
+                        role="alert"
+                        className="mt-1.5 text-xs text-red-700"
+                      >
                         Enter a 3-letter IATA airport code (e.g., SFO, JFK, LHR)
                         for exact flight routes.
                       </p>
@@ -2025,14 +2043,14 @@ function CreateTripPlanner({
                 <div className="border-t border-gray-100 pt-4">
                   <label
                     htmlFor="create-flight-consent"
-                    className="flex items-start gap-3 cursor-pointer"
+                    className="flex min-h-11 items-center gap-3 cursor-pointer"
                   >
                     <input
                       id="create-flight-consent"
                       type="checkbox"
                       checked={flightConsent}
                       onChange={(e) => setFlightConsent(e.target.checked)}
-                      className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-700"
+                      className="h-4 w-4 rounded border-gray-300 text-primary-700"
                     />
                     <span className="text-sm font-medium text-slate-800">
                       Include live flight options via Duffel
@@ -2063,6 +2081,7 @@ function CreateTripPlanner({
                         <input
                           id="create-flight-children"
                           type="number"
+                          inputMode="numeric"
                           min={0}
                           max={travelers - 1}
                           value={safeFlightChildrenCount}
@@ -2080,7 +2099,7 @@ function CreateTripPlanner({
                                 : 0,
                             );
                           }}
-                          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                         />
                       </div>
                       {safeFlightChildrenCount > 0 && (
@@ -2096,13 +2115,20 @@ function CreateTripPlanner({
                             type="text"
                             maxLength={200}
                             value={flightAgeText}
+                            aria-invalid={!isFlightDetailsValid || undefined}
+                            aria-describedby={
+                              !isFlightDetailsValid
+                                ? "create-flight-child-ages-error"
+                                : undefined
+                            }
                             onChange={(e) => setFlightAgeText(e.target.value)}
                             placeholder="e.g., 6, 10"
-                            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                           />
                           {!isFlightDetailsValid && (
                             <p
-                              role="status"
+                              id="create-flight-child-ages-error"
+                              role="alert"
                               className="mt-1.5 text-xs text-amber-800"
                             >
                               Enter {safeFlightChildrenCount}{" "}
@@ -2122,27 +2148,33 @@ function CreateTripPlanner({
               aria-label="Dietary and accessibility needs"
               className="scroll-mt-24 border-t border-gray-200/80 pt-8"
             >
-              <button
-                type="button"
-                aria-expanded={showAdvanced}
-                onClick={() => setShowAdvanced((open) => !open)}
-                className="flex w-full items-center justify-between text-left"
-              >
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                    Dietary, allergies &amp; accessibility
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    Optional — add dietary preferences, allergies, or mobility
-                    notes before we plan.
-                  </p>
-                </div>
-                <span className="ml-4 shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
-                  {showAdvanced ? "Hide" : "Add details"}
-                </span>
-              </button>
+              <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                <button
+                  type="button"
+                  aria-expanded={showAdvanced}
+                  aria-controls="planner-requirements-panel"
+                  onClick={() => setShowAdvanced((open) => !open)}
+                  className="flex min-h-11 w-full items-center justify-between text-left"
+                >
+                  <span>
+                    <span className="block">
+                      Dietary, allergies &amp; accessibility
+                    </span>
+                    <span className="mt-1 block text-sm font-normal text-slate-600">
+                      Optional — add dietary preferences, allergies, or mobility
+                      notes before we plan.
+                    </span>
+                  </span>
+                  <span className="ml-4 shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+                    {showAdvanced ? "Hide" : "Add details"}
+                  </span>
+                </button>
+              </h2>
               {showAdvanced && (
-                <div className="mt-5 space-y-5 rounded-2xl border border-gray-200 bg-white p-5">
+                <div
+                  id="planner-requirements-panel"
+                  className="mt-5 space-y-5 rounded-2xl border border-gray-200 bg-white p-5"
+                >
                   <div>
                     <p className="mb-2.5 text-sm font-medium text-slate-700">
                       Dietary preferences
@@ -2163,7 +2195,7 @@ function CreateTripPlanner({
                                   : [...prev, option],
                               );
                             }}
-                            className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                            className={`min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors sm:min-h-9 ${
                               active
                                 ? "border-primary-700 bg-primary-50 text-primary-800"
                                 : "border-gray-200 bg-white text-slate-700 hover:border-gray-300"
@@ -2192,7 +2224,7 @@ function CreateTripPlanner({
                         setAllergiesText(e.target.value);
                       }}
                       placeholder="e.g. peanuts, shellfish, sesame"
-                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base sm:text-sm text-gray-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                     />
                   </div>
                   <div>
@@ -2215,7 +2247,7 @@ function CreateTripPlanner({
                                   : [...prev, option.id],
                               );
                             }}
-                            className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                            className={`min-h-11 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors sm:min-h-9 ${
                               active
                                 ? "border-primary-700 bg-primary-50 text-primary-800"
                                 : "border-gray-200 bg-white text-slate-700 hover:border-gray-300"
@@ -2244,7 +2276,7 @@ function CreateTripPlanner({
                         setMobilityNotes(e.target.value);
                       }}
                       placeholder="e.g. Stroller-friendly routes, midday rest every day, arrive on day 1 at 14:00"
-                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base sm:text-sm text-gray-900 placeholder-slate-500 outline-none focus:border-primary-700 focus:ring-2 focus:ring-primary-700/20"
                     />
                   </div>
                 </div>
@@ -2298,7 +2330,7 @@ function CreateTripPlanner({
           </fieldset>
           <aside
             aria-label="Your trip summary"
-            className="overflow-hidden rounded-3xl border border-[#DCE5E3] bg-[#EFF5F3] lg:sticky lg:top-8 hidden lg:block"
+            className="overflow-hidden rounded-3xl border border-[#DCE5E3] bg-[#EFF5F3] lg:sticky lg:top-24 hidden lg:block"
           >
             <div className="relative h-52 sm:h-64">
               {!selectedPlace || selectedRecommendedDest ? (
@@ -2340,6 +2372,7 @@ function CreateTripPlanner({
                     <dt className="text-slate-600">
                       Destination{" "}
                       <button
+                        type="button"
                         onClick={() => scrollToSection("planner-destination")}
                         className="ml-2 text-xs font-semibold underline underline-offset-4"
                       >
@@ -2353,11 +2386,15 @@ function CreateTripPlanner({
                 </div>
                 {(originAirport.trim() || originCity.trim()) && (
                   <div className="flex gap-3">
-                    <Plane className="mt-0.5 h-4 w-4 text-slate-600" />
+                    <Plane
+                      className="mt-0.5 h-4 w-4 text-slate-600"
+                      aria-hidden="true"
+                    />
                     <div>
                       <dt className="text-slate-600">
                         Departing{" "}
                         <button
+                          type="button"
                           onClick={() => scrollToSection("planner-flights")}
                           className="ml-2 text-xs font-semibold underline underline-offset-4"
                         >
@@ -2373,11 +2410,15 @@ function CreateTripPlanner({
                   </div>
                 )}
                 <div className="flex gap-3">
-                  <Calendar className="mt-0.5 h-4 w-4 text-slate-600" />
+                  <Calendar
+                    className="mt-0.5 h-4 w-4 text-slate-600"
+                    aria-hidden="true"
+                  />
                   <div>
                     <dt className="text-slate-600">
                       Dates{" "}
                       <button
+                        type="button"
                         onClick={() => scrollToSection("planner-dates")}
                         className="ml-2 text-xs font-semibold underline underline-offset-4"
                       >
@@ -2433,6 +2474,7 @@ function CreateTripPlanner({
                 : ""}
             </p>
             <button
+              type="button"
               ref={progressStatusRef}
               onClick={() =>
                 scrollToSection(
@@ -2462,6 +2504,7 @@ function CreateTripPlanner({
             </button>
           </div>
           <button
+            type="button"
             onClick={handleGenerate}
             disabled={
               (!canGenerate && !pendingRequest) || isGenerating || authLoading

@@ -63,6 +63,8 @@ export function DreamTripPromptBar({
   const [showDecide, setShowDecide] = useState(false);
   const [decideQuery, setDecideQuery] = useState('');
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const [hasSearchedSuggestions, setHasSearchedSuggestions] = useState(false);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<DestinationSuggestion[]>([]);
 
   const mountedRef = useRef(true);
@@ -104,6 +106,16 @@ export function DreamTripPromptBar({
         onApplyParsed(parsed);
         hapticFeedback.success();
       }
+    } catch (error) {
+      if (
+        !mountedRef.current ||
+        controller.signal.aborted ||
+        (error as Error)?.name === 'AbortError'
+      )
+        return;
+      setLastSummary([]);
+      setParseMessage('Could not fill your trip brief right now. Please try again.');
+      hapticFeedback.error();
     } finally {
       if (mountedRef.current && parseControllerRef.current === controller) {
         setIsParsing(false);
@@ -118,6 +130,7 @@ export function DreamTripPromptBar({
     const controller = new AbortController();
     suggestControllerRef.current = controller;
     setIsSuggesting(true);
+    setSuggestError(null);
 
     try {
       const results = await suggestDestinations(
@@ -126,6 +139,16 @@ export function DreamTripPromptBar({
       );
       if (!mountedRef.current || controller.signal.aborted) return;
       setSuggestions(results);
+      setHasSearchedSuggestions(true);
+    } catch (error) {
+      if (
+        !mountedRef.current ||
+        controller.signal.aborted ||
+        (error as Error)?.name === 'AbortError'
+      )
+        return;
+      setSuggestError('Could not load destination ideas right now. Please try again.');
+      hapticFeedback.error();
     } finally {
       if (mountedRef.current && suggestControllerRef.current === controller) {
         setIsSuggesting(false);
@@ -194,12 +217,14 @@ export function DreamTripPromptBar({
           {EXAMPLE_PROMPTS.map((example) => (
             <TouchableOpacity
               key={example}
-              style={styles.exampleChip}
+              style={[styles.exampleChip, isParsing && styles.buttonDisabled]}
+              disabled={isParsing}
               onPress={() => {
                 setPrompt(example);
                 void runParse(example);
               }}
               accessibilityRole="button"
+              accessibilityState={{ disabled: isParsing }}
               accessibilityLabel={`Try example: ${example}`}
             >
               <Text style={styles.exampleChipText} numberOfLines={1}>
@@ -276,10 +301,11 @@ export function DreamTripPromptBar({
                 accessibilityLabel="Describe what kind of trip you want"
               />
               <TouchableOpacity
-                style={styles.decideSearchButton}
+                style={[styles.decideSearchButton, isSuggesting && styles.buttonDisabled]}
                 onPress={() => void runSuggest(decideQuery)}
                 disabled={isSuggesting}
                 accessibilityRole="button"
+                accessibilityState={{ disabled: isSuggesting, busy: isSuggesting }}
                 accessibilityLabel="Find 3 destination ideas"
               >
                 {isSuggesting ? (
@@ -290,7 +316,35 @@ export function DreamTripPromptBar({
               </TouchableOpacity>
             </View>
 
+            {suggestError ? (
+              <Text style={styles.helperError} accessibilityRole="alert">
+                {suggestError}
+              </Text>
+            ) : null}
+
             <View style={styles.suggestionList}>
+              {hasSearchedSuggestions &&
+              !isSuggesting &&
+              !suggestError &&
+              suggestions.length === 0 ? (
+                <View style={styles.emptySuggestions}>
+                  <Text style={styles.emptySuggestionsText}>
+                    No matching destinations found. Try broader dates, a region, or a different
+                    vibe.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.emptySuggestionsBtn}
+                    onPress={() => {
+                      setDecideQuery('');
+                      void runSuggest('');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Show popular destination ideas"
+                  >
+                    <Text style={styles.emptySuggestionsBtnText}>Show popular ideas</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
               {suggestions.map((item) => (
                 <TouchableOpacity
                   key={item.id}
@@ -496,6 +550,37 @@ const styles = StyleSheet.create({
   },
   fillButtonDisabled: {
     opacity: 0.5,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  emptySuggestions: {
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
+    padding: 14,
+    gap: 10,
+    alignItems: 'flex-start',
+  },
+  emptySuggestionsText: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#475569',
+  },
+  emptySuggestionsBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    backgroundColor: '#f8fafc',
+  },
+  emptySuggestionsBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#143D46',
   },
   fillButtonText: {
     fontSize: 15,

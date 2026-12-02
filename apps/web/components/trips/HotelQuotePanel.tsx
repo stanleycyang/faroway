@@ -263,7 +263,7 @@ function HotelQuoteSession({
                                 placement: "hotel_quote_panel",
                               });
                             }}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800 transition-colors"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800 transition-colors"
                           >
                             <span>Check live rates on {partnerLabel}</span>
                             <ExternalLink

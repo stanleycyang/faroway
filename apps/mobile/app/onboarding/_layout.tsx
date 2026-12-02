@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
+import { travel } from '../../constants/theme';
 
 export default function OnboardingLayout() {
   const reduceMotion = useReduceMotion();
@@ -8,7 +9,7 @@ export default function OnboardingLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#fff' },
+        contentStyle: { backgroundColor: travel.paperBg },
         animation: reduceMotion ? 'none' : 'slide_from_right',
       }}
     >

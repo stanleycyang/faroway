@@ -55,23 +55,23 @@ export function StatsHeader({
       <div className="mt-3 h-px w-12 bg-ink/20" />
 
       {/* hero numeral — Playfair Italic when spelled, Black when numeric */}
-      <div className="mt-5 flex items-baseline gap-3 text-ink">
+      <div className="mt-5 flex flex-wrap items-baseline gap-3 text-ink">
         {spelled ? (
-          <h1
+          <p
             aria-label={`${stats.totalVisited} of ${stats.totalCountries} countries visited`}
-            className="font-editorial italic font-bold leading-[0.95] tracking-[-0.02em] text-[56px] sm:text-[72px] lg:text-[88px] text-balance"
+            className="font-editorial italic font-bold leading-[0.95] tracking-[-0.02em] text-[44px] sm:text-[72px] lg:text-[88px] text-balance"
             style={{ paddingBottom: "0.05em" }}
           >
             {heroLabel}
-          </h1>
+          </p>
         ) : (
-          <h1
+          <p
             aria-label={`${stats.totalVisited} of ${stats.totalCountries} countries visited`}
-            className="font-editorial font-black leading-[0.85] tracking-[-0.04em] text-[88px] sm:text-[120px] lg:text-[140px]"
+            className="font-editorial font-black leading-[0.85] tracking-[-0.04em] text-[72px] sm:text-[120px] lg:text-[140px]"
             style={{ paddingBottom: "0.18em" }}
           >
             {heroLabel}
-          </h1>
+          </p>
         )}
         <div className="font-sans font-semibold text-slate-600 text-2xl sm:text-3xl">
           / {stats.totalCountries}

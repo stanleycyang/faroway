@@ -16,7 +16,8 @@ export function CategoryPills({
     <div className="flex flex-wrap justify-center gap-2">
       <Link
         href="/blog"
-        className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+        aria-current={allActive ? "page" : undefined}
+        className={`inline-flex min-h-11 items-center px-4 py-2 rounded-full text-sm font-medium transition-all ${
           allActive
             ? "bg-[#143D46] text-white"
             : "bg-white text-slate-700 hover:bg-[#EFF5F3] hover:text-[#143D46] border border-[#DCE5E3]"
@@ -31,7 +32,8 @@ export function CategoryPills({
           <Link
             key={cat}
             href={`/blog/category/${slug}`}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+            aria-current={active ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center px-4 py-2 rounded-full text-sm font-medium transition-all ${
               active
                 ? "bg-[#143D46] text-white"
                 : "bg-white text-slate-700 hover:bg-[#EFF5F3] hover:text-[#143D46] border border-[#DCE5E3]"

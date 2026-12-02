@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getAllCategories } from "@/lib/blog";
 import { getBlogCategoryPage } from "@/lib/blog/pages";
 import { BlogCard } from "@/components/blog/BlogCard";
@@ -61,7 +62,7 @@ export default async function CategoryPage({
   } = await getBlogCategoryPage(category, pageParam);
 
   return (
-    <main className="min-h-screen pt-20">
+    <main id="main-content" tabIndex={-1} className="min-h-screen pt-20">
       <BlogPaginationNavigation />
       <div className="container mx-auto px-6 max-w-7xl py-8">
         <Breadcrumbs
@@ -91,9 +92,15 @@ export default async function CategoryPage({
         </div>
 
         {posts.length === 0 ? (
-          <p className="text-slate-600 text-center py-20">
-            No articles in this category yet.
-          </p>
+          <div className="text-center py-20 space-y-4">
+            <p className="text-slate-600">No articles in this category yet.</p>
+            <Link
+              href="/blog"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-800 transition-colors"
+            >
+              Browse all articles
+            </Link>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {posts.map((post, index) => (

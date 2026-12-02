@@ -34,13 +34,18 @@ import {
   Linking,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+const useOptionalSafeAreaInsets =
+  typeof useSafeAreaInsets === 'function'
+    ? useSafeAreaInsets
+    : () => ({ top: 0, right: 0, bottom: 0, left: 0 });
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import { Button, VibeChips } from '../../components/ui';
+import { ActivityCardSkeleton, Skeleton } from '../../components/ui/LoadingSkeleton';
 import { useTripStore, TripActivity, Activity } from '../../stores/tripStore';
 import { usePromptStore } from '../../stores/promptStore';
 import { useAuthContext } from '../../components/AuthProvider';
@@ -48,7 +53,15 @@ import { AuthGate } from '../../components/AuthGate';
 import { RatingPrompt } from '../../components/RatingPrompt';
 import { shareOwnedTrip, revokeOwnedTripShare } from '../../lib/tripSharing';
 import { useUserStore } from '../../stores/userStore';
-import { colors, borderRadius, shadows, fontFamilies, bookingButtons } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  bookingButtons,
+  travel,
+} from '../../constants/theme';
 import { WEB_BASE_URL } from '../../constants/api';
 import { hapticFeedback } from '../../utils/haptics';
 import { useTrips } from '../../hooks/useTrips';
@@ -700,7 +713,11 @@ function BookingsSheet({
       onRequestClose={handleRequestClose}
       onDismiss={flushPendingFallbackReview}
     >
-      <SafeAreaView edges={['top']} style={styles.sheetContainer}>
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        style={styles.sheetContainer}
+        accessibilityViewIsModal
+      >
         <View style={styles.sheetHeader}>
           <Text style={styles.sheetTitle} accessibilityRole="header">
             {bookableItems.length} Booking {bookableItems.length === 1 ? 'Option' : 'Options'}
@@ -787,9 +804,11 @@ function TripDetailSession({ id }: { id: string | undefined }) {
   const { isAuthenticated } = useAuthContext();
   const { tripGenerationCount, shouldShowRatingPrompt } = usePromptStore();
   const reduceMotion = useReduceMotion();
+  const insets = useOptionalSafeAreaInsets();
   const [selectedDay, setSelectedDay] = useState(0);
   const [showDiningRequirements, setShowDiningRequirements] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const [showAuthGate, setShowAuthGate] = useState(false);
   const [showRatingPrompt, setShowRatingPrompt] = useState(false);
   const [showBookingsSheet, setShowBookingsSheet] = useState(false);
@@ -984,6 +1003,7 @@ function TripDetailSession({ id }: { id: string | undefined }) {
       return;
     }
     shareLock.current = true;
+    setIsSharing(true);
     try {
       const action = await new Promise<'cancel' | 'share' | 'revoke'>((resolve) =>
         Alert.alert(
@@ -1023,19 +1043,29 @@ function TripDetailSession({ id }: { id: string | undefined }) {
       );
     } finally {
       shareLock.current = false;
+      if (isActive()) setIsSharing(false);
     }
   };
 
   if (!trip && isLoadingTrip) {
     return (
-      <View
-        style={styles.loadingContainer}
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        style={styles.skeletonLoadingContainer}
         accessibilityRole="progressbar"
         accessibilityLabel="Loading trip"
       >
-        <ActivityIndicator size="large" color={colors.primary[500]} />
-        <Text style={styles.loadingText}>Loading trip…</Text>
-      </View>
+        <Skeleton width="100%" height={220} borderRadius={16} />
+        <View style={{ marginTop: 20, gap: 12 }}>
+          <Skeleton width="65%" height={26} borderRadius={8} />
+          <Skeleton width="45%" height={16} borderRadius={6} />
+        </View>
+        <View style={{ marginTop: 28 }}>
+          <ActivityCardSkeleton />
+          <ActivityCardSkeleton />
+          <ActivityCardSkeleton />
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -1205,19 +1235,28 @@ function TripDetailSession({ id }: { id: string | undefined }) {
               <Text style={styles.navigationLabel}>Trips</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.navigationButton}
+              style={[styles.navigationButton, isSharing && styles.navigationButtonBusy]}
               onPress={handleShare}
+              disabled={isSharing}
               accessibilityRole="button"
-              accessibilityLabel="Share trip"
+              accessibilityState={{ disabled: isSharing, busy: isSharing }}
+              accessibilityLabel={isSharing ? 'Sharing trip' : 'Share trip'}
             >
-              <Ionicons name="share-outline" size={22} color={colors.neutral[800]} />
-              <Text style={styles.navigationLabel}>Share</Text>
+              {isSharing ? (
+                <ActivityIndicator size="small" color={colors.neutral[800]} />
+              ) : (
+                <Ionicons name="share-outline" size={22} color={colors.neutral[800]} />
+              )}
+              <Text style={styles.navigationLabel}>{isSharing ? 'Sharing…' : 'Share'}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
         <Animated.ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: (bookableCount > 0 ? 168 : 40) + insets.bottom },
+          ]}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
             useNativeDriver: USE_NATIVE_DRIVER,
           })}
@@ -1730,13 +1769,19 @@ function TripDetailSession({ id }: { id: string | undefined }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: travel.paperBg,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: travel.paperBg,
+  },
+  skeletonLoadingContainer: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    backgroundColor: travel.paperBg,
   },
   loadingText: {
     marginTop: 12,
@@ -1820,13 +1865,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  navigationBar: { backgroundColor: '#fff', paddingHorizontal: 16 },
+  navigationBar: { backgroundColor: travel.paperBg, paddingHorizontal: 16 },
   navigationButton: {
     minHeight: 48,
     paddingHorizontal: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  navigationButtonBusy: {
+    opacity: 0.6,
   },
   navigationLabel: { fontSize: 16, fontWeight: '600', color: colors.neutral[800] },
   heroInfo: {
@@ -1842,7 +1890,8 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: fontFamilies.display,
     fontSize: 32,
-    fontWeight: '700',
+    lineHeight: 38,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#fff',
     marginBottom: 12,
   },
@@ -1861,7 +1910,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.8)',
   },
   content: {
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     marginTop: -24,
@@ -1955,7 +2004,8 @@ const styles = StyleSheet.create({
   dayTheme: {
     fontFamily: fontFamilies.display,
     fontSize: 22,
-    fontWeight: '700',
+    lineHeight: 28,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   activitiesContainer: {
@@ -1973,7 +2023,7 @@ const styles = StyleSheet.create({
   activityTimeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748b',
+    color: travel.muted,
     marginBottom: 8,
   },
   activityDot: {
@@ -2024,7 +2074,7 @@ const styles = StyleSheet.create({
   },
   activityDuration: {
     fontSize: 12,
-    color: '#64748b',
+    color: travel.muted,
     marginTop: 2,
   },
   activityPrice: {
@@ -2053,7 +2103,7 @@ const styles = StyleSheet.create({
   },
   activityReviewCount: {
     fontSize: 13,
-    color: '#64748b',
+    color: travel.muted,
     marginLeft: 4,
   },
   bookButton: {
@@ -2162,7 +2212,7 @@ const styles = StyleSheet.create({
   },
   hotelCardReviewCount: {
     fontSize: 13,
-    color: '#64748b',
+    color: travel.muted,
     marginLeft: 4,
   },
   hotelCardPriceContainer: {
@@ -2177,7 +2227,7 @@ const styles = StyleSheet.create({
   },
   hotelCardPriceLabel: {
     fontSize: 12,
-    color: '#64748b',
+    color: travel.muted,
   },
   hotelCardAmenities: {
     flexDirection: 'row',
@@ -2340,7 +2390,8 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: fontFamilies.display,
     fontSize: 22,
-    fontWeight: '700',
+    lineHeight: 28,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   sheetClose: {

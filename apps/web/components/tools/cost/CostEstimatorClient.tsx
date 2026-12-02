@@ -111,7 +111,7 @@ export function CostEstimatorClient({
 
     return (
       <div>
-        <div className="max-w-xl mx-auto px-6 pt-28 lg:pt-32 pb-16">
+        <div className="max-w-xl mx-auto px-6 pt-10 lg:pt-14 pb-16">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="font-editorial text-2xl font-bold text-slate-900">
@@ -125,7 +125,7 @@ export function CostEstimatorClient({
             <button
               type="button"
               onClick={handleReset}
-              className="text-sm text-primary-700 font-semibold hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-primary-700 font-semibold hover:underline"
             >
               New estimate
             </button>
@@ -182,7 +182,7 @@ export function CostEstimatorClient({
               setDestination(guide || null);
               setShowResult(false);
             }}
-            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
           >
             <option value="">Select a destination</option>
             {guides.map((g) => (
@@ -204,7 +204,7 @@ export function CostEstimatorClient({
               aria-label="Decrease trip duration"
               onClick={() => setDays((d) => Math.max(1, d - 1))}
               disabled={days <= 1}
-              className="w-10 h-10 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-11 h-11 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -220,7 +220,7 @@ export function CostEstimatorClient({
               aria-label="Increase trip duration"
               onClick={() => setDays((d) => Math.min(30, d + 1))}
               disabled={days >= 30}
-              className="w-10 h-10 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-11 h-11 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -238,7 +238,7 @@ export function CostEstimatorClient({
               aria-label="Decrease number of travelers"
               onClick={() => setTravelers((t) => Math.max(1, t - 1))}
               disabled={travelers <= 1}
-              className="w-10 h-10 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-11 h-11 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -254,7 +254,7 @@ export function CostEstimatorClient({
               aria-label="Increase number of travelers"
               onClick={() => setTravelers((t) => Math.min(10, t + 1))}
               disabled={travelers >= 10}
-              className="w-10 h-10 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="w-11 h-11 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
             </button>

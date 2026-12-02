@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Sparkles,
   CloudRain,
@@ -78,6 +79,7 @@ export function TripCopilotBar({
   const [busy, setBusy] = useState(false);
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [lastResult, setLastResult] = useState<CopilotResponsePayload | null>(
     null,
   );
@@ -125,6 +127,7 @@ export function TripCopilotBar({
       onBusyChange?.(true);
       setActiveLabel(label);
       setError(null);
+      setSessionExpired(false);
 
       try {
         const expectedRevision = latestUpdatedAtRef.current;
@@ -151,6 +154,13 @@ export function TripCopilotBar({
         if (!mounted.current) return;
 
         if (!response.ok || !data) {
+          if (response.status === 401) {
+            setSessionExpired(true);
+            setError(
+              "Your session expired. Sign in again to update this trip.",
+            );
+            return;
+          }
           if (response.status === 409) {
             onSyncRequested?.();
           }
@@ -284,7 +294,7 @@ export function TripCopilotBar({
           <button
             type="button"
             onClick={handleUndo}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
+            className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
           >
             <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
             Undo last edit
@@ -309,7 +319,7 @@ export function TripCopilotBar({
               `Relaxing Day ${safeActiveDay}…`,
             )
           }
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-primary/40 hover:bg-primary-50/60 hover:text-primary-800 transition-colors disabled:opacity-50"
+          className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-primary/40 hover:bg-primary-50/60 hover:text-primary-800 transition-colors disabled:opacity-50"
         >
           <Coffee className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
           Make Day {safeActiveDay} more relaxed
@@ -324,7 +334,7 @@ export function TripCopilotBar({
               `Finding indoor backups for Day ${safeActiveDay}…`,
             )
           }
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 transition-colors disabled:opacity-50"
+          className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 transition-colors disabled:opacity-50"
         >
           <CloudRain className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
           Rainy-day indoor backup
@@ -339,7 +349,7 @@ export function TripCopilotBar({
               `Swapping a stop on Day ${safeActiveDay}…`,
             )
           }
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 transition-colors disabled:opacity-50"
+          className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 transition-colors disabled:opacity-50"
         >
           <RefreshCw
             className="h-3.5 w-3.5 text-emerald-600"
@@ -362,7 +372,7 @@ export function TripCopilotBar({
               "Clearing Day 1 morning…",
             )
           }
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-900 transition-colors disabled:opacity-50"
+          className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-900 transition-colors disabled:opacity-50"
         >
           <Clock className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
           Later start on Day 1
@@ -377,12 +387,15 @@ export function TripCopilotBar({
         <input
           id={`copilot-input-${tripId}`}
           type="text"
+          enterKeyHint="send"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           maxLength={400}
           disabled={disabled || busy}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? `copilot-error-${tripId}` : undefined}
           placeholder="Tell Faroway how to tweak this trip… (e.g. Move museum to Day 2 afternoon)"
-          className="min-h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-primary-700 focus:bg-white focus:outline-none disabled:opacity-60"
+          className="min-h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-primary-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-700/25 disabled:opacity-60"
         />
         <button
           type="submit"
@@ -405,7 +418,10 @@ export function TripCopilotBar({
           role="status"
           className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-600"
         >
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-700" />
+          <Loader2
+            className="h-3.5 w-3.5 animate-spin text-primary-700"
+            aria-hidden="true"
+          />
           {activeLabel}
         </p>
       )}
@@ -413,6 +429,7 @@ export function TripCopilotBar({
       {/* Error banner */}
       {error && (
         <div
+          id={`copilot-error-${tripId}`}
           role="alert"
           className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-900"
         >
@@ -420,14 +437,30 @@ export function TripCopilotBar({
             className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
             aria-hidden="true"
           />
-          <p className="flex-1">{error}</p>
+          <p className="flex-1">
+            {error}
+            {sessionExpired && (
+              <>
+                {" "}
+                <Link
+                  href={`/auth/login?redirectTo=${encodeURIComponent(`/trips/${tripId}`)}`}
+                  className="font-semibold underline underline-offset-2"
+                >
+                  Sign in again
+                </Link>
+              </>
+            )}
+          </p>
           <button
             type="button"
-            onClick={() => setError(null)}
+            onClick={() => {
+              setError(null);
+              setSessionExpired(false);
+            }}
             aria-label="Dismiss co-pilot error"
-            className="text-red-500 hover:text-red-800"
+            className="flex h-11 w-11 -my-2 -mr-1.5 shrink-0 items-center justify-center rounded-full text-red-500 hover:bg-red-100 hover:text-red-800"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -465,7 +498,7 @@ export function TripCopilotBar({
                 <button
                   type="button"
                   onClick={handleUndo}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 border border-slate-300 hover:bg-slate-50"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 border border-slate-300 hover:bg-slate-50"
                 >
                   <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Undo change
@@ -475,9 +508,9 @@ export function TripCopilotBar({
                 type="button"
                 onClick={() => setLastResult(null)}
                 aria-label="Dismiss diff summary"
-                className="p-1 text-slate-600 hover:text-slate-800"
+                className="flex h-11 w-11 -my-2 -mr-1.5 items-center justify-center rounded-full text-slate-600 hover:bg-black/5 hover:text-slate-800"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>

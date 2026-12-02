@@ -144,7 +144,7 @@ export function PlanningConsentDialog({
             type="button"
             onClick={onCancel}
             aria-label="Close AI disclosure dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

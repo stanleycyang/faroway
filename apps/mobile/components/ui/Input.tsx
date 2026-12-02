@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ViewStyle,
   Platform,
+  type TextInputProps,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, borderRadius } from '../../constants/theme';
@@ -19,9 +20,15 @@ interface InputProps {
   secureTextEntry?: boolean;
   keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
+  returnKeyType?: TextInputProps['returnKeyType'];
+  onSubmitEditing?: TextInputProps['onSubmitEditing'];
+  textContentType?: TextInputProps['textContentType'];
+  autoComplete?: TextInputProps['autoComplete'];
   error?: string;
   icon?: keyof typeof Ionicons.glyphMap;
   rightIcon?: keyof typeof Ionicons.glyphMap;
+  rightIconAccessibilityLabel?: string;
   onRightIconPress?: () => void;
   multiline?: boolean;
   numberOfLines?: number;
@@ -37,9 +44,15 @@ export function Input({
   secureTextEntry = false,
   keyboardType = 'default',
   autoCapitalize = 'sentences',
+  autoCorrect,
+  returnKeyType,
+  onSubmitEditing,
+  textContentType,
+  autoComplete,
   error,
   icon,
   rightIcon,
+  rightIconAccessibilityLabel,
   onRightIconPress,
   multiline = false,
   numberOfLines = 1,
@@ -77,6 +90,11 @@ export function Input({
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          textContentType={textContentType}
+          autoComplete={autoComplete}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           multiline={multiline}
@@ -100,12 +118,21 @@ export function Input({
           </TouchableOpacity>
         )}
         {rightIcon && !secureTextEntry && (
-          <TouchableOpacity onPress={onRightIconPress} style={styles.rightIconButton}>
+          <TouchableOpacity
+            onPress={onRightIconPress}
+            style={styles.rightIconButton}
+            accessibilityRole="button"
+            accessibilityLabel={rightIconAccessibilityLabel || 'Action'}
+          >
             <Ionicons name={rightIcon} size={20} color={colors.surface[500]} />
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error && (
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
@@ -143,6 +170,8 @@ export function SearchInput({
       {value.length > 0 && (
         <TouchableOpacity
           onPress={() => onChangeText('')}
+          style={styles.searchClearButton}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           accessibilityRole="button"
           accessibilityLabel="Clear search"
         >
@@ -213,7 +242,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: colors.error,
+    color: '#B91C1C',
     marginTop: 6,
   },
   searchContainer: {
@@ -221,8 +250,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#ffffff',
     borderRadius: borderRadius.full,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingLeft: 16,
+    paddingRight: 8,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: '#e2e8f0',
   },
@@ -233,5 +263,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: '#0f172a',
+    paddingVertical: 12,
+  },
+  searchClearButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

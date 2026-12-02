@@ -2,7 +2,13 @@ import { TravelImage } from './TravelImage';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, borderRadius, shadows } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+} from '../../constants/theme';
 
 interface DestinationCardProps {
   image: string;
@@ -174,9 +180,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   cardName: {
+    fontFamily: fontFamilies.display,
     color: '#fff',
     fontSize: 24,
-    fontWeight: '800',
+    lineHeight: 30,
+    fontWeight: fontWeightForPlatform('700'),
     marginBottom: 4,
   },
   cardDescription: {
@@ -228,24 +236,28 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   tripHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     gap: 10,
     alignItems: 'flex-start',
     marginBottom: 12,
   },
   tripDestination: {
+    fontFamily: fontFamilies.display,
     fontSize: 21,
     lineHeight: 28,
-    fontWeight: '700',
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   tripCountry: {
     fontSize: 14,
-    color: colors.surface[500],
+    color: colors.surface[600],
     marginTop: 2,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: borderRadius.full,

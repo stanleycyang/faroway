@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Check, Loader2, Star } from "lucide-react";
 
 const feedbackTags = [
@@ -25,6 +26,7 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const submitLock = useRef(false);
   const mounted = useRef(false);
   useEffect(() => {
@@ -50,6 +52,7 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
 
     setSubmitting(true);
     setError(null);
+    setSessionExpired(false);
     try {
       const response = await fetch(`/api/trips/${tripId}/feedback`, {
         method: "POST",
@@ -64,6 +67,13 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
         }),
       });
 
+      if (response.status === 401) {
+        if (mounted.current) {
+          setSessionExpired(true);
+          setError("Your session expired. Sign in again to save feedback.");
+        }
+        return;
+      }
       if (!response.ok) {
         throw new Error("Couldn’t save your feedback. Please try again.");
       }
@@ -90,7 +100,10 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
   if (submitted) {
     return (
       <section className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <Check className="mx-auto mb-2 h-6 w-6 text-emerald-700" />
+        <Check
+          className="mx-auto mb-2 h-6 w-6 text-emerald-700"
+          aria-hidden="true"
+        />
         <h2 className="font-bold text-emerald-950">Thanks for your feedback</h2>
         <p className="mt-1 text-sm text-emerald-800">
           Your feedback will guide the next itinerary-quality improvements.
@@ -126,7 +139,10 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
                     : "border-gray-200 text-slate-500 hover:border-amber-500 hover:text-amber-700"
                 }`}
               >
-                <Star className={`h-5 w-5 ${filled ? "fill-current" : ""}`} />
+                <Star
+                  className={`h-5 w-5 ${filled ? "fill-current" : ""}`}
+                  aria-hidden="true"
+                />
                 <span className="sr-only">{value}</span>
               </button>
             );
@@ -197,14 +213,33 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
               maxLength={1000}
               onChange={(event) => setComment(event.target.value)}
               rows={3}
-              className="mt-2 block w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={
+                error ? `trip-feedback-error-${tripId}` : undefined
+              }
+              className="mt-2 block w-full rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm font-normal text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               placeholder="Tell us what would make this plan more useful."
             />
           </label>
 
           {error ? (
-            <p role="alert" className="mt-3 text-sm text-red-600">
+            <p
+              id={`trip-feedback-error-${tripId}`}
+              role="alert"
+              className="mt-3 text-sm text-red-700"
+            >
               {error}
+              {sessionExpired && (
+                <>
+                  {" "}
+                  <Link
+                    href={`/auth/login?redirectTo=${encodeURIComponent(`/trips/${tripId}`)}`}
+                    className="font-semibold underline underline-offset-2"
+                  >
+                    Sign in again
+                  </Link>
+                </>
+              )}
             </p>
           ) : null}
 
@@ -212,9 +247,11 @@ export function TripFeedback({ tripId }: TripFeedbackProps) {
             type="button"
             disabled={submitting}
             onClick={submit}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {submitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : null}
             {submitting ? "Saving…" : "Send feedback"}
           </button>
         </>

@@ -36,7 +36,7 @@ import { useAffiliateTracking } from "@/components/affiliates/AffiliateTrackingC
 import { parameterizeHotelUrl } from "@/components/affiliates/partner-url-helpers";
 import { useViatorContentEnabled } from "./ViatorContentPolicy";
 import { canDisplayViatorContent } from "@/lib/affiliates/viator-policy";
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -159,6 +159,7 @@ export function ItineraryDay({
   const affiliateCtx = useAffiliateTracking();
   const viatorContentEnabled = useViatorContentEnabled();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const contentId = useId();
   const timingDay = { date, morning, afternoon, evening, tips, timingProposal };
   const validTiming = readDayTiming(timingDay);
   const displayTips = dayTimingTips(timingDay).filter(
@@ -396,61 +397,77 @@ export function ItineraryDay({
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
       {/* Day Header - Always visible */}
       <div className="border-b border-transparent">
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          aria-expanded={isExpanded}
-          className="w-full px-4 sm:px-6 py-5 sm:py-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
-        >
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-[#143D46] flex flex-col items-center justify-center text-white flex-shrink-0">
-              <span className="text-xs font-medium leading-none opacity-85">
-                Day
+        <h3 className="m-0">
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
+            aria-controls={contentId}
+            className="w-full px-4 sm:px-6 py-5 sm:py-6 flex items-center justify-between hover:bg-gray-50 transition-colors"
+          >
+            <span className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <span className="w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-[#143D46] flex flex-col items-center justify-center text-white flex-shrink-0">
+                <span className="text-xs font-medium leading-none opacity-85">
+                  Day
+                </span>
+                <span className="text-2xl sm:text-3xl font-bold leading-none">
+                  {dayNumber}
+                </span>
               </span>
-              <span className="text-2xl sm:text-3xl font-bold leading-none">
-                {dayNumber}
-              </span>
-            </div>
-            <div className="text-left min-w-0">
-              <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                {formatDate(date)}
-              </p>
-              <h3 className="text-base sm:text-xl font-semibold text-gray-900 text-left text-balance">
-                {title}
-              </h3>
-              {clustering.summaryLabel && (
-                <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-600">
-                  <MapPin className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-                  <span>{clustering.summaryLabel}</span>
-                </p>
-              )}
-              {bookableCount > 0 && !isExpanded && (
-                <p className="text-xs text-primary-700 font-medium mt-0.5">
-                  {bookableCount} bookable experience
-                  {bookableCount > 1 ? "s" : ""}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            {totalEstimatedCost && totalEstimatedCost.amount > 0 && (
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-full text-sm text-slate-700 font-semibold">
-                <DollarSign className="w-4 h-4 text-slate-500" />
-                {formatCost(
-                  totalEstimatedCost.amount,
-                  totalEstimatedCost.currency,
+              <span className="block text-left min-w-0">
+                <span className="block text-xs sm:text-sm text-slate-600 font-medium">
+                  {formatDate(date)}
+                </span>
+                <span className="block text-base sm:text-xl font-semibold text-gray-900 text-left text-balance">
+                  {title}
+                </span>
+                {clustering.summaryLabel && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-600">
+                    <MapPin
+                      className="w-3.5 h-3.5 text-slate-500 flex-shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{clustering.summaryLabel}</span>
+                  </span>
                 )}
-              </div>
-            )}
-            <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
-              {isExpanded ? (
-                <ChevronUp className="w-5 h-5 text-slate-600" />
-              ) : (
-                <ChevronDown className="w-5 h-5 text-slate-600" />
+                {bookableCount > 0 && !isExpanded && (
+                  <span className="block text-xs text-primary-700 font-medium mt-0.5">
+                    {bookableCount} bookable experience
+                    {bookableCount > 1 ? "s" : ""}
+                  </span>
+                )}
+              </span>
+            </span>
+
+            <span className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+              {totalEstimatedCost && totalEstimatedCost.amount > 0 && (
+                <span className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-full text-sm text-slate-700 font-semibold">
+                  <DollarSign
+                    className="w-4 h-4 text-slate-500"
+                    aria-hidden="true"
+                  />
+                  {formatCost(
+                    totalEstimatedCost.amount,
+                    totalEstimatedCost.currency,
+                  )}
+                </span>
               )}
-            </div>
-          </div>
-        </button>
+              <span className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                {isExpanded ? (
+                  <ChevronUp
+                    className="w-5 h-5 text-slate-600"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ChevronDown
+                    className="w-5 h-5 text-slate-600"
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
+            </span>
+          </button>
+        </h3>
 
         {/* Day header action bar: Maps route links + optional quick remix controls */}
         {(googleMapsUrl || appleMapsUrl || onQuickAction) && (
@@ -461,9 +478,12 @@ export function ItineraryDay({
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
                 >
-                  <Navigation className="w-3.5 h-3.5 text-slate-600" />
+                  <Navigation
+                    className="w-3.5 h-3.5 text-slate-600"
+                    aria-hidden="true"
+                  />
                   Google Maps route
                 </a>
               )}
@@ -472,9 +492,12 @@ export function ItineraryDay({
                   href={appleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-slate-600" />
+                  <MapPin
+                    className="w-3.5 h-3.5 text-slate-600"
+                    aria-hidden="true"
+                  />
                   Apple Maps
                 </a>
               )}
@@ -487,9 +510,12 @@ export function ItineraryDay({
                   onClick={() =>
                     onQuickAction({ type: "relax_day", dayNumber })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 ring-1 ring-amber-200/80 hover:bg-amber-100 transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 ring-1 ring-amber-200/80 hover:bg-amber-100 transition-colors"
                 >
-                  <Coffee className="w-3.5 h-3.5 text-amber-700" />
+                  <Coffee
+                    className="w-3.5 h-3.5 text-amber-700"
+                    aria-hidden="true"
+                  />
                   Relax this day
                 </button>
                 <button
@@ -497,9 +523,12 @@ export function ItineraryDay({
                   onClick={() =>
                     onQuickAction({ type: "rain_backup", dayNumber })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-900 ring-1 ring-sky-200/80 hover:bg-sky-100 transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-900 ring-1 ring-sky-200/80 hover:bg-sky-100 transition-colors"
                 >
-                  <CloudRain className="w-3.5 h-3.5 text-sky-700" />
+                  <CloudRain
+                    className="w-3.5 h-3.5 text-sky-700"
+                    aria-hidden="true"
+                  />
                   Rainy-day backup
                 </button>
               </div>
@@ -510,7 +539,10 @@ export function ItineraryDay({
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="px-4 sm:px-6 pb-6 border-t border-gray-100">
+        <div
+          id={contentId}
+          className="px-4 sm:px-6 pb-6 border-t border-gray-100"
+        >
           {/* Day Summary */}
           <p className="text-gray-600 text-sm leading-relaxed mt-4 mb-6">
             {summary}

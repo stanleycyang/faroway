@@ -33,7 +33,7 @@ export function MilestoneToast({ milestone, onShare, onDismiss }: Props) {
           <button
             type="button"
             onClick={onShare}
-            className="mt-2.5 inline-flex items-center gap-1.5 bg-[#FAF8F3] text-[#143D46] text-xs font-bold px-3 py-1.5 rounded-full hover:bg-[#EFF5F3] transition-colors shadow"
+            className="mt-2.5 inline-flex min-h-11 items-center gap-1.5 bg-[#FAF8F3] text-[#143D46] text-xs font-bold px-3.5 py-2 rounded-full hover:bg-[#EFF5F3] transition-colors shadow"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Share your
             progress
@@ -42,7 +42,7 @@ export function MilestoneToast({ milestone, onShare, onDismiss }: Props) {
         <button
           type="button"
           onClick={onDismiss}
-          className="w-7 h-7 rounded-lg text-white/90 hover:bg-white/10 flex items-center justify-center flex-shrink-0"
+          className="w-11 h-11 rounded-lg text-white/90 hover:bg-white/10 flex items-center justify-center flex-shrink-0"
           aria-label="Dismiss"
         >
           <X className="w-4 h-4" aria-hidden="true" />

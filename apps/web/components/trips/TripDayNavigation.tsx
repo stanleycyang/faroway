@@ -35,6 +35,7 @@ export function TripDayNavigation({
       {days.map((day, index) => (
         <button
           key={`${day.dayNumber}:${day.date}`}
+          type="button"
           ref={(element) => {
             tabs.current[index] = element;
           }}

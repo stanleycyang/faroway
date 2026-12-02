@@ -20,7 +20,14 @@ import { getPopularDestinations, getTrendingDestinations } from '../../services/
 import type { DestinationInfo } from '@faroway/types';
 import { useTripStore } from '../../stores/tripStore';
 import { useUserStore } from '../../stores/userStore';
-import { colors, borderRadius, shadows, fontFamilies } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { USE_NATIVE_DRIVER } from '../../lib/animation';
@@ -128,6 +135,7 @@ export default function ExploreScreen() {
       <Animated.ScrollView
         key={fontScaleEpoch}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: USE_NATIVE_DRIVER,
@@ -245,20 +253,7 @@ export default function ExploreScreen() {
         )}
         {/* Places to fall in love with */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, styles.sectionHeaderTitle]}>
-              Places to fall in love with
-            </Text>
-            <TouchableOpacity
-              style={styles.sectionHeaderAction}
-              onPress={handleCreateTrip}
-              accessibilityRole="button"
-              accessibilityLabel="Find a place"
-              accessibilityHint="Opens the trip planner"
-            >
-              <Text style={styles.seeAllButton}>Find a place</Text>
-            </TouchableOpacity>
-          </View>
+          <Text style={styles.sectionTitle}>Places to fall in love with</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -341,7 +336,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   scrollContent: {
     paddingTop: 8,
@@ -355,7 +350,7 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 14,
-    color: '#475569',
+    color: travel.muted,
     marginBottom: 4,
   },
   headerTitle: {
@@ -363,7 +358,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     letterSpacing: -0.7,
-    fontWeight: '700',
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   notificationButton: {
@@ -413,7 +408,8 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: fontFamilies.display,
     fontSize: 26,
-    fontWeight: '800',
+    lineHeight: 32,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#fff',
     marginBottom: 8,
   },
@@ -436,7 +432,7 @@ const styles = StyleSheet.create({
   heroButtonText: {
     fontFamily: fontFamilies.sansBold,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: fontWeightForPlatform('700'),
     color: colors.action.primary,
   },
   heroFeatures: {
@@ -568,7 +564,7 @@ const styles = StyleSheet.create({
   planTripFabText: {
     fontFamily: fontFamilies.sansBold,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: fontWeightForPlatform('700'),
     color: '#FFFFFF',
   },
 });

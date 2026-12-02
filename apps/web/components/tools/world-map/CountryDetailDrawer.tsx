@@ -244,7 +244,7 @@ export function CountryDetailDrawer({
       <button
         type="button"
         aria-label="Close"
-        className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm animate-fade-in"
+        className="fixed inset-0 z-[55] bg-slate-900/40 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
       />
 
@@ -254,7 +254,7 @@ export function CountryDetailDrawer({
         aria-modal="true"
         aria-labelledby="country-drawer-title"
         tabIndex={-1}
-        className="fixed z-50 bg-white shadow-2xl overflow-hidden flex flex-col inset-x-0 bottom-0 top-auto rounded-t-2xl max-h-[92vh] md:top-0 md:bottom-0 md:right-0 md:left-auto md:w-[440px] md:max-h-screen md:rounded-none md:rounded-l-2xl animate-slide-up md:animate-slide-in-right"
+        className="fixed z-[60] bg-white shadow-2xl overflow-hidden flex flex-col inset-x-0 bottom-0 top-auto rounded-t-2xl max-h-[92dvh] md:top-0 md:bottom-0 md:right-0 md:left-auto md:w-[440px] md:max-h-screen md:rounded-none md:rounded-l-2xl animate-slide-up md:animate-slide-in-right"
       >
         <div className="md:hidden flex justify-center pt-2.5 pb-1">
           <div className="w-10 h-1 rounded-full bg-slate-300" />
@@ -285,7 +285,7 @@ export function CountryDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
+            className="w-11 h-11 shrink-0 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
             aria-label="Close"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -435,10 +435,11 @@ export function CountryDetailDrawer({
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
                   <Field label="Times visited">
                     <input
                       type="number"
+                      inputMode="numeric"
                       aria-label="Times visited"
                       min="0"
                       step="1"
@@ -456,7 +457,7 @@ export function CountryDetailDrawer({
                     />
                   </Field>
                   <Field label="Rating">
-                    <div className="flex items-center gap-1 h-[38px]">
+                    <div className="flex items-center gap-0.5 min-h-11">
                       {[1, 2, 3, 4, 5].map((r) => {
                         const active = (draft.rating ?? 0) >= r;
                         return (
@@ -472,15 +473,15 @@ export function CountryDetailDrawer({
                                     : (r as 1 | 2 | 3 | 4 | 5),
                               })
                             }
-                            className={`p-1 transition-all ${
+                            className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-all ${
                               active
-                                ? "text-amber-600 scale-110"
+                                ? "text-amber-700 scale-110"
                                 : "text-slate-500 hover:text-slate-700"
                             }`}
                             aria-label={`Rate ${r} out of 5`}
                           >
                             <Star
-                              className="w-4 h-4"
+                              className="w-5 h-5"
                               fill={active ? "currentColor" : "none"}
                               aria-hidden="true"
                             />
@@ -530,12 +531,12 @@ export function CountryDetailDrawer({
           </div>
         </div>
 
-        <div className="border-t border-slate-100 px-5 py-3.5 flex items-center justify-between gap-3 bg-[#FAF8F3]">
+        <div className="border-t border-slate-100 px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F3]">
           {isPinned ? (
             <button
               type="button"
               onClick={unpin}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-red-700 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-red-700 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" /> Remove pin
             </button>
@@ -548,7 +549,7 @@ export function CountryDetailDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-200/60 transition-colors"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-200/60 transition-colors"
             >
               Cancel
             </button>
@@ -556,7 +557,7 @@ export function CountryDetailDrawer({
               <button
                 type="button"
                 onClick={save}
-                className="text-sm font-semibold text-white bg-primary-700 hover:bg-primary-800 px-5 py-2 rounded-lg transition-all"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-white bg-primary-700 hover:bg-primary-800 px-5 py-2 rounded-lg transition-all"
               >
                 Save details
               </button>
@@ -564,7 +565,7 @@ export function CountryDetailDrawer({
               <button
                 type="button"
                 onClick={moreOpen ? save : pinAndClose}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-primary-700 hover:bg-primary-800 px-5 py-2 rounded-lg transition-all"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white bg-primary-700 hover:bg-primary-800 px-5 py-2 rounded-lg transition-all"
               >
                 <MapPin className="w-4 h-4" aria-hidden="true" /> Pin{" "}
                 {countryLabel}
@@ -578,7 +579,7 @@ export function CountryDetailDrawer({
 }
 
 const inputClass =
-  "w-full rounded-lg ring-1 ring-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-700/40 focus:outline-none";
+  "w-full rounded-lg ring-1 ring-slate-200 px-3 py-2 text-base sm:text-sm focus:ring-2 focus:ring-primary-700/40 focus:outline-none";
 
 function Field({
   label,

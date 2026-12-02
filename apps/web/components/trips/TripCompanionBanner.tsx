@@ -190,7 +190,7 @@ export function TripCompanionBanner({
                 type="button"
                 onClick={() => setChecklistOpen((open) => !open)}
                 aria-expanded={checklistOpen}
-                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary-800 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-800 hover:underline"
               >
                 {checklistOpen ? (
                   <>
@@ -261,7 +261,7 @@ export function TripCompanionBanner({
                 type="button"
                 disabled={disabled}
                 onClick={() => onTriggerRainSwap(targetRainDay)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 transition-colors disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 transition-colors disabled:opacity-50"
               >
                 <CloudRain className="h-3.5 w-3.5" aria-hidden="true" />
                 Swap Day {targetRainDay} for indoor backup
@@ -277,7 +277,7 @@ export function TripCompanionBanner({
           role="dialog"
           aria-modal="true"
           aria-label={`Taxi card for ${upNext.stop.name}`}
-          className="fixed inset-0 z-[100] flex flex-col justify-between overflow-y-auto bg-white p-6 sm:p-10 text-slate-950"
+          className="fixed inset-0 z-[100] flex flex-col justify-between overflow-y-auto bg-white p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10 text-slate-950"
         >
           <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4">
             <span className="text-sm font-bold uppercase tracking-widest text-slate-700">

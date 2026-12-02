@@ -32,12 +32,12 @@ test("country search explains a failed list and retries to a selectable country"
   ).toContainText("Country search couldn’t load");
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await page
-    .getByRole("searchbox", { name: "Search countries" })
+    .getByRole("combobox", { name: "Search countries" })
     .fill("United States");
   await expect(
-    page.getByRole("button", { name: /United States.*USA/ }),
+    page.getByRole("option", { name: /United States.*USA/ }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /United States.*USA/ }).click();
+  await page.getByRole("option", { name: /United States.*USA/ }).click();
   await expect(
     page.getByRole("heading", { name: /United States/ }),
   ).toBeVisible();

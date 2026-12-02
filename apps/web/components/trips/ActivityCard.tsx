@@ -299,23 +299,20 @@ export function ActivityCard({ activity, date, rationale }: ActivityCardProps) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
-          {/* Category badge on image */}
-          <div className="absolute top-3 left-3">
+          {/* Category & Top Rated / Popular badges */}
+          <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ${config.badge}`}
             >
               {config.label}
             </span>
-          </div>
 
-          {/* Top Rated / Popular badge */}
-          {badge && (
-            <div className="absolute top-3 right-3">
+            {badge && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 text-gray-900 shadow-sm backdrop-blur-sm">
                 {badge.icon} {badge.label}
               </span>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Rating overlay on image */}
           {typeof rating === "number" && rating > 0 && (
@@ -941,7 +938,7 @@ export function RestaurantCard({
                                   "restaurant_search_fallback",
                                 )
                               }
-                              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
+                              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
                             >
                               <span>Find a table on OpenTable</span>
                               <ExternalLink
@@ -976,7 +973,7 @@ export function RestaurantCard({
                                   "restaurant_tripadvisor_cta",
                                 )
                               }
-                              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
                             >
                               <span>View on Tripadvisor</span>
                               <ExternalLink

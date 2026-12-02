@@ -403,7 +403,11 @@ export function OnTripCompanionCard({
           presentationStyle="fullScreen"
           onRequestClose={() => setShowTaxiModal(false)}
         >
-          <SafeAreaView style={styles.taxiModalContainer} edges={['top', 'bottom']}>
+          <SafeAreaView
+            style={styles.taxiModalContainer}
+            edges={['top', 'bottom']}
+            accessibilityViewIsModal
+          >
             <View style={styles.taxiModalHeader}>
               <Text style={styles.taxiModalKicker}>DRIVER CARD</Text>
               <TouchableOpacity

@@ -57,6 +57,7 @@ export function TripRemixSheet({
   const [busy, setBusy] = useState(false);
   const [resultSummary, setResultSummary] = useState<string | null>(null);
   const [resultNotice, setResultNotice] = useState<string | null>(null);
+  const [resultError, setResultError] = useState(false);
   const [diffItems, setDiffItems] = useState<CopilotDiffItem[]>([]);
   const [undoSnapshot, setUndoSnapshot] = useState<{
     localDays: TripDay[];
@@ -91,6 +92,7 @@ export function TripRemixSheet({
       setInstruction('');
       setResultSummary(null);
       setResultNotice(null);
+      setResultError(false);
       setDiffItems([]);
       setUndoSnapshot(null);
     }
@@ -104,6 +106,7 @@ export function TripRemixSheet({
     setInstruction('');
     setResultSummary(null);
     setResultNotice(null);
+    setResultError(false);
     setDiffItems([]);
     setUndoSnapshot(null);
   }, [dayNumber]);
@@ -146,6 +149,7 @@ export function TripRemixSheet({
 
       setResultSummary(response.summary);
       setResultNotice(response.notice ?? null);
+      setResultError(!response.applied);
       setDiffItems(response.diff);
 
       if (response.updatedAt) {
@@ -165,6 +169,7 @@ export function TripRemixSheet({
       }
     } catch (error) {
       if (!mountedRef.current || (error as Error)?.name === 'AbortError') return;
+      setResultError(true);
       setResultSummary('Could not update this day right now.');
       setResultNotice(
         error instanceof Error ? error.message : 'Check your connection and try again.'
@@ -195,12 +200,14 @@ export function TripRemixSheet({
       onApplyUpdatedDays(snapshot.localDays);
       setUndoSnapshot(null);
       setDiffItems([]);
+      setResultError(false);
       setResultSummary(`Reverted your last edit on Day ${dayNumber}.`);
       setResultNotice(null);
       return;
     }
 
     if (!snapshot.undoRevisionId) {
+      setResultError(true);
       setResultSummary('No saved revision is available to undo.');
       setResultNotice('Pull down to refresh your latest trip.');
       return;
@@ -230,11 +237,13 @@ export function TripRemixSheet({
         onApplyUpdatedDays(response.updatedDays ?? snapshot.localDays, response.updatedAt);
         setUndoSnapshot(null);
         setDiffItems([]);
+        setResultError(false);
         setResultSummary(response.summary || `Reverted your last edit on Day ${dayNumber}.`);
         setResultNotice(response.notice ?? null);
         onSyncComplete?.();
         hapticFeedback.success();
       } else {
+        setResultError(true);
         setResultSummary(response.summary || 'Could not undo your last edit.');
         setResultNotice(
           response.notice ?? 'Your saved itinerary was not changed. Check your connection.'
@@ -243,6 +252,7 @@ export function TripRemixSheet({
       }
     } catch (error) {
       if (!mountedRef.current || (error as Error)?.name === 'AbortError') return;
+      setResultError(true);
       setResultSummary('Could not undo your last edit.');
       setResultNotice(
         error instanceof Error ? error.message : 'Check your connection and try again.'
@@ -270,7 +280,7 @@ export function TripRemixSheet({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
+      <SafeAreaView edges={['top', 'bottom']} style={styles.container} accessibilityViewIsModal>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' || Platform.OS === 'android' ? 'padding' : undefined}
@@ -297,16 +307,25 @@ export function TripRemixSheet({
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets={Platform?.OS === 'ios'}
             showsVerticalScrollIndicator={false}
           >
+            {busy ? (
+              <View style={styles.busyBanner} accessibilityLiveRegion="polite">
+                <SafeActivityIndicator size="small" color="#143D46" />
+                <Text style={styles.busyBannerText}>Updating Day {dayNumber}…</Text>
+              </View>
+            ) : null}
+
             {/* Quick 1-Tap Actions */}
             <Text style={styles.sectionLabel}>Quick adjustments</Text>
             <View style={styles.quickGrid}>
               <TouchableOpacity
-                style={styles.quickActionCard}
+                style={[styles.quickActionCard, busy && styles.buttonDisabled]}
                 disabled={busy}
                 onPress={() => void executeAction('relax_day')}
                 accessibilityRole="button"
+                accessibilityState={{ disabled: busy }}
                 accessibilityLabel={`Make Day ${dayNumber} more relaxed`}
               >
                 <Ionicons name="cafe-outline" size={20} color="#0F766E" />
@@ -319,10 +338,11 @@ export function TripRemixSheet({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.quickActionCard}
+                style={[styles.quickActionCard, busy && styles.buttonDisabled]}
                 disabled={busy}
                 onPress={() => void executeAction('rain_backup')}
                 accessibilityRole="button"
+                accessibilityState={{ disabled: busy }}
                 accessibilityLabel={`Rainy-day indoor backup for Day ${dayNumber}`}
               >
                 <Ionicons name="rainy-outline" size={20} color="#143D46" />
@@ -335,7 +355,7 @@ export function TripRemixSheet({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.quickActionCard}
+                style={[styles.quickActionCard, busy && styles.buttonDisabled]}
                 disabled={busy}
                 onPress={() =>
                   void executeAction('shift_day', {
@@ -345,6 +365,7 @@ export function TripRemixSheet({
                   })
                 }
                 accessibilityRole="button"
+                accessibilityState={{ disabled: busy }}
                 accessibilityLabel={`Later start on Day ${dayNumber}`}
               >
                 <Ionicons name="sunny-outline" size={20} color="#B45309" />
@@ -441,8 +462,14 @@ export function TripRemixSheet({
 
             {/* Before / After Diff Card + Undo */}
             {resultSummary ? (
-              <View style={styles.resultCard} accessibilityLiveRegion="polite">
-                <Text style={styles.resultSummary}>{resultSummary}</Text>
+              <View
+                style={[styles.resultCard, resultError && styles.resultCardError]}
+                accessibilityRole={resultError ? 'alert' : undefined}
+                accessibilityLiveRegion="polite"
+              >
+                <Text style={[styles.resultSummary, resultError && styles.resultSummaryError]}>
+                  {resultSummary}
+                </Text>
                 {diffItems.map((item, idx) => (
                   <View key={`${item.dayNumber}-${item.slot}-${idx}`} style={styles.diffRow}>
                     <Text style={styles.diffBadge}>{item.action.toUpperCase()}</Text>
@@ -453,13 +480,18 @@ export function TripRemixSheet({
                     </Text>
                   </View>
                 ))}
-                {resultNotice ? <Text style={styles.resultNotice}>{resultNotice}</Text> : null}
+                {resultNotice ? (
+                  <Text style={[styles.resultNotice, resultError && styles.resultNoticeError]}>
+                    {resultNotice}
+                  </Text>
+                ) : null}
                 {undoSnapshot ? (
                   <TouchableOpacity
-                    style={styles.undoBtn}
+                    style={[styles.undoBtn, busy && styles.buttonDisabled]}
                     onPress={() => void handleUndo()}
                     disabled={busy}
                     accessibilityRole="button"
+                    accessibilityState={{ disabled: busy }}
                     accessibilityLabel="Undo last remix change"
                   >
                     <Ionicons name="arrow-undo-outline" size={16} color="#0f172a" />
@@ -623,6 +655,22 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.5,
   },
+  busyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: borderRadius.md,
+    backgroundColor: '#EFF5F3',
+    borderWidth: 1,
+    borderColor: '#DCE5E3',
+  },
+  busyBannerText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#143D46',
+  },
   resultCard: {
     borderRadius: borderRadius.md,
     backgroundColor: '#F0FDFA',
@@ -631,11 +679,18 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 10,
   },
+  resultCardError: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
   resultSummary: {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '700',
     color: '#134E4A',
+  },
+  resultSummaryError: {
+    color: '#991B1B',
   },
   diffRow: {
     flexDirection: 'row',
@@ -660,6 +715,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: '#334155',
+  },
+  resultNoticeError: {
+    color: '#991B1B',
   },
   undoBtn: {
     minHeight: 44,

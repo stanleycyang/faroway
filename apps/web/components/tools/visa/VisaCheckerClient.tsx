@@ -118,7 +118,7 @@ export function VisaCheckerClient({
             id="visa-passport"
             value={passportCode}
             onChange={(e) => setPassportCode(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
           >
             <option value="">Select your passport country</option>
             {passportCountries.map((p) => (
@@ -141,7 +141,7 @@ export function VisaCheckerClient({
             id="visa-destination"
             value={destinationSlug}
             onChange={(e) => setDestinationSlug(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
           >
             <option value="">Select a destination</option>
             {guides.map((g) => (
