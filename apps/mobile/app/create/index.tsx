@@ -60,7 +60,14 @@ import {
   popularDestinations,
   travelerTypes,
 } from '@faroway/constants';
-import { colors, borderRadius, shadows, fontFamilies } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 
 export default function CreateTripScreen() {
@@ -376,7 +383,11 @@ export default function CreateTripScreen() {
         setTravelerMemory(null);
         setMemoryApplied(false);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (isRecoveryCurrent()) {
+          Alert.alert('Could not clear defaults', 'Please try again.');
+        }
+      });
   }, [userId, isRecoveryCurrent]);
 
   const handleSelectDestination = (name: string, country: string, placeId?: string) => {
@@ -642,7 +653,9 @@ export default function CreateTripScreen() {
                   )}
                   <View style={styles.selectedDestinationContent}>
                     <Text style={styles.selectedDestinationCountry}>{draftInput.country}</Text>
-                    <Text style={styles.selectedDestinationName}>{draftInput.destination}</Text>
+                    <Text style={styles.selectedDestinationName} numberOfLines={2}>
+                      {draftInput.destination}
+                    </Text>
                   </View>
                   <View style={styles.changeButton}>
                     <Text style={styles.changeButtonText}>Change</Text>
@@ -813,6 +826,7 @@ export default function CreateTripScreen() {
                   onChangeText={(text) => setDraftInput({ originCity: text.slice(0, 200) })}
                   icon="airplane-outline"
                   autoCapitalize="words"
+                  returnKeyType="next"
                 />
                 <Input
                   label="Departure airport (optional)"
@@ -823,6 +837,8 @@ export default function CreateTripScreen() {
                   }
                   icon="navigate-outline"
                   autoCapitalize="characters"
+                  autoCorrect={false}
+                  returnKeyType="done"
                   error={airportCodeError}
                 />
                 <TouchableOpacity
@@ -1051,7 +1067,7 @@ export default function CreateTripScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     flexDirection: 'row',
@@ -1073,7 +1089,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: fontFamilies.display,
     fontSize: 18,
-    fontWeight: '700',
+    lineHeight: 24,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   signInBanner: {
@@ -1148,6 +1165,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 16,
     left: 16,
+    right: 16,
   },
   selectedDestinationCountry: {
     fontSize: 12,
@@ -1157,8 +1175,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   selectedDestinationName: {
+    fontFamily: fontFamilies.display,
     fontSize: 28,
-    fontWeight: '800',
+    lineHeight: 34,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#fff',
   },
   changeButton: {

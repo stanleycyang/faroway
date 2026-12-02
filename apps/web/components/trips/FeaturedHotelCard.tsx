@@ -270,7 +270,7 @@ export function FeaturedHotelCard({
                             "featured_hotel_compare",
                           );
                         }}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
                       >
                         <span>{link.label}</span>
                         <ExternalLink

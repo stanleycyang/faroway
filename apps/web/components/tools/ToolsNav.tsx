@@ -20,7 +20,10 @@ export function ToolsNav() {
   return (
     <div className="sticky top-16 lg:top-20 z-40 bg-[#FAF8F3]/95 backdrop-blur-xl border-b border-[#DCE5E3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
+        <nav
+          aria-label="Travel tools"
+          className="flex items-center gap-2 py-2 overflow-x-auto scrollbar-hide"
+        >
           {TOOL_LINKS.map((link) => {
             const isActive =
               link.href === "/tools"
@@ -31,7 +34,8 @@ export function ToolsNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                aria-current={isActive ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                   isActive
                     ? "bg-primary-700 text-white shadow-sm"
                     : "text-slate-700 hover:text-[#143D46] hover:bg-[#EFF5F3]"

@@ -13,7 +13,7 @@ import {
 import { useUserStore } from '../../stores/userStore';
 import { updateUserProfile } from '../../services/api';
 import { ProfileEditorBoundary, type EditorProfile } from '../../components/ProfileEditorBoundary';
-import { colors, borderRadius } from '../../constants/theme';
+import { colors, borderRadius, travel } from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 
 const BUDGET_ICONS: Record<
@@ -236,7 +236,7 @@ function PreferencesScreenEditor({ profile }: { profile: EditorProfile }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     flexDirection: 'row',

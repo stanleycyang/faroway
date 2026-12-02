@@ -232,7 +232,7 @@ export function ItineraryGenerationLoader({
               </a>
               <a
                 href="/dashboard"
-                className="inline-flex min-h-9 items-center rounded-full border border-white/30 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 My trips
               </a>

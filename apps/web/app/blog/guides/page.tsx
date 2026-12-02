@@ -50,7 +50,7 @@ export default async function GuidesIndexPage() {
   };
 
   return (
-    <>
+    <main id="main-content" tabIndex={-1}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -94,6 +94,6 @@ export default async function GuidesIndexPage() {
       <div className="max-w-7xl mx-auto px-6">
         <NewsletterCTA />
       </div>
-    </>
+    </main>
   );
 }

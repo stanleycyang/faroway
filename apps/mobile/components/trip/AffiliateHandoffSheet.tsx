@@ -1,9 +1,23 @@
 import React from 'react';
-import { ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AFFILIATE_DISCLOSURE_SHORT } from '@faroway/constants';
-import { borderRadius, colors, fontFamilies, shadows } from '../../constants/theme';
+import {
+  borderRadius,
+  colors,
+  fontFamilies,
+  fontWeightForPlatform,
+  shadows,
+} from '../../constants/theme';
 import {
   formatAffiliatePartnerName,
   type ConfirmAffiliateOpenParams,
@@ -11,6 +25,7 @@ import {
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 
 const SafeModal = Modal ?? ('Modal' as unknown as typeof Modal);
+const SafeScrollView = ScrollView ?? ('ScrollView' as unknown as typeof ScrollView);
 
 export interface AffiliateHandoffSheetProps {
   visible: boolean;
@@ -38,84 +53,86 @@ export function AffiliateHandoffCard({
 
   return (
     <View style={styles.sheet} accessibilityViewIsModal>
-      <SafeAreaView edges={['bottom']}>
-        <View style={styles.header}>
-          <View style={styles.partnerBadge}>
-            <Ionicons name="shield-checkmark-outline" size={14} color="#0F766E" />
-            <Text style={styles.partnerBadgeText}>{partnerName}</Text>
+      <SafeAreaView edges={['bottom']} style={styles.sheetSafeArea}>
+        <SafeScrollView bounces={false} showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <View style={styles.partnerBadge}>
+              <Ionicons name="shield-checkmark-outline" size={14} color="#0F766E" />
+              <Text style={styles.partnerBadgeText}>{partnerName}</Text>
+            </View>
+            <TouchableOpacity
+              onPress={onClose}
+              disabled={opening}
+              style={[styles.closeButton, opening && styles.closeButtonDisabled]}
+              accessibilityRole="button"
+              accessibilityLabel="Close partner handoff"
+              accessibilityState={{ disabled: opening }}
+            >
+              <Ionicons name="close" size={22} color="#0F172A" />
+            </TouchableOpacity>
           </View>
+
+          <Text style={styles.title} accessibilityRole="header">
+            Continue to {partnerName}
+          </Text>
+          <Text style={styles.itemTitle} numberOfLines={2}>
+            {params.itemName}
+          </Text>
+
+          <View style={styles.detailsBox}>
+            <View style={styles.detailRow}>
+              <Ionicons name="pricetag-outline" size={16} color="#475569" />
+              <Text style={styles.detailText}>
+                {params.priceLabel
+                  ? `Estimated price: ${params.priceLabel}`
+                  : 'Final price is confirmed on the partner site'}
+              </Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Ionicons name="document-text-outline" size={16} color="#475569" />
+              <Text style={styles.detailText}>
+                {params.cancellationLabel ||
+                  'Availability, taxes, and cancellation terms are confirmed with the partner before payment.'}
+              </Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Ionicons name="bookmark-outline" size={16} color="#475569" />
+              <Text style={styles.detailText}>
+                Your Faroway itinerary stays saved here when you return.
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.disclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
+
           <TouchableOpacity
+            style={[styles.primaryButton, opening && styles.primaryButtonDisabled]}
+            onPress={() => onConfirm(params)}
+            disabled={opening}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`Continue to ${partnerName}`}
+          >
+            {opening ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Text style={styles.primaryButtonText}>Continue to {partnerName}</Text>
+                <Ionicons name="open-outline" size={16} color="#FFFFFF" />
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.secondaryButton}
             onPress={onClose}
             disabled={opening}
-            style={[styles.closeButton, opening && styles.closeButtonDisabled]}
             accessibilityRole="button"
-            accessibilityLabel="Close partner handoff"
-            accessibilityState={{ disabled: opening }}
+            accessibilityLabel="Not now"
           >
-            <Ionicons name="close" size={22} color="#0F172A" />
+            <Text style={styles.secondaryButtonText}>Not now</Text>
           </TouchableOpacity>
-        </View>
-
-        <Text style={styles.title} accessibilityRole="header">
-          Continue to {partnerName}
-        </Text>
-        <Text style={styles.itemTitle} numberOfLines={2}>
-          {params.itemName}
-        </Text>
-
-        <View style={styles.detailsBox}>
-          <View style={styles.detailRow}>
-            <Ionicons name="pricetag-outline" size={16} color="#475569" />
-            <Text style={styles.detailText}>
-              {params.priceLabel
-                ? `Estimated price: ${params.priceLabel}`
-                : 'Final price is confirmed on the partner site'}
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Ionicons name="document-text-outline" size={16} color="#475569" />
-            <Text style={styles.detailText}>
-              {params.cancellationLabel ||
-                'Availability, taxes, and cancellation terms are confirmed with the partner before payment.'}
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Ionicons name="bookmark-outline" size={16} color="#475569" />
-            <Text style={styles.detailText}>
-              Your Faroway itinerary stays saved here when you return.
-            </Text>
-          </View>
-        </View>
-
-        <Text style={styles.disclosure}>{AFFILIATE_DISCLOSURE_SHORT}</Text>
-
-        <TouchableOpacity
-          style={[styles.primaryButton, opening && styles.primaryButtonDisabled]}
-          onPress={() => onConfirm(params)}
-          disabled={opening}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={`Continue to ${partnerName}`}
-        >
-          {opening ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <>
-              <Text style={styles.primaryButtonText}>Continue to {partnerName}</Text>
-              <Ionicons name="open-outline" size={16} color="#FFFFFF" />
-            </>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={onClose}
-          disabled={opening}
-          accessibilityRole="button"
-          accessibilityLabel="Not now"
-        >
-          <Text style={styles.secondaryButtonText}>Not now</Text>
-        </TouchableOpacity>
+        </SafeScrollView>
       </SafeAreaView>
     </View>
   );
@@ -151,6 +168,7 @@ export function AffiliateHandoffSheet({
     <SafeModal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType={reduceMotion ? 'none' : 'slide'}
       onRequestClose={onClose}
     >
@@ -175,12 +193,16 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: '#FFFFFF',
+    maxHeight: '90%',
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     paddingHorizontal: 24,
     paddingTop: 18,
     paddingBottom: 16,
     ...shadows.lg,
+  },
+  sheetSafeArea: {
+    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',
@@ -218,7 +240,8 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fontFamilies.display,
     fontSize: 22,
-    fontWeight: '700',
+    lineHeight: 28,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0F172A',
     marginBottom: 4,
   },

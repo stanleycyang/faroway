@@ -30,7 +30,13 @@ import { WEB_BASE_URL } from '../../constants/api';
 import { isValidIataAirportCode } from '../../lib/flightOrigin';
 import { useUserStore } from '../../stores/userStore';
 import { useTripStore } from '../../stores/tripStore';
-import { colors, borderRadius } from '../../constants/theme';
+import {
+  colors,
+  borderRadius,
+  fontFamilies,
+  fontWeightForPlatform,
+  travel,
+} from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 import { requestStoreReview, hasRealStoreListing } from '../../lib/storeReview';
 import {
@@ -94,8 +100,13 @@ function MenuItem({
 function GuestProfileCard() {
   const { signInWithGoogle, signInWithApple, loading } = useAuthContext();
   const [authLoading, setAuthLoading] = useState(false);
+  const authLockRef = useRef(false);
+
+  const isLoading = loading || authLoading;
 
   const handleGoogleSignIn = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setAuthLoading(true);
     try {
       await signInWithGoogle();
@@ -106,11 +117,14 @@ function GuestProfileCard() {
         Alert.alert('Sign In Failed', msg);
       }
     } finally {
+      authLockRef.current = false;
       setAuthLoading(false);
     }
   };
 
   const handleAppleSignIn = async () => {
+    if (authLockRef.current || isLoading) return;
+    authLockRef.current = true;
     setAuthLoading(true);
     try {
       await signInWithApple();
@@ -121,11 +135,10 @@ function GuestProfileCard() {
         Alert.alert('Sign In Failed', e.message || 'Please try again');
       }
     } finally {
+      authLockRef.current = false;
       setAuthLoading(false);
     }
   };
-
-  const isLoading = loading || authLoading;
 
   return (
     <View style={styles.guestCard}>
@@ -210,6 +223,9 @@ export default function ProfileScreen() {
     undefined
   );
   const [avoidEarlyDraft, setAvoidEarlyDraft] = useState(false);
+  const [savingMemory, setSavingMemory] = useState(false);
+  const [memorySavedNotice, setMemorySavedNotice] = useState(false);
+  const memorySaveLockRef = useRef(false);
   const [authActionBusy, setAuthActionBusy] = useState<'logout' | 'delete' | null>(null);
   const authActionLockRef = useRef(false);
   const mountedRef = useRef(true);
@@ -242,6 +258,7 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     setEditingMemory(false);
+    setMemorySavedNotice(false);
     reloadMemory();
   }, [reloadMemory]);
 
@@ -252,6 +269,7 @@ export default function ProfileScreen() {
   );
 
   const handleSaveMemoryEdit = () => {
+    if (memorySaveLockRef.current) return;
     const ownerId = user?.id;
     const rev = accountRevision;
     const trimmedAirport = airportDraft.trim().toUpperCase();
@@ -261,6 +279,8 @@ export default function ProfileScreen() {
       return;
     }
     setAirportError(null);
+    memorySaveLockRef.current = true;
+    setSavingMemory(true);
     hapticFeedback.selection();
     void saveTravelerMemory(ownerId, {
       homeAirport: trimmedAirport || undefined,
@@ -272,12 +292,17 @@ export default function ProfileScreen() {
         setMemory(saved);
         setAirportDraft(saved?.homeAirport ?? '');
         setEditingMemory(false);
+        setMemorySavedNotice(true);
         hapticFeedback.success();
       })
       .catch(() => {
         if (isCurrentAccount(ownerId, rev)) {
           Alert.alert('Could not save defaults', 'Please try again.');
         }
+      })
+      .finally(() => {
+        memorySaveLockRef.current = false;
+        if (mountedRef.current) setSavingMemory(false);
       });
   };
 
@@ -301,9 +326,14 @@ export default function ProfileScreen() {
                 setBudgetDraft(undefined);
                 setAvoidEarlyDraft(false);
                 setEditingMemory(false);
+                setMemorySavedNotice(false);
                 hapticFeedback.success();
               })
-              .catch(() => undefined);
+              .catch(() => {
+                if (isCurrentAccount(ownerId, rev)) {
+                  Alert.alert('Could not clear defaults', 'Please try again.');
+                }
+              });
           },
         },
       ]
@@ -380,6 +410,7 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={Platform?.OS === 'ios'}
         >
           {/* Header */}
           <View style={styles.header}>
@@ -470,6 +501,7 @@ export default function ProfileScreen() {
                     hapticFeedback.light();
                     setAirportDraft(memory?.homeAirport ?? '');
                     setAirportError(null);
+                    setMemorySavedNotice(false);
                     setBudgetDraft(memory?.defaultBudget);
                     setAvoidEarlyDraft(memory?.avoidEarlyStarts ?? false);
                     setEditingMemory((v) => !v);
@@ -485,6 +517,12 @@ export default function ProfileScreen() {
 
               {!editingMemory ? (
                 <>
+                  {memorySavedNotice ? (
+                    <View style={styles.memorySavedBanner} accessibilityLiveRegion="polite">
+                      <Ionicons name="checkmark-circle" size={16} color="#0F766E" />
+                      <Text style={styles.memorySavedText}>Defaults saved</Text>
+                    </View>
+                  ) : null}
                   {hasMemory && memoryLines.length > 0 ? (
                     <View style={styles.memoryPillList}>
                       {memoryLines.map((line) => (
@@ -524,9 +562,11 @@ export default function ProfileScreen() {
                       if (airportError) setAirportError(null);
                     }}
                     placeholder="e.g., SFO, JFK, LHR"
-                    placeholderTextColor="#64748b"
+                    placeholderTextColor={travel.muted}
                     autoCapitalize="characters"
                     autoCorrect={false}
+                    returnKeyType="done"
+                    onSubmitEditing={handleSaveMemoryEdit}
                     maxLength={10}
                     accessibilityLabel="Home airport code"
                   />
@@ -589,12 +629,20 @@ export default function ProfileScreen() {
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={styles.memorySaveBtn}
+                    style={[styles.memorySaveBtn, savingMemory && styles.memorySaveBtnDisabled]}
                     onPress={handleSaveMemoryEdit}
+                    disabled={savingMemory}
                     accessibilityRole="button"
-                    accessibilityLabel="Save traveler memory defaults"
+                    accessibilityState={{ disabled: savingMemory, busy: savingMemory }}
+                    accessibilityLabel={
+                      savingMemory
+                        ? 'Saving traveler memory defaults'
+                        : 'Save traveler memory defaults'
+                    }
                   >
-                    <Text style={styles.memorySaveBtnText}>Save defaults</Text>
+                    <Text style={styles.memorySaveBtnText}>
+                      {savingMemory ? 'Saving…' : 'Save defaults'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -688,7 +736,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   scrollContent: {
     paddingBottom: 32,
@@ -702,8 +750,10 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   headerTitle: {
+    fontFamily: fontFamilies.display,
     fontSize: 28,
-    fontWeight: '700',
+    lineHeight: 34,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#0f172a',
   },
   // ─── Guest / Logged-Out ──────────
@@ -748,7 +798,7 @@ const styles = StyleSheet.create({
   guestTerms: {
     marginTop: 14,
     fontSize: 12,
-    color: '#64748b',
+    color: travel.muted,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -847,7 +897,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 12,
-    color: '#64748b',
+    color: travel.muted,
   },
   statDivider: {
     width: 1,
@@ -863,7 +913,7 @@ const styles = StyleSheet.create({
   menuSectionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748b',
+    color: travel.muted,
     marginBottom: 12,
     letterSpacing: 0,
   },
@@ -1050,9 +1100,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 4,
   },
+  memorySaveBtnDisabled: {
+    opacity: 0.55,
+  },
   memorySaveBtnText: {
     fontSize: 15,
     fontWeight: '700',
     color: '#ffffff',
+  },
+  memorySavedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDFA',
+    borderWidth: 1,
+    borderColor: '#99F6E4',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  memorySavedText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#134E4A',
   },
 });

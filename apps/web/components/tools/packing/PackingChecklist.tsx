@@ -155,7 +155,7 @@ function SavedPackingChecklist({
   return (
     <div>
       {/* Progress bar */}
-      <div className="sticky top-28 lg:top-32 z-30 bg-white/95 backdrop-blur-sm border-b border-[#DCE5E3] py-4 mb-6 print-static print-border-none">
+      <div className="sticky top-[7.875rem] lg:top-[8.875rem] z-30 bg-white/95 backdrop-blur-sm border-b border-[#DCE5E3] py-4 mb-6 print-static print-border-none">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-semibold text-slate-900">
             {checkedCount}/{totalItems} packed
@@ -167,7 +167,7 @@ function SavedPackingChecklist({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 transition-colors print-hidden"
+              className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm text-slate-600 hover:text-slate-900 transition-colors print-hidden"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               Print

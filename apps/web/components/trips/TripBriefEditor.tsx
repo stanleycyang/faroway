@@ -185,7 +185,7 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
     .map(formatHumanVibe)
     .filter(Boolean);
   const inputStyle =
-    "mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+    "mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-base sm:text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
   const list = (value: string) => [
     ...new Set(
       value
@@ -513,6 +513,7 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
             <input
               required
               type="number"
+              inputMode="numeric"
               min={1}
               max={50}
               disabled={hotelSearch !== null}
@@ -526,6 +527,7 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
             <input
               required
               type="number"
+              inputMode="numeric"
               min={0}
               max={49}
               disabled={hotelSearch !== null}
@@ -577,6 +579,9 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
             Starting airport (optional)
             <input
               maxLength={10}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               value={airport}
               onChange={(event) => setAirport(event.target.value)}
               className={inputStyle}
@@ -634,7 +639,7 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
               ] as const
             ).map(([value, label]) => (
               <label
-                className="mt-3 flex items-center gap-2 text-sm"
+                className="mt-1 flex min-h-11 items-center gap-2 text-sm cursor-pointer"
                 key={value}
               >
                 <input
@@ -704,7 +709,7 @@ function BriefForm({ trip, onSaved, onReload }: TripBriefEditorProps) {
                   )}
                 </select>
               </label>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-sm cursor-pointer">
                 <input
                   type="checkbox"
                   checked={flightConsent}

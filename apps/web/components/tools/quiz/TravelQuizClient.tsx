@@ -89,7 +89,7 @@ export function TravelQuizClient({
     <main className="min-h-screen">
       <div
         ref={contentRef}
-        className="max-w-2xl mx-auto px-6 pt-28 lg:pt-32 pb-16"
+        className="max-w-2xl mx-auto px-6 pt-10 lg:pt-14 pb-16"
       >
         {state === "intro" && (
           <div className="text-center animate-fade-in">

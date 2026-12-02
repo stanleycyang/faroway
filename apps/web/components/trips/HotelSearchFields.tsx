@@ -35,7 +35,7 @@ export function HotelSearchFields({
   };
   const initialAdults = adults ?? travelers;
   const input =
-    "mt-1 block min-h-11 w-full rounded-xl border border-gray-300 p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/30";
+    "mt-1 block min-h-11 w-full rounded-xl border border-gray-300 p-3 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/30";
   return (
     <fieldset className="rounded-xl border border-gray-200 p-4 my-4">
       <legend className="font-semibold px-1">
@@ -75,6 +75,9 @@ export function HotelSearchFields({
             <input
               value={value.countryCode}
               maxLength={2}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               onChange={(event) =>
                 onChange({
                   ...value,
@@ -90,6 +93,9 @@ export function HotelSearchFields({
             <input
               value={value.guestNationality}
               maxLength={2}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               onChange={(event) =>
                 onChange({
                   ...value,
@@ -109,6 +115,7 @@ export function HotelSearchFields({
                 Adults in room {index + 1}
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={8}
                   value={room.adults}

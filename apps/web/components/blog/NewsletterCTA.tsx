@@ -85,14 +85,23 @@ export function NewsletterCTA() {
             <input
               id="newsletter-email"
               type="email"
+              inputMode="email"
+              enterKeyHint="send"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               maxLength={254}
               required
               disabled={!hydrated || status === "loading"}
               autoComplete="email"
+              aria-invalid={status === "error" || undefined}
+              aria-describedby={
+                status === "error" ? "newsletter-error" : undefined
+              }
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
-              className="flex-1 rounded-xl border border-[#DCE5E3] bg-white px-4 py-3 text-slate-900 outline-none placeholder:text-slate-500 focus:border-primary-700 focus:ring-2 focus:ring-primary-700"
+              className="flex-1 rounded-xl border border-[#DCE5E3] bg-white px-4 py-3 text-base sm:text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-primary-700 focus:ring-2 focus:ring-primary-700"
             />
             <button
               type="submit"
@@ -104,7 +113,11 @@ export function NewsletterCTA() {
           </form>
         )}
         {status === "error" && (
-          <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+          <p
+            id="newsletter-error"
+            role="alert"
+            className="mt-3 text-sm font-medium text-red-700"
+          >
             We couldn’t confirm your subscription. Please try again.
           </p>
         )}

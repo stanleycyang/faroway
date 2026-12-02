@@ -266,7 +266,7 @@ export function WorldMapApp({
               Travel Tracker
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <CountrySearch onPick={(iso, name) => setSelected({ iso, name })} />
             <ProfileSwitcher />
             <ExportMenu
@@ -284,7 +284,7 @@ export function WorldMapApp({
             className="border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-3 rounded-xl"
           >
             <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold uppercase tracking-[0.18em] text-red-700">
@@ -298,7 +298,7 @@ export function WorldMapApp({
               <button
                 type="button"
                 onClick={() => downloadBackupJson()}
-                className="text-xs font-semibold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg transition-colors"
+                className="min-h-11 text-xs font-semibold bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg transition-colors"
               >
                 Download backup
               </button>
@@ -306,9 +306,9 @@ export function WorldMapApp({
                 type="button"
                 onClick={clearPersistError}
                 aria-label="Dismiss storage warning"
-                className="w-7 h-7 rounded-lg text-red-500 hover:bg-red-100 flex items-center justify-center"
+                className="w-11 h-11 rounded-lg text-red-700 hover:bg-red-100 flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -358,7 +358,7 @@ export function WorldMapApp({
         )}
 
         {/* Footer mark */}
-        <div className="flex items-center justify-between pt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600">
           <span className="inline-flex items-center gap-2">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-clay" />
             faroway.ai · world map
@@ -402,7 +402,7 @@ export function WorldMapApp({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[55] w-[min(92vw,420px)] animate-slide-up"
+          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[55] w-[min(92vw,420px)] animate-slide-up"
         >
           <div className="bg-slate-900 text-white rounded-xl shadow-2xl ring-1 ring-white/10 px-4 py-3 flex items-center justify-between gap-3">
             <span className="text-sm leading-snug truncate">
@@ -414,17 +414,17 @@ export function WorldMapApp({
               <button
                 type="button"
                 onClick={handleUndoRemoval}
-                className="inline-flex items-center gap-1.5 bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Undo
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Undo
               </button>
               <button
                 type="button"
                 onClick={() => setUndoRemoval(null)}
                 aria-label="Dismiss"
-                className="w-7 h-7 rounded-lg text-white/70 hover:bg-white/10 flex items-center justify-center"
+                className="w-11 h-11 rounded-lg text-white/80 hover:bg-white/10 flex items-center justify-center"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>

@@ -53,10 +53,10 @@ export function PhotoUpload({ value, onChange }: Props) {
         <button
           type="button"
           onClick={() => onChange(undefined)}
-          className="absolute top-2 right-2 w-8 h-8 rounded-full bg-slate-900/80 text-white flex items-center justify-center hover:bg-slate-900 transition-colors"
+          className="absolute top-2 right-2 w-11 h-11 rounded-full bg-slate-900/80 text-white flex items-center justify-center hover:bg-slate-900 transition-colors"
           aria-label="Remove photo"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     );
@@ -65,7 +65,7 @@ export function PhotoUpload({ value, onChange }: Props) {
   return (
     <div className="space-y-2">
       <label
-        className={`relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-[#FAF8F3] hover:bg-[#EFF5F3] hover:border-primary-700/60 transition-colors py-8 cursor-pointer ${
+        className={`relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-[#FAF8F3] hover:bg-[#EFF5F3] hover:border-primary-700/60 focus-within:ring-2 focus-within:ring-primary-700 focus-within:ring-offset-2 transition-colors py-8 cursor-pointer ${
           busy ? "opacity-60 pointer-events-none" : ""
         }`}
       >
@@ -80,12 +80,18 @@ export function PhotoUpload({ value, onChange }: Props) {
           ref={fileRef}
           type="file"
           accept="image/*"
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? "photo-upload-error" : undefined}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           onChange={handleFile}
         />
       </label>
       {error && (
-        <div className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2">
+        <div
+          id="photo-upload-error"
+          role="alert"
+          className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2"
+        >
           {error}
         </div>
       )}

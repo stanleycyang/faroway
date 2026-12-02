@@ -128,6 +128,7 @@ function CheckoutSession({
   const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [historyError, setHistoryError] = useState(false);
+  const [refreshingHistory, setRefreshingHistory] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const endpoint = tripId
@@ -138,6 +139,7 @@ function CheckoutSession({
     if (!isOwnerMode || !endpoint) return;
     const sequence = ++readSequence.current;
     const current = () => mounted.current && sequence === readSequence.current;
+    setRefreshingHistory(true);
     try {
       const response = await fetch(endpoint, {
         cache: "no-store",
@@ -145,7 +147,7 @@ function CheckoutSession({
       });
       if (!current()) return;
       if (!response.ok) throw new Error();
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       if (!current()) return;
       if (
         typeof data?.enabled !== "boolean" ||
@@ -159,6 +161,8 @@ function CheckoutSession({
     } catch {
       if (!current()) return;
       setHistoryError(true);
+    } finally {
+      if (current()) setRefreshingHistory(false);
     }
   }, [endpoint, isOwnerMode]);
 
@@ -362,8 +366,13 @@ function CheckoutSession({
           className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900"
         >
           Your booking steps could not be loaded.{" "}
-          <button onClick={() => void refresh()} className="underline">
-            Try again
+          <button
+            type="button"
+            disabled={refreshingHistory}
+            onClick={() => void refresh()}
+            className="min-h-11 px-1 font-semibold underline disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {refreshingHistory ? "Trying again…" : "Try again"}
           </button>
         </p>
       )}
@@ -443,9 +452,9 @@ function CheckoutSession({
               aria-label="Close checkout review"
               disabled={busy}
               onClick={close}
-              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
             <ShieldCheck
               className="mb-4 h-7 w-7 text-[#0F766E]"

@@ -9,7 +9,7 @@ import {
   updateNotificationPreferences,
   getVerifiedNotificationPreferences,
 } from '../../services/pushConsentService';
-import { colors, borderRadius } from '../../constants/theme';
+import { colors, borderRadius, travel } from '../../constants/theme';
 import { hapticFeedback } from '../../utils/haptics';
 
 interface NotificationSetting {
@@ -54,8 +54,42 @@ const defaultSettings: Record<string, boolean> = {
 };
 
 export default function NotificationsScreen() {
+  const router = useRouter();
   const { user, accountRevision } = useUserStore();
-  return <NotificationsEditor key={`${user?.id}:${accountRevision}`} />;
+  useEffect(() => {
+    if (!user && typeof router.replace === 'function') {
+      router.replace('/(tabs)/profile');
+    }
+  }, [user, router]);
+  if (!user) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <View style={styles.signedOutContainer}>
+          <Text style={styles.signedOutTitle} accessibilityRole="header">
+            Sign in to manage notifications
+          </Text>
+          <Text style={styles.signedOutBody}>
+            Return to Profile to sign in and choose which trip updates you’d like to receive.
+          </Text>
+          <TouchableOpacity
+            style={styles.signedOutButton}
+            onPress={() => {
+              if (typeof router.replace === 'function') {
+                router.replace('/(tabs)/profile');
+              } else {
+                router.back();
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Return to Profile"
+          >
+            <Text style={styles.signedOutButtonText}>Return to Profile</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+  return <NotificationsEditor key={`${user.id}:${accountRevision}`} />;
 }
 
 function NotificationsEditor() {
@@ -150,7 +184,13 @@ function NotificationsEditor() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => router.back()}
+          onPress={() => {
+            if (typeof router.canGoBack === 'function' && !router.canGoBack()) {
+              router.replace?.('/(tabs)/profile');
+            } else {
+              router.back();
+            }
+          }}
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
@@ -174,7 +214,7 @@ function NotificationsEditor() {
               Enable device notifications, then choose the updates you want below.
             </Text>
             {push.error && (
-              <Text accessibilityRole="alert" style={styles.settingDescription}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
                 {push.error}
               </Text>
             )}
@@ -182,10 +222,19 @@ function NotificationsEditor() {
           <Switch
             value={push.enabled}
             disabled={push.isLoading || !user}
+            trackColor={{
+              false: colors.surface[700],
+              true: colors.action.primary,
+            }}
+            thumbColor="#fff"
+            ios_backgroundColor={colors.surface[700]}
             accessibilityLabel="Notifications on this device"
             onValueChange={(value) => {
-              void (value ? push.enable() : push.disable()).catch((reason) =>
-                Alert.alert('Notification settings', reason.message)
+              void (value ? push.enable() : push.disable()).catch((reason: unknown) =>
+                Alert.alert(
+                  'Notification settings',
+                  reason instanceof Error ? reason.message : 'Please try again.'
+                )
               );
             }}
           />
@@ -200,9 +249,9 @@ function NotificationsEditor() {
           </Text>
         )}
         {preferencesError && (
-          <View style={styles.settingItem}>
+          <View style={[styles.settingItem, styles.errorBanner]}>
             <View style={styles.settingContent}>
-              <Text accessibilityRole="alert" style={styles.settingDescription}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
                 {preferencesError}
               </Text>
             </View>
@@ -210,9 +259,9 @@ function NotificationsEditor() {
               accessibilityRole="button"
               accessibilityLabel="Retry notification preferences"
               onPress={() => setLoadAttempt((attempt) => attempt + 1)}
-              style={styles.backButton}
+              style={styles.retryButton}
             >
-              <Ionicons name="refresh" size={22} color="#475569" />
+              <Ionicons name="refresh" size={22} color="#991B1B" />
             </TouchableOpacity>
           </View>
         )}
@@ -220,7 +269,7 @@ function NotificationsEditor() {
           {notificationSettings.map((setting) => (
             <View key={setting.id} style={styles.settingItem}>
               <View style={styles.settingIconContainer}>
-                <Ionicons name={setting.icon} size={20} color={colors.primary[400]} />
+                <Ionicons name={setting.icon} size={20} color={colors.action.primary} />
               </View>
               <View style={styles.settingContent}>
                 <Text style={styles.settingTitle}>{setting.title}</Text>
@@ -231,7 +280,7 @@ function NotificationsEditor() {
                 onValueChange={() => toggleSetting(setting.id)}
                 trackColor={{
                   false: colors.surface[700],
-                  true: colors.primary[500],
+                  true: colors.action.primary,
                 }}
                 thumbColor="#fff"
                 ios_backgroundColor={colors.surface[700]}
@@ -252,7 +301,7 @@ function NotificationsEditor() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: travel.paperBg,
   },
   header: {
     flexDirection: 'row',
@@ -322,7 +371,60 @@ const styles = StyleSheet.create({
   },
   settingDescription: {
     fontSize: 14,
-    color: '#64748b',
+    color: travel.muted,
     lineHeight: 21,
+  },
+  errorBanner: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    marginBottom: 16,
+  },
+  errorText: {
+    fontSize: 14,
+    color: '#991B1B',
+    lineHeight: 20,
+    marginTop: 4,
+    fontWeight: '600',
+  },
+  retryButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FEE2E2',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  signedOutContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 12,
+  },
+  signedOutTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#0f172a',
+    textAlign: 'center',
+  },
+  signedOutBody: {
+    fontSize: 15,
+    color: '#475569',
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  signedOutButton: {
+    marginTop: 8,
+    minHeight: 48,
+    paddingHorizontal: 24,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.action.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  signedOutButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#ffffff',
   },
 });

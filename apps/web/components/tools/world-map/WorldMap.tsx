@@ -151,7 +151,7 @@ export function WorldMap({ visits, readOnly, onCountryClick }: WorldMapProps) {
       <CornerTicks />
 
       {/* Projection caption, bottom-right corner of the map canvas */}
-      <div className="pointer-events-none absolute bottom-3 right-3 z-10 text-[9px] font-bold uppercase tracking-[0.22em] text-slate-500/80">
+      <div className="pointer-events-none absolute bottom-3 right-3 z-10 text-[9px] font-bold uppercase tracking-[0.22em] text-slate-600">
         Equal Earth Projection
       </div>
 
@@ -306,9 +306,9 @@ export function WorldMap({ visits, readOnly, onCountryClick }: WorldMapProps) {
           onClick={zoomIn}
           aria-label="Zoom in"
           disabled={position.zoom >= MAX_ZOOM}
-          className="w-9 h-9 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          className="w-11 h-11 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
-          <Plus className="w-4 h-4" strokeWidth={2} />
+          <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
         </button>
         <div className="h-px bg-ink/10 mx-1.5" aria-hidden />
         <button
@@ -316,9 +316,9 @@ export function WorldMap({ visits, readOnly, onCountryClick }: WorldMapProps) {
           onClick={zoomOut}
           aria-label="Zoom out"
           disabled={position.zoom <= MIN_ZOOM}
-          className="w-9 h-9 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          className="w-11 h-11 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
-          <Minus className="w-4 h-4" strokeWidth={2} />
+          <Minus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
         </button>
         <div className="h-px bg-ink/10 mx-1.5" aria-hidden />
         <button
@@ -326,9 +326,9 @@ export function WorldMap({ visits, readOnly, onCountryClick }: WorldMapProps) {
           onClick={resetZoom}
           aria-label="Reset zoom"
           disabled={position.zoom === 1 && position.coordinates[0] === 10}
-          className="w-9 h-9 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          className="w-11 h-11 flex items-center justify-center text-ink hover:bg-ink/5 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
-          <Maximize className="w-4 h-4" strokeWidth={2} />
+          <Maximize className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 

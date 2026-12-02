@@ -115,7 +115,7 @@ export default async function ClusterPage({ params }: PageProps) {
   };
 
   return (
-    <>
+    <main id="main-content" tabIndex={-1}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -186,6 +186,6 @@ export default async function ClusterPage({ params }: PageProps) {
       <div className="max-w-7xl mx-auto px-6">
         <NewsletterCTA />
       </div>
-    </>
+    </main>
   );
 }

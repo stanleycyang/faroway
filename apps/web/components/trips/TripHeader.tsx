@@ -76,7 +76,7 @@ export function TripHeader({
             }
             className="flex min-h-11 items-center gap-2 rounded-full bg-black/20 px-3 text-sm font-semibold backdrop-blur"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {backUrl === "/" ? "Home" : "My trips"}
           </Link>
           <Logo size="sm" variant="light" href="/" hideWordmarkOnMobile />
@@ -88,7 +88,7 @@ export function TripHeader({
               aria-label="Share trip"
               className="flex h-11 w-11 items-center justify-center rounded-full bg-black/20 backdrop-blur hover:bg-black/40 disabled:cursor-wait disabled:opacity-50"
             >
-              <Share2 className="h-5 w-5" />
+              <Share2 className="h-5 w-5" aria-hidden="true" />
             </button>
           ) : (
             <span className="w-11" />
@@ -110,19 +110,19 @@ export function TripHeader({
           </h1>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/90">
             <span className="inline-flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-4 w-4" aria-hidden="true" />
               {formatDate(startDate)} – {formatDate(endDate)}
               {duration !== null && (
                 <span className="text-white/70">({duration} days)</span>
               )}
             </span>
             <span className="inline-flex items-center gap-2">
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4" aria-hidden="true" />
               {travelers} {travelers === 1 ? "traveler" : "travelers"}
             </span>
             {totalCost && totalCost.amount > 0 && (
               <span className="inline-flex items-center gap-2">
-                <DollarSign className="h-4 w-4" />
+                <DollarSign className="h-4 w-4" aria-hidden="true" />
                 {formatCost(totalCost.amount, totalCost.currency)} estimated
               </span>
             )}

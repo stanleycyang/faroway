@@ -136,7 +136,7 @@ export default function LandingPage() {
       <Header />
       <main id="home-main-content" tabIndex={-1}>
         {/* ─── Hero Section — Warm, editorial, conversion-optimized ──────────── */}
-        <section className="relative min-h-screen flex items-start overflow-hidden lg:items-center">
+        <section className="relative lg:min-h-screen flex items-start overflow-hidden lg:items-center">
           {/* Warm paper gradient background */}
           <div className="absolute inset-0 bg-gradient-to-br from-[#FAF8F3] via-white to-[#EFF5F3]/70" />
           {/* Subtle decorative blobs */}
@@ -241,9 +241,9 @@ export default function LandingPage() {
                           />
                         </div>
                         <div>
-                          <h3 className="font-bold text-slate-900 text-sm">
+                          <p className="font-bold text-slate-900 text-sm">
                             Tokyo Adventure
-                          </h3>
+                          </p>
                           <p className="text-xs text-slate-600">
                             7 days · 2 travelers
                           </p>
@@ -308,7 +308,7 @@ export default function LandingPage() {
           </div>
 
           {/* Scroll indicator */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+          <div className="hidden lg:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2">
             <span className="text-slate-600 text-xs font-medium tracking-widest uppercase">
               Discover
             </span>
@@ -434,7 +434,7 @@ export default function LandingPage() {
             <div className="grid md:grid-cols-2 gap-4 lg:gap-5">
               {/* Hero feature — AI Itinerary with travel image */}
               <FadeInOnScroll className="md:col-span-2">
-                <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all group min-h-[320px] lg:min-h-[360px]">
+                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[320px] lg:min-h-[360px]">
                   {/* Background travel image */}
                   <Image
                     fallbackAlt="Illustrated travel route"
@@ -446,7 +446,7 @@ export default function LandingPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/40" />
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-950/60 to-transparent" />
-                  <div className="relative z-10 p-8 lg:p-10 flex flex-col justify-center h-full">
+                  <div className="relative z-10 p-8 lg:p-10 flex flex-1 flex-col justify-center">
                     <div className="max-w-lg">
                       <div className="w-14 h-14 rounded-2xl bg-primary-700 flex items-center justify-center mb-5 shadow-lg shadow-primary-900/25">
                         <Sparkles
@@ -484,8 +484,8 @@ export default function LandingPage() {
               </FadeInOnScroll>
 
               {/* Vibe-Based Personalization with image */}
-              <FadeInOnScroll delay={100}>
-                <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all h-full group min-h-[360px]">
+              <FadeInOnScroll delay={100} className="h-full">
+                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[360px]">
                   <Image
                     fallbackAlt="Illustrated travel route"
                     src={getImageUrl(IMAGE_PATHS.marketing.travelDiscovery)}
@@ -495,7 +495,7 @@ export default function LandingPage() {
                     className="object-cover group-hover:scale-105 transition-transform duration-1000"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/70 to-surface-950/30" />
-                  <div className="relative z-10 p-8 flex flex-col justify-end h-full">
+                  <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/30 to-rose-500/30 border border-primary/30 flex items-center justify-center mb-4 backdrop-blur-sm">
                       <Heart
                         className="w-6 h-6 text-primary-200"
@@ -532,8 +532,8 @@ export default function LandingPage() {
               </FadeInOnScroll>
 
               {/* Partner booking links with image */}
-              <FadeInOnScroll delay={200}>
-                <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all h-full group min-h-[360px]">
+              <FadeInOnScroll delay={200} className="h-full">
+                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[360px]">
                   <Image
                     fallbackAlt="Illustrated travel route"
                     src={getImageUrl(IMAGE_PATHS.marketing.hotelFeature)}
@@ -543,7 +543,7 @@ export default function LandingPage() {
                     className="object-cover group-hover:scale-105 transition-transform duration-1000"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/70 to-surface-950/30" />
-                  <div className="relative z-10 p-8 flex flex-col justify-end h-full">
+                  <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/30 to-yellow-500/30 border border-amber-500/30 flex items-center justify-center mb-4 backdrop-blur-sm">
                       <Zap
                         className="w-6 h-6 text-amber-300"
@@ -565,7 +565,7 @@ export default function LandingPage() {
               {/* Offline + Search — wide row */}
               <FadeInOnScroll delay={100} className="md:col-span-2">
                 <div className="grid sm:grid-cols-2 gap-4 lg:gap-5">
-                  <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all group min-h-[220px]">
+                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[220px]">
                     <Image
                       fallbackAlt="Illustrated travel route"
                       src={getImageUrl(IMAGE_PATHS.marketing.travelPlanning)}
@@ -575,7 +575,7 @@ export default function LandingPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-1000"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/50" />
-                    <div className="relative z-10 p-8 flex items-center gap-5 h-full">
+                    <div className="relative z-10 p-8 flex flex-1 items-center gap-5">
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/30 to-emerald-500/30 border border-accent/30 flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
                         <WifiOff
                           className="w-7 h-7 text-accent-300"
@@ -595,7 +595,7 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all group min-h-[220px]">
+                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[220px]">
                     <Image
                       fallbackAlt="Illustrated travel route"
                       src={getImageUrl(IMAGE_PATHS.marketing.roadTrip)}
@@ -605,7 +605,7 @@ export default function LandingPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-1000"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/50" />
-                    <div className="relative z-10 p-8 flex items-center gap-5 h-full">
+                    <div className="relative z-10 p-8 flex flex-1 items-center gap-5">
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/30 to-sky-500/30 border border-blue-500/30 flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
                         <MapPin
                           className="w-7 h-7 text-blue-300"
@@ -721,7 +721,11 @@ export default function LandingPage() {
                     "Hiker overlooking a stunning scenic vista at sunrise",
                 },
               ].map((item, i) => (
-                <FadeInOnScroll key={item.step} delay={i * 150}>
+                <FadeInOnScroll
+                  key={item.step}
+                  delay={i * 150}
+                  className="h-full"
+                >
                   <div className="relative overflow-hidden rounded-2xl border border-slate-200 hover:border-primary-700/30 transition-all group h-full shadow-sm hover:shadow-lg bg-white">
                     {/* Background image */}
                     <div className="relative h-44 overflow-hidden">
@@ -733,7 +737,7 @@ export default function LandingPage() {
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover group-hover:scale-110 transition-transform duration-700"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-surface-950 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                       {/* Step number badge */}
                       <div
                         className={`absolute top-4 left-4 w-10 h-10 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center text-sm font-bold text-white shadow-lg z-10`}
@@ -784,7 +788,7 @@ export default function LandingPage() {
                     href={`/destinations/${dest.name.toLowerCase().replace(/ /g, "-")}`}
                     className="group cursor-pointer block"
                   >
-                    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/[0.06] hover:border-primary/30 transition-all duration-500">
+                    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-[#DCE5E3] hover:border-primary/30 transition-all duration-500">
                       <Image
                         fallbackAlt="Illustrated travel route"
                         src={dest.image}
@@ -807,7 +811,7 @@ export default function LandingPage() {
                         <p className="text-white/80 text-sm mb-3">
                           {dest.country}
                         </p>
-                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0">
+                        <div className="flex items-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 lg:translate-y-2 lg:group-hover:translate-y-0">
                           <span className="text-primary-200 text-sm font-medium">
                             Explore guide
                           </span>
@@ -848,7 +852,11 @@ export default function LandingPage() {
 
             <div className="grid md:grid-cols-3 gap-5">
               {whyReasons.map((reason, i) => (
-                <FadeInOnScroll key={reason.title} delay={i * 150}>
+                <FadeInOnScroll
+                  key={reason.title}
+                  delay={i * 150}
+                  className="h-full"
+                >
                   <div className="bg-white rounded-2xl p-8 transition-all h-full flex flex-col border border-slate-200 shadow-sm hover:shadow-md hover:border-primary-700/20">
                     <div className="w-12 h-12 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center mb-4">
                       <reason.Icon
@@ -954,8 +962,8 @@ export default function LandingPage() {
                 <div className="relative w-full max-w-sm">
                   <div className="absolute -inset-6 bg-gradient-to-br from-primary/20 to-amber-500/15 rounded-3xl blur-3xl" />
                   <div className="relative bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-8 shadow-2xl shadow-primary/10">
-                    <div className="bg-surface-900/90 backdrop-blur-sm rounded-2xl p-6 border border-white/[0.08]">
-                      <div className="flex items-center gap-3 mb-4 pb-4 border-b border-white/[0.08]">
+                    <div className="bg-[#143D46]/90 backdrop-blur-sm rounded-2xl p-6 border border-white/[0.12]">
+                      <div className="flex items-center gap-3 mb-4 pb-4 border-b border-white/[0.12]">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/30 to-amber-500/30 border border-white/10 flex items-center justify-center">
                           <MapPin
                             className="w-6 h-6 text-primary-300"
@@ -963,8 +971,8 @@ export default function LandingPage() {
                           />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-white">Tokyo</h4>
-                          <p className="text-sm text-white/70">
+                          <p className="font-semibold text-white">Tokyo</p>
+                          <p className="text-sm text-white/75">
                             7-day adventure
                           </p>
                         </div>

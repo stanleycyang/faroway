@@ -30,6 +30,8 @@ export function DatePicker({
 }: DatePickerProps) {
   const startDateId = useId();
   const endDateId = useId();
+  const startErrorId = useId();
+  const endErrorId = useId();
   const [showCalendar, setShowCalendar] = useState(false);
   // Draft state so users can adjust before confirming
   const [draftRange, setDraftRange] = useState<DateRange | undefined>(
@@ -105,6 +107,7 @@ export function DatePicker({
             id={startDateId}
             type="button"
             onClick={(event) => openCalendar(event.currentTarget)}
+            aria-describedby={startError ? startErrorId : undefined}
             aria-label={
               startDate
                 ? `Start date, ${format(startDate, "MMM d, yyyy")}`
@@ -117,7 +120,10 @@ export function DatePicker({
                 : "border-gray-200 hover:border-gray-300",
             )}
           >
-            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 shrink-0" />
+            <Calendar
+              className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 shrink-0"
+              aria-hidden="true"
+            />
             <span className={startDate ? "text-gray-900" : "text-slate-500"}>
               <span className="sm:hidden">
                 {startDate ? format(startDate, "MMM d") : "Add start"}
@@ -130,7 +136,13 @@ export function DatePicker({
             </span>
           </button>
           {startError && (
-            <p className="mt-1.5 text-sm text-red-500">{startError}</p>
+            <p
+              id={startErrorId}
+              role="alert"
+              className="mt-1.5 text-sm text-red-700"
+            >
+              {startError}
+            </p>
           )}
         </div>
 
@@ -145,6 +157,7 @@ export function DatePicker({
             id={endDateId}
             type="button"
             onClick={(event) => openCalendar(event.currentTarget)}
+            aria-describedby={endError ? endErrorId : undefined}
             aria-label={
               endDate
                 ? `End date, ${format(endDate, "MMM d, yyyy")}`
@@ -157,7 +170,10 @@ export function DatePicker({
                 : "border-gray-200 hover:border-gray-300",
             )}
           >
-            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 shrink-0" />
+            <Calendar
+              className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 shrink-0"
+              aria-hidden="true"
+            />
             <span className={endDate ? "text-gray-900" : "text-slate-500"}>
               <span className="sm:hidden">
                 {endDate ? format(endDate, "MMM d") : "Add end"}
@@ -168,7 +184,13 @@ export function DatePicker({
             </span>
           </button>
           {endError && (
-            <p className="mt-1.5 text-sm text-red-500">{endError}</p>
+            <p
+              id={endErrorId}
+              role="alert"
+              className="mt-1.5 text-sm text-red-700"
+            >
+              {endError}
+            </p>
           )}
         </div>
       </div>
@@ -234,7 +256,7 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={closeCalendar}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-gray-100 ml-4"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-gray-100 ml-4"
                 aria-label="Close calendar"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -252,8 +274,9 @@ export function DatePicker({
                   "--rdp-selected-font": "bold",
                   "--rdp-day-height": "2.75rem",
                   "--rdp-day-width": "min(2.75rem, calc((100vw - 2.5rem) / 7))",
+                  "--rdp-day_button-height": "2.75rem",
                   "--rdp-day_button-width":
-                    "min(2.5rem, calc((100vw - 2.75rem) / 7))",
+                    "min(2.75rem, calc((100vw - 2.5rem) / 7))",
                 } as React.CSSProperties
               }
             >

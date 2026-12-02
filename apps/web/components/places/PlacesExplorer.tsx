@@ -178,13 +178,14 @@ export function PlacesExplorer({
               <input
                 aria-label="Venue and city"
                 placeholder="Venue or category, city"
+                enterKeyHint="search"
                 maxLength={120}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   clearDisplay();
                 }}
-                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-base sm:text-sm"
               />
               <button
                 type="submit"

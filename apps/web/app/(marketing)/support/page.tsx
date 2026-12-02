@@ -325,8 +325,12 @@ export default function SupportPage() {
 
             <div className="grid md:grid-cols-3 gap-5">
               {quickStartSteps.map((step, i) => (
-                <FadeInOnScroll key={step.step} delay={i * 150}>
-                  <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all group min-h-[360px]">
+                <FadeInOnScroll
+                  key={step.step}
+                  delay={i * 150}
+                  className="h-full"
+                >
+                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[360px]">
                     <Image
                       src={step.image}
                       alt={step.imageAlt}
@@ -335,7 +339,7 @@ export default function SupportPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-1000"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/60 to-surface-950/20" />
-                    <div className="relative z-10 p-8 flex flex-col justify-end h-full">
+                    <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
                       <div className="w-10 h-10 rounded-full bg-primary-700 flex items-center justify-center mb-4 text-white font-bold text-lg shadow-lg">
                         {step.step}
                       </div>
@@ -367,7 +371,7 @@ export default function SupportPage() {
 
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
             <FadeInOnScroll>
-              <blockquote className="text-2xl lg:text-4xl font-bold text-white leading-tight mb-6">
+              <blockquote className="font-editorial text-2xl lg:text-4xl font-bold text-white leading-tight mb-6">
                 &ldquo;The best journeys answer questions that in the beginning
                 you didn&apos;t even think to ask.&rdquo;
               </blockquote>

@@ -69,7 +69,11 @@ function ResetPasswordContent() {
   };
 
   return (
-    <main className="min-h-screen bg-paper px-4 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen bg-paper px-4 py-12"
+    >
       <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-md flex-col justify-center">
         <div className="mb-8 flex justify-center">
           <Logo size="lg" variant="dark" />
@@ -77,7 +81,10 @@ function ResetPasswordContent() {
 
         {status === "saved" ? (
           <div className="rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
-            <Check className="mx-auto mb-4 h-12 w-12 text-emerald-600" />
+            <Check
+              className="mx-auto mb-4 h-12 w-12 text-emerald-600"
+              aria-hidden="true"
+            />
             <h1
               ref={successHeadingRef}
               tabIndex={-1}
@@ -99,7 +106,10 @@ function ResetPasswordContent() {
           </div>
         ) : (
           <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
-            <KeyRound className="mb-4 h-9 w-9 text-primary-700" />
+            <KeyRound
+              className="mb-4 h-9 w-9 text-primary-700"
+              aria-hidden="true"
+            />
             <h1 className="font-editorial text-3xl text-slate-900">
               Choose a new password
             </h1>
@@ -118,13 +128,16 @@ function ResetPasswordContent() {
                 <input
                   id="new-password"
                   type="password"
+                  enterKeyHint="next"
                   disabled={!hydrated || status === "saving"}
                   autoComplete="new-password"
                   minLength={8}
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? "reset-password-error" : undefined}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
                 />
               </div>
 
@@ -138,18 +151,22 @@ function ResetPasswordContent() {
                 <input
                   id="confirm-new-password"
                   type="password"
+                  enterKeyHint="done"
                   disabled={!hydrated || status === "saving"}
                   autoComplete="new-password"
                   minLength={8}
                   required
                   value={confirmation}
                   onChange={(event) => setConfirmation(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? "reset-password-error" : undefined}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
                 />
               </div>
 
               {error && (
                 <div
+                  id="reset-password-error"
                   role="alert"
                   className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                 >

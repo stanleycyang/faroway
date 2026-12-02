@@ -709,6 +709,7 @@ export function TripDetailClient({
       link.remove();
       URL.revokeObjectURL(url);
     }, 1000);
+    showFloatingNotice("Itinerary (.txt) downloaded.");
   };
 
   const handleDownloadCalendar = () => {
@@ -736,6 +737,7 @@ export function TripDetailClient({
       link.remove();
       URL.revokeObjectURL(url);
     }, 1000);
+    showFloatingNotice("Calendar file (.ics) downloaded.");
   };
 
   const handleDeleteTrip = async () => {
@@ -1237,7 +1239,7 @@ export function TripDetailClient({
               type="button"
               onClick={() => setFloatingNotice(null)}
               aria-label="Dismiss notice"
-              className="shrink-0 rounded-full px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
             >
               Dismiss
             </button>
@@ -1292,7 +1294,7 @@ export function TripDetailClient({
               type="button"
               onClick={handleRetry}
               disabled={isRetrying || isGenerating}
-              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`}
@@ -1331,11 +1333,11 @@ export function TripDetailClient({
                 )}
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-gray-900 mb-1">
+                <h2 className="font-semibold text-gray-900 mb-1">
                   {trip.status === "draft"
                     ? "Your trip is saved"
                     : "Planning was interrupted"}
-                </h3>
+                </h2>
                 <p className="text-sm text-gray-700 mb-4">
                   {trip.status === "draft"
                     ? "Your choices are saved. Start planning when you are ready."
@@ -1343,12 +1345,14 @@ export function TripDetailClient({
                       "Your saved trip is still available. Try planning again."}
                 </p>
                 <button
+                  type="button"
                   onClick={handleRetry}
                   disabled={isRetrying}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-primary-700 text-white rounded-lg font-medium hover:bg-primary-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-primary-700 text-white rounded-lg font-medium hover:bg-primary-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <RefreshCw
                     className={`w-4 h-4 ${isRetrying ? "animate-spin" : ""}`}
+                    aria-hidden="true"
                   />
                   {isRetrying
                     ? "Starting..."
@@ -1431,7 +1435,7 @@ export function TripDetailClient({
                 <button
                   type="button"
                   onClick={() => setPeekingDayOne(false)}
-                  className="inline-flex min-h-9 items-center rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
                 >
                   Back to live progress
                 </button>
@@ -1665,7 +1669,7 @@ export function TripDetailClient({
                 type="button"
                 onClick={handleRetry}
                 disabled={isRetrying}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`}
@@ -1909,7 +1913,7 @@ export function TripDetailClient({
                     type="button"
                     onClick={handleDeleteTrip}
                     disabled={isDeleting}
-                    className="rounded-full bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center rounded-full bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                   >
                     {isDeleting ? "Deleting…" : "Confirm delete"}
                   </button>
@@ -1917,7 +1921,7 @@ export function TripDetailClient({
                     type="button"
                     onClick={() => setConfirmDeleteOpen(false)}
                     disabled={isDeleting}
-                    className="rounded-full border border-red-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-11 items-center rounded-full border border-red-200 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Cancel
                   </button>
@@ -1939,7 +1943,7 @@ export function TripDetailClient({
             type="button"
             onClick={() => setFloatingNotice(null)}
             aria-label="Dismiss notice"
-            className="shrink-0 rounded-full px-2 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
           >
             Dismiss
           </button>
@@ -1961,11 +1965,14 @@ export function TripDetailClient({
                 : "translate-y-full opacity-0"
             }`}
           >
-            <div className="bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+            <div className="bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
-                    <Ticket className="w-5 h-5 text-primary-700" />
+                    <Ticket
+                      className="w-5 h-5 text-primary-700"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">
@@ -2111,20 +2118,24 @@ function FeaturedFlights({ days }: { days: TripDay[] | null }) {
       </div>
 
       <div className="relative p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm">
-            <Plane className="h-5 w-5 text-white" />
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 shrink-0 bg-white/15 rounded-xl flex items-center justify-center backdrop-blur-sm">
+              <Plane className="h-5 w-5 text-white" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base font-bold text-white">Your Flights</h3>
+              <p className="text-[11px] text-[#EFF5F3]/85">
+                {returnFlight
+                  ? "Outbound and return details"
+                  : "Outbound details · Return details unavailable"}
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-base font-bold text-white">Your Flights</h3>
-            <p className="text-[11px] text-[#EFF5F3]/85">
-              {returnFlight
-                ? "Outbound and return details"
-                : "Outbound details · Return details unavailable"}
+          <div className="sm:text-right">
+            <p className="text-lg sm:text-xl font-black text-white">
+              Estimates by flight
             </p>
-          </div>
-          <div className="ml-auto text-right">
-            <p className="text-xl font-black text-white">Estimates by flight</p>
             <p className="text-[11px] text-[#EFF5F3]/85">
               Confirm fares with the provider
             </p>
@@ -2287,7 +2298,7 @@ function FeaturedFlights({ days }: { days: TripDay[] | null }) {
                           placement: "featured_flights_fallback",
                         });
                       }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
                     >
                       <span>{link.label}</span>
                       <ExternalLink
@@ -2559,7 +2570,7 @@ function TripEssentialsStrip({
                   placement: "trip_details_essentials",
                 });
               }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors"
             >
               <span>{link.label}</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

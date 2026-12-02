@@ -95,7 +95,7 @@ export function SyncStatusBanner({
         icon: 'cloud-offline-outline' as const,
         text: "You're offline",
         subtext: hasPending ? `${pendingCount} changes pending` : 'Changes will sync when online',
-        color: '#f97316', // orange
+        color: '#9A3412', // high-contrast burnt orange (>= 4.5:1 on tint)
         bgColor: 'rgba(249, 115, 22, 0.15)',
       };
     }
@@ -105,7 +105,7 @@ export function SyncStatusBanner({
         icon: 'sync' as const,
         text: 'Syncing…',
         subtext: hasPending ? `${pendingCount} items remaining` : '',
-        color: '#6366f1', // indigo
+        color: '#3730A3', // high-contrast indigo (>= 4.5:1 on tint)
         bgColor: 'rgba(99, 102, 241, 0.15)',
         showSpinner: true,
       };
@@ -116,7 +116,7 @@ export function SyncStatusBanner({
         icon: 'cloud-upload-outline' as const,
         text: `${pendingCount} pending ${pendingCount === 1 ? 'change' : 'changes'}`,
         subtext: 'Tap to sync now',
-        color: '#f59e0b', // amber
+        color: '#92400E', // high-contrast amber (>= 4.5:1 on tint)
         bgColor: 'rgba(245, 158, 11, 0.15)',
         canSync: true,
       };
@@ -127,7 +127,7 @@ export function SyncStatusBanner({
         icon: 'warning-outline' as const,
         text: 'Sync failed',
         subtext: 'Tap to retry',
-        color: '#ef4444', // red
+        color: '#B91C1C', // high-contrast red (>= 4.5:1 on tint)
         bgColor: 'rgba(239, 68, 68, 0.15)',
         canSync: true,
       };
@@ -138,7 +138,7 @@ export function SyncStatusBanner({
       icon: 'checkmark-circle-outline' as const,
       text: 'All changes synced',
       subtext: '',
-      color: '#22c55e', // green
+      color: '#166534', // high-contrast green (>= 4.5:1 on tint)
       bgColor: 'rgba(34, 197, 94, 0.15)',
     };
   };
@@ -216,15 +216,21 @@ export function SyncIndicator() {
     return null;
   }
 
+  const indicatorLabel = isSyncing
+    ? 'Syncing changes'
+    : isOffline
+      ? 'Offline'
+      : `${pendingCount} pending ${pendingCount === 1 ? 'change' : 'changes'}`;
+
   return (
-    <View style={styles.indicator}>
+    <View style={styles.indicator} accessible accessibilityLabel={indicatorLabel}>
       {isSyncing ? (
-        <ActivityIndicator size="small" color="#6366f1" />
+        <ActivityIndicator size="small" color="#3730A3" />
       ) : isOffline ? (
-        <Ionicons name="cloud-offline-outline" size={16} color="#f97316" />
+        <Ionicons name="cloud-offline-outline" size={16} color="#9A3412" />
       ) : hasPending ? (
         <View style={styles.pendingBadge}>
-          <Ionicons name="cloud-upload-outline" size={14} color="#f59e0b" />
+          <Ionicons name="cloud-upload-outline" size={14} color="#92400E" />
           <Text style={styles.pendingCount}>{pendingCount}</Text>
         </View>
       ) : null}
@@ -297,7 +303,6 @@ const styles = StyleSheet.create({
   },
   subText: {
     fontSize: 12,
-    opacity: 0.8,
     marginTop: 2,
   },
   actionIcon: {
@@ -314,7 +319,7 @@ const styles = StyleSheet.create({
   pendingCount: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#f59e0b',
+    color: '#92400E',
   },
   badge: {
     flexDirection: 'row',
@@ -325,10 +330,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   pendingBadgeSmall: {
-    backgroundColor: '#f59e0b',
+    backgroundColor: '#B45309',
   },
   localBadgeSmall: {
-    backgroundColor: '#6366f1',
+    backgroundColor: '#4338CA',
   },
   badgeText: {
     fontSize: 10,

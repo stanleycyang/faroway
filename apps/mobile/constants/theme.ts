@@ -1,4 +1,24 @@
-import type { ViewStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
+
+function isAndroidRuntime(): boolean {
+  try {
+    // Lazy require keeps theme.ts importable from pure-Node unit tests without RN mocks.
+    const rn = require('react-native') as { Platform?: { OS?: string } };
+    return rn?.Platform?.OS === 'android';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * On Android, pairing static per-weight TTF `fontFamily` names with numeric
+ * `fontWeight` breaks font matching and falls back to system Roboto.
+ */
+export function fontWeightForPlatform(
+  weight: NonNullable<TextStyle['fontWeight']>
+): TextStyle['fontWeight'] {
+  return isAndroidRuntime() ? undefined : weight;
+}
 
 export const colors = {
   action: {
@@ -101,37 +121,37 @@ export const typography = {
   h1: {
     fontFamily: fontFamilies.display,
     fontSize: 32,
-    fontWeight: '700' as const,
+    fontWeight: fontWeightForPlatform('700'),
     lineHeight: 40,
   },
   h2: {
     fontFamily: fontFamilies.displaySemiBold,
     fontSize: 24,
-    fontWeight: '600' as const,
+    fontWeight: fontWeightForPlatform('600'),
     lineHeight: 32,
   },
   h3: {
     fontFamily: fontFamilies.displaySemiBold,
     fontSize: 20,
-    fontWeight: '600' as const,
+    fontWeight: fontWeightForPlatform('600'),
     lineHeight: 28,
   },
   body: {
     fontFamily: fontFamilies.sans,
     fontSize: 16,
-    fontWeight: '400' as const,
+    fontWeight: fontWeightForPlatform('400'),
     lineHeight: 24,
   },
   bodySmall: {
     fontFamily: fontFamilies.sans,
     fontSize: 14,
-    fontWeight: '400' as const,
+    fontWeight: fontWeightForPlatform('400'),
     lineHeight: 20,
   },
   caption: {
     fontFamily: fontFamilies.sans,
     fontSize: 12,
-    fontWeight: '400' as const,
+    fontWeight: fontWeightForPlatform('400'),
     lineHeight: 16,
   },
 };

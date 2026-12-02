@@ -312,8 +312,12 @@ export default function AboutPage() {
 
             <div className="grid md:grid-cols-2 gap-4 lg:gap-5">
               {approachCards.map((card, i) => (
-                <FadeInOnScroll key={card.title} delay={i * 100}>
-                  <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] hover:border-white/[0.12] transition-all group min-h-[320px]">
+                <FadeInOnScroll
+                  key={card.title}
+                  delay={i * 100}
+                  className="h-full"
+                >
+                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[320px]">
                     <Image
                       src={card.image}
                       alt={card.imageAlt}
@@ -322,7 +326,7 @@ export default function AboutPage() {
                       className="object-cover group-hover:scale-105 transition-transform duration-1000"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/70 to-surface-950/30" />
-                    <div className="relative z-10 p-8 flex flex-col justify-end h-full">
+                    <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/30 to-amber-500/30 border border-white/15 flex items-center justify-center mb-4 backdrop-blur-sm">
                         <card.icon className="w-6 h-6 text-primary-300" />
                       </div>
@@ -355,7 +359,7 @@ export default function AboutPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <FadeInOnScroll>
               <div className="text-center mb-12">
-                <h2 className="text-3xl lg:text-4xl font-bold text-white mb-2">
+                <h2 className="font-editorial text-3xl lg:text-4xl font-bold text-white mb-2">
                   Built for real travelers
                 </h2>
                 <p className="text-white/80 text-lg">

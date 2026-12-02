@@ -132,7 +132,7 @@ export function PackingListClient({
 
     return (
       <main className="min-h-screen">
-        <div className="max-w-2xl mx-auto px-6 pt-28 lg:pt-32 pb-16">
+        <div className="max-w-2xl mx-auto px-6 pt-10 lg:pt-14 pb-16">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="font-editorial text-2xl font-bold text-slate-900">
@@ -149,7 +149,7 @@ export function PackingListClient({
             <button
               type="button"
               onClick={handleReset}
-              className="text-sm text-primary-700 font-semibold hover:underline print-hidden"
+              className="inline-flex min-h-11 items-center text-sm text-primary-700 font-semibold hover:underline print-hidden"
             >
               New list
             </button>
@@ -211,7 +211,7 @@ export function PackingListClient({
               const guide = guides.find((g) => g.slug === e.target.value);
               setDestination(guide || null);
             }}
-            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
           >
             <option value="">Select a destination</option>
             {guides.map((g) => (

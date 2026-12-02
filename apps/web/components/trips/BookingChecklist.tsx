@@ -111,10 +111,14 @@ export function BookingChecklist({
           endpoint + (requestId ? `?requestId=${requestId}` : ""),
           { cache: "no-store", signal: AbortSignal.timeout(15_000) },
         );
-        const value = await response.json();
+        const value = await response.json().catch(() => null);
         if (!mounted.current || sequence !== readSequence.current) return null;
-        if (!response.ok)
-          throw new Error(value.error || "Could not load booking progress.");
+        if (!response.ok || !value)
+          throw new Error(
+            typeof value?.error === "string"
+              ? value.error
+              : "Could not load booking progress.",
+          );
         const verified = ChecklistRead.safeParse(value);
         if (!verified.success)
           throw new Error(
@@ -199,17 +203,21 @@ export function BookingChecklist({
         body: JSON.stringify(command),
         signal: AbortSignal.timeout(20_000),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
       if (!mounted.current) return;
       if (
         !response.ok ||
+        !result ||
         !["applied", "replayed"].includes(result?.state) ||
         !z.string().uuid().safeParse(result?.reportId).success ||
         result?.requestId !== command.requestId
       )
-        throw new Error(result?.error || "Save not confirmed.");
+        throw new Error(
+          typeof result?.error === "string"
+            ? result.error
+            : "Save not confirmed.",
+        );
       saved = true;
-      setData(null);
       clearPending();
       setReview(null);
       const latest = await refresh();
@@ -219,6 +227,7 @@ export function BookingChecklist({
       );
     } catch (error) {
       if (!mounted.current) return;
+      if (saved) setData(null);
       setMessage(
         saved
           ? "Your report was saved, but progress could not refresh. Refresh saved progress; do not submit it again."
@@ -317,11 +326,12 @@ export function BookingChecklist({
         </p>
       )}
       <button
+        type="button"
         onClick={() => void check()}
         disabled={busy}
-        className="min-h-11 mt-2 font-medium underline"
+        className="min-h-11 mt-2 font-medium underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Refresh saved progress
+        {busy ? "Refreshing…" : "Refresh saved progress"}
       </button>
       {unreadableRetry && (
         <div
@@ -334,8 +344,9 @@ export function BookingChecklist({
             reports remain available.
           </p>
           <button
+            type="button"
             disabled={busy}
-            className="min-h-11 underline"
+            className="min-h-11 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={() => {
               if (removeLocalRetry(key)) {
                 setUnreadableRetry(false);
@@ -361,20 +372,23 @@ export function BookingChecklist({
           </p>
           <div className="flex flex-wrap gap-3">
             <button
+              type="button"
               disabled={busy}
               onClick={() => void check()}
-              className="min-h-11 underline"
+              className="min-h-11 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Check saved report
+              {busy ? "Checking…" : "Check saved report"}
             </button>
             <button
+              type="button"
               disabled={busy}
               onClick={() => void save(pending)}
-              className="min-h-11 underline"
+              className="min-h-11 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Retry same report
+              {busy ? "Retrying…" : "Retry same report"}
             </button>
             <button
+              type="button"
               disabled={busy}
               onClick={() => {
                 if (!removeLocalRetry(key)) {
@@ -389,7 +403,7 @@ export function BookingChecklist({
                   "Pending retry discarded. Any report already saved on the server remains; refresh to check it.",
                 );
               }}
-              className="min-h-11 underline"
+              className="min-h-11 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Discard pending retry
             </button>
@@ -504,6 +518,7 @@ export function BookingChecklist({
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(bookingLabels) as Status[]).map((status) => (
                     <button
+                      type="button"
                       key={status}
                       disabled={
                         busy || !!pending || unreadableRetry || !data.editable
@@ -521,7 +536,7 @@ export function BookingChecklist({
                           },
                         })
                       }
-                      className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm disabled:opacity-50"
+                      className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {status === "needed"
                         ? "Still needed"
@@ -552,16 +567,18 @@ export function BookingChecklist({
             does not cancel it.
           </p>
           <button
+            type="button"
             disabled={busy}
             onClick={() => void save(review.command)}
-            className="min-h-11 mt-3 rounded-lg bg-teal-800 px-4 text-white"
+            className="min-h-11 mt-3 rounded-lg bg-teal-800 px-4 text-white hover:bg-teal-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Save my report
+            {busy ? "Saving…" : "Save my report"}
           </button>
           <button
+            type="button"
             disabled={busy}
             onClick={() => setReview(null)}
-            className="min-h-11 ml-3 underline"
+            className="min-h-11 ml-3 underline hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Keep current status
           </button>

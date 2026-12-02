@@ -71,8 +71,8 @@ export function CurrencyConverterClient({
 
       <section className="max-w-xl mx-auto px-6 pb-16">
         {/* Currency Pickers */}
-        <div className="flex items-end gap-3 mb-6">
-          <div className="flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-6">
+          <div className="flex-1 min-w-0">
             <label
               htmlFor="currency-from"
               className="block text-sm font-semibold text-slate-900 mb-3"
@@ -83,7 +83,7 @@ export function CurrencyConverterClient({
               id="currency-from"
               value={fromCode}
               onChange={(e) => setFromCode(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
             >
               {currencies.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -96,13 +96,13 @@ export function CurrencyConverterClient({
           <button
             type="button"
             onClick={handleSwap}
-            className="w-10 h-10 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-[#EFF5F3] hover:border-primary-700/40 transition-all mb-0.5"
+            className="w-11 h-11 shrink-0 self-center sm:self-end rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-700 hover:bg-[#EFF5F3] hover:border-primary-700/40 transition-all sm:mb-0.5"
             aria-label="Swap currencies"
           >
             <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <label
               htmlFor="currency-to"
               className="block text-sm font-semibold text-slate-900 mb-3"
@@ -113,7 +113,7 @@ export function CurrencyConverterClient({
               id="currency-to"
               value={toCode}
               onChange={(e) => setToCode(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
             >
               {currencies.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -139,25 +139,26 @@ export function CurrencyConverterClient({
             <input
               id="currency-amount"
               type="number"
+              inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               min="0"
               step="any"
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary-700/30 focus:border-primary-700"
               placeholder="Enter amount"
             />
           </div>
         </div>
 
         {/* Quick Amounts */}
-        <div className="flex gap-2 mb-8">
+        <div className="flex flex-wrap gap-2 mb-8">
           {QUICK_AMOUNTS.map((qa) => (
             <button
               type="button"
               key={qa}
               onClick={() => setAmount(qa.toString())}
               aria-pressed={amount === qa.toString()}
-              className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
+              className={`flex-1 min-h-11 py-2 rounded-lg text-sm font-semibold transition-all ${
                 amount === qa.toString()
                   ? "bg-primary-50 text-primary-800 border border-primary-700"
                   : "bg-white text-slate-700 border border-[#DCE5E3] hover:border-primary-700/40"
@@ -183,7 +184,7 @@ export function CurrencyConverterClient({
               {formatNumber(numericAmount)} {fromCode} =
             </span>
           </p>
-          <p className="text-4xl font-bold text-slate-900 mb-1">
+          <p className="text-3xl sm:text-4xl font-bold text-slate-900 mb-1 break-words tabular-nums">
             {toCurrency?.symbol} {formatNumber(converted)}
           </p>
           <p className="text-sm text-slate-600 inline-flex items-center justify-center gap-1.5">

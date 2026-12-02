@@ -71,9 +71,12 @@ export function WorldMapView({ encoded }: Props) {
 
   if (error) {
     return (
-      <div className="max-w-2xl mx-auto px-6 pt-28 text-center">
-        <MapPin className="w-10 h-10 text-slate-300 mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">
+      <div className="max-w-2xl mx-auto px-6 pt-10 lg:pt-14 text-center">
+        <MapPin
+          className="w-10 h-10 text-slate-400 mx-auto mb-4"
+          aria-hidden="true"
+        />
+        <h1 className="font-editorial text-2xl font-bold text-slate-900 mb-2">
           Couldn&apos;t read this map
         </h1>
         <p className="text-slate-600 mb-6">{error}</p>

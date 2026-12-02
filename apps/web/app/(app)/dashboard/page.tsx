@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { type Trip } from "@/components/dashboard/TripCard";
 import { DashboardTripList } from "@/components/dashboard/DashboardTripList";
 import { DashboardRetryButton } from "@/components/dashboard/DashboardRetryButton";
+import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { loadDashboardTrips } from "@/lib/trips/load-dashboard-trips";
 import { FilterType, SortType } from "@/components/dashboard/TripFilters";
 
@@ -58,17 +59,12 @@ export default async function DashboardPage({
           <div className="flex justify-between items-center h-16">
             <Logo size="md" variant="dark" />
 
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600 hidden sm:block">
+            <div className="flex items-center gap-4 min-w-0">
+              <span className="text-sm text-gray-600 hidden sm:block max-w-[220px] truncate">
                 {user.email}
               </span>
               <form action="/auth/logout" method="post">
-                <button
-                  type="submit"
-                  className="min-h-11 px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
-                >
-                  Sign out
-                </button>
+                <SignOutButton />
               </form>
             </div>
           </div>
@@ -76,7 +72,11 @@ export default async function DashboardPage({
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
+      >
         {/* Welcome Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -91,9 +91,9 @@ export default async function DashboardPage({
           {/* Create New Trip CTA */}
           <Link
             href="/create"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-full font-semibold hover:bg-primary-800 transition-colors whitespace-nowrap shadow-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Create New Trip
           </Link>
         </div>

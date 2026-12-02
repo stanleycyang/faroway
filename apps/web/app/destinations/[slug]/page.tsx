@@ -220,9 +220,9 @@ export default async function DestinationGuidePage({
         />
       ))}
 
-      <main className="min-h-screen">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         {/* ─── Hero ─────────────────────────────────────────────────────── */}
-        <section className="relative h-[60vh] min-h-[400px] max-h-[600px]">
+        <section className="relative min-h-[460px] lg:min-h-[540px] flex items-end overflow-hidden pt-24 lg:pt-28">
           <Image
             src={dest.heroImage}
             alt={`${dest.name}, ${dest.country}`}
@@ -233,7 +233,7 @@ export default async function DestinationGuidePage({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/25" />
 
-          <div className="absolute inset-0 flex items-end">
+          <div className="relative z-10 w-full">
             <div className="container mx-auto px-6 max-w-7xl pb-12 lg:pb-16">
               {/* Breadcrumb */}
               <nav

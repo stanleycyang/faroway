@@ -14,7 +14,7 @@ export function ToolHero({
   const parts = title.split(gradientWord);
 
   return (
-    <section className="pt-28 lg:pt-32 pb-12 lg:pb-16">
+    <section className="pt-10 lg:pt-14 pb-12 lg:pb-16">
       <div className="max-w-7xl mx-auto px-6 text-center">
         <span className="inline-block px-4 py-1.5 rounded-full bg-primary-50 border border-primary-200 text-primary-800 text-sm font-semibold mb-6">
           {badge}

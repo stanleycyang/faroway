@@ -44,7 +44,10 @@ export function Breadcrumbs({
           {items.map((item, i) => (
             <li key={i} className="flex items-center gap-1.5">
               {i > 0 && (
-                <span className={isDark ? "text-white/60" : "text-slate-600"}>
+                <span
+                  aria-hidden="true"
+                  className={isDark ? "text-white/60" : "text-slate-600"}
+                >
                   /
                 </span>
               )}
@@ -59,6 +62,7 @@ export function Breadcrumbs({
                 </Link>
               ) : (
                 <span
+                  aria-current="page"
                   className={`${isDark ? "text-white" : "text-slate-900"} font-medium`}
                 >
                   {item.label}

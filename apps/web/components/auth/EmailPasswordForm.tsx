@@ -131,6 +131,7 @@ export function EmailPasswordForm({
       {/* Error Message */}
       {error && (
         <div
+          id="auth-form-error"
           role="alert"
           className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"
         >
@@ -160,6 +161,7 @@ export function EmailPasswordForm({
           id="email"
           type="email"
           inputMode="email"
+          enterKeyHint="next"
           autoComplete="email"
           autoCapitalize="none"
           autoCorrect="off"
@@ -169,6 +171,8 @@ export function EmailPasswordForm({
           placeholder="you@example.com"
           required
           disabled={disabled}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? "auth-form-error" : undefined}
           className="w-full px-4 py-3 min-h-[48px] border border-gray-300 rounded-xl text-base text-gray-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:border-transparent transition-all"
         />
       </div>
@@ -184,6 +188,7 @@ export function EmailPasswordForm({
         <input
           id="password"
           type="password"
+          enterKeyHint={mode === "signup" ? "next" : "done"}
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -191,6 +196,8 @@ export function EmailPasswordForm({
           required
           disabled={disabled}
           minLength={mode === "signup" ? 8 : undefined}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? "auth-form-error" : undefined}
           className="w-full px-4 py-3 min-h-[48px] border border-gray-300 rounded-xl text-base text-gray-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:border-transparent transition-all"
         />
       </div>
@@ -207,6 +214,7 @@ export function EmailPasswordForm({
           <input
             id="confirmPassword"
             type="password"
+            enterKeyHint="done"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -214,6 +222,8 @@ export function EmailPasswordForm({
             required
             disabled={disabled}
             minLength={8}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "auth-form-error" : undefined}
             className="w-full px-4 py-3 min-h-[48px] border border-gray-300 rounded-xl text-base text-gray-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:border-transparent transition-all"
           />
         </div>

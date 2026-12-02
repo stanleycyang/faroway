@@ -25,7 +25,13 @@ import { useAuthContext } from './AuthProvider';
 import { isRequestCanceled } from '../lib/authProviders';
 import { openSafeHttpsUrl } from '../lib/openExternalUrl';
 import { WEB_BASE_URL } from '../constants/api';
-import { colors, borderRadius, shadows, fontFamilies } from '../constants/theme';
+import {
+  colors,
+  borderRadius,
+  shadows,
+  fontFamilies,
+  fontWeightForPlatform,
+} from '../constants/theme';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 
 type AuthGateTrigger = 'save' | 'book' | 'share' | 'access' | 'general' | 'generate';
@@ -379,7 +385,8 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fontFamilies.display,
     fontSize: 28,
-    fontWeight: '700',
+    lineHeight: 34,
+    fontWeight: fontWeightForPlatform('700'),
     color: '#182B31',
     marginBottom: 8,
     textAlign: 'center',
