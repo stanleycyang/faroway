@@ -1278,14 +1278,14 @@ test.describe("Track B Tier 4: Public SEO, Tools, Legal & Brand/Contrast Audit",
     await auditContrastAndBrandTokens(page);
     await checkNoRawEmojis(page);
     await page.getByRole("button", { name: /Search countries/i }).click();
-    const countrySearchInput = page.getByRole("searchbox", {
+    const countrySearchInput = page.getByRole("combobox", {
       name: "Search countries",
     });
     await expect(countrySearchInput).toBeVisible();
     await countrySearchInput.fill("Japan");
     const japanResult = page
       .locator("#country-search-results")
-      .getByRole("button", { name: /Japan/i })
+      .getByRole("option", { name: /Japan/i })
       .first();
     await expect(japanResult).toBeVisible();
     await japanResult.click();
