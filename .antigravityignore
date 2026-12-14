@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+
+# Build outputs & caches
+.next/
+.expo/
+.turbo/
+.vercel/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+
+# Native build artifacts
+ios/Pods/
+ios/build/
+android/.gradle/
+android/build/
+android/app/build/
+*.ipa
+*.apk
+*.aab
+*.dSYM/
+
+# Lockfiles
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+Podfile.lock
+
+# Static media & binary assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.avif
+*.ico
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.pdf
+*.woff
+*.woff2
+*.ttf
+*.otf
+*.zip
+
+# Test artifacts, logs & OS files
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Local secrets
+.env
+.env.*
+!.env.example
