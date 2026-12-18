@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { geoEqualEarth, geoGraticule, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
@@ -13,31 +15,27 @@ import { numericToAlpha3 } from "@/lib/tools/world-map/iso";
 import { PALETTE } from "@/lib/tools/world-map/palette";
 import topology from "@/lib/tools/world-map/topology.json";
 
-export const runtime = "edge";
+// Run in single-region Node.js instead of 19-region Edge to avoid 19x Functions Storage replication.
+export const runtime = "nodejs";
 
 // ---- Fonts -------------------------------------------------------------
 // Without a real serif loaded, Satori falls back to whatever system serif
 // the runtime offers — which is exactly why the cards looked generic.
 // Playfair Display (variable) carries the hero numeral; Inter handles all
-// supporting type. Files live next to the route and are bundled into the
-// function via `new URL(..., import.meta.url)`.
+// supporting type.
 
-const playfairBlackPromise = fetch(
-  new URL("./fonts/playfair-display.woff", import.meta.url),
-  { cache: "force-cache" },
-).then((r) => r.arrayBuffer());
-const interRegularPromise = fetch(
-  new URL("./fonts/inter-regular.ttf", import.meta.url),
-  { cache: "force-cache" },
-).then((r) => r.arrayBuffer());
-const interSemiBoldPromise = fetch(
-  new URL("./fonts/inter-semibold.ttf", import.meta.url),
-  { cache: "force-cache" },
-).then((r) => r.arrayBuffer());
-const interBoldPromise = fetch(
-  new URL("./fonts/inter-bold.ttf", import.meta.url),
-  { cache: "force-cache" },
-).then((r) => r.arrayBuffer());
+const FONTS_DIR = path.join(process.cwd(), "app/api/og/world-map/fonts");
+
+const playfairBlackPromise = readFile(
+  path.join(FONTS_DIR, "playfair-display.woff"),
+);
+const interRegularPromise = readFile(
+  path.join(FONTS_DIR, "inter-regular.ttf"),
+);
+const interSemiBoldPromise = readFile(
+  path.join(FONTS_DIR, "inter-semibold.ttf"),
+);
+const interBoldPromise = readFile(path.join(FONTS_DIR, "inter-bold.ttf"));
 
 // ---- Layout config -----------------------------------------------------
 
