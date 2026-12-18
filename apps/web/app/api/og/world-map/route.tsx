@@ -29,9 +29,7 @@ const FONTS_DIR = path.join(process.cwd(), "app/api/og/world-map/fonts");
 const playfairBlackPromise = readFile(
   path.join(FONTS_DIR, "playfair-display.woff"),
 );
-const interRegularPromise = readFile(
-  path.join(FONTS_DIR, "inter-regular.ttf"),
-);
+const interRegularPromise = readFile(path.join(FONTS_DIR, "inter-regular.ttf"));
 const interSemiBoldPromise = readFile(
   path.join(FONTS_DIR, "inter-semibold.ttf"),
 );
