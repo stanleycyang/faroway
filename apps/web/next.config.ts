@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
   ],
   outputFileTracingIncludes: {
     "/api/og": ["./app/api/og/world-map/fonts/*.ttf"],
+    "/api/og/world-map": ["./app/api/og/world-map/fonts/*"],
     "/opengraph-image": ["./app/api/og/world-map/fonts/*.ttf"],
     "/twitter-image": ["./app/api/og/world-map/fonts/*.ttf"],
     "/trips/*/opengraph-image": ["./app/api/og/world-map/fonts/*.ttf"],
