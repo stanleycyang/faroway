@@ -15,16 +15,45 @@ export function Footer() {
               <Logo size="md" variant="light" asLink={true} />
             </div>
             <p className="text-[#EFF5F3]/80 text-sm mb-4 leading-relaxed">
-              AI-powered travel planning with day-by-day itineraries and partner
-              options from one place.
+              Independent 2027 travel points calculators, hotel loyalty math,
+              and first-timer Asia field guides.
             </p>
             <AppStoreButtons />
           </div>
 
           {/* Product */}
           <div>
-            <h2 className="font-semibold mb-4 text-[#FFF5EE]">Product</h2>
+            <h2 className="font-semibold mb-4 text-[#FFF5EE]">
+              Tools &amp; Guides
+            </h2>
             <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
+              <li>
+                <Link
+                  href="/calculator"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Free Nights Card Calculator
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog/category/money"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Points &amp; Credit Cards
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog/category/guides"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  China &amp; Asia Guides
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/destinations"
@@ -40,52 +69,7 @@ export function Footer() {
                   prefetch={false}
                   className="hover:text-white transition-colors"
                 >
-                  Travel Tools
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/travel-quiz"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Destination Quiz
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/packing-list"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Packing List
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/trip-cost"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Cost Estimator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/visa-checker"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Visa Checker
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/create"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Start Planning
+                  Travel Utilities
                 </Link>
               </li>
             </ul>
@@ -138,6 +122,15 @@ export function Footer() {
           <div>
             <h2 className="font-semibold mb-4 text-[#FFF5EE]">Legal</h2>
             <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
+              <li>
+                <Link
+                  href="/disclosure"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Advertiser Disclosure
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/privacy"

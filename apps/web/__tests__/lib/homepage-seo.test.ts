@@ -7,21 +7,22 @@ import {
 } from "@/lib/seo/homepage";
 
 describe("homepage SEO copy", () => {
-  it("uses the exact homepage title", () => {
+  it("uses the 2027 travel points & Asia guides homepage title", () => {
     expect(HOMEPAGE_TITLE).toBe(
-      "Faroway - Free AI Trip Planner | Plan Your Trip in Minutes",
+      "Faroway — 2027 Travel Points Calculator, Free Hotel Nights & Asia Guides",
     );
   });
 
-  it("describes an AI trip planner and an itinerary in about 150 characters", () => {
-    expect(HOMEPAGE_DESCRIPTION).toContain("AI trip planner");
-    expect(HOMEPAGE_DESCRIPTION.toLowerCase()).toContain("itinerary");
-    expect(HOMEPAGE_DESCRIPTION.length).toBeGreaterThanOrEqual(140);
-    expect(HOMEPAGE_DESCRIPTION.length).toBeLessThanOrEqual(165);
+  it("describes free hotel nights, travel credit cards, and Asia guides cleanly", () => {
+    expect(HOMEPAGE_DESCRIPTION).toContain("free Hilton, Hyatt, and Marriott");
+    expect(HOMEPAGE_DESCRIPTION).toContain("China");
+    expect(HOMEPAGE_DESCRIPTION.length).toBeGreaterThanOrEqual(130);
+    expect(HOMEPAGE_DESCRIPTION.length).toBeLessThanOrEqual(180);
   });
 
-  it("puts AI trip planner in the H1 and does not claim a 60-second plan", () => {
-    expect(homepageH1Text()).toContain("AI trip planner");
+  it("puts free hotel nights and Asia trips in the H1 without unverified timing claims", () => {
+    expect(homepageH1Text()).toContain("free hotel nights");
+    expect(homepageH1Text()).toContain("Asia trips");
     expect(HOMEPAGE_TITLE).not.toMatch(/60/);
     expect(HOMEPAGE_DESCRIPTION).not.toMatch(/60/);
     expect(homepageH1Text()).not.toMatch(/60/);
@@ -45,7 +46,7 @@ describe("homepage SEO copy", () => {
           url: "/api/og",
           width: 1200,
           height: 630,
-          alt: "Faroway - Plan a Trip with AI",
+          alt: "Faroway — Travel Points Calculator & Asia Guides",
         },
       ],
     });

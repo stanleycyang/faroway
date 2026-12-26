@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import { isAllowedAffiliateUrl } from "@faroway/constants";
+import {
+  calculateCardMatches,
+  isCardOfferCompliantSlug,
+  parseSafePublicHttpsUrl,
+} from "@/lib/monetization/card-catalog";
+import { buildAiraloUrl } from "@/lib/affiliates/essentials";
+import { extractBlogMonetizationContext } from "@/components/blog/blog-context";
+import { splitArticleHtmlForMidInsert } from "@/lib/blog/split-html";
+
+describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
+  it("calculates deterministic top 3 matches respecting annual fee cap and chain filter", () => {
+    const { matches: hiltonNoFee, relaxedChainFilter } = calculateCardMatches({
+      goal: "hotel_nights",
+      preferredChain: "hilton",
+      monthlyDining: 500,
+      monthlyGroceries: 600,
+      monthlyTravel: 300,
+      monthlyOther: 1000,
+      maxAnnualFee: 0,
+    });
+    expect(relaxedChainFilter).toBe(false);
+    expect(hiltonNoFee.length).toBeGreaterThanOrEqual(1);
+    expect(hiltonNoFee[0].card.id).toBe("hilton-no-fee");
+    expect(hiltonNoFee[0].card.annualFee).toBe(0);
+    expect(hiltonNoFee[0].estimatedFreeNights).toBeGreaterThanOrEqual(2);
+    expect(hiltonNoFee[0].firstYearNetValueUsd).toBeGreaterThan(0);
+
+    const { matches: loungeCards } = calculateCardMatches({
+      goal: "lounge_perks",
+      preferredChain: "any",
+      monthlyDining: 600,
+      monthlyGroceries: 500,
+      monthlyTravel: 800,
+      monthlyOther: 1500,
+      maxAnnualFee: 1000,
+    });
+    expect(loungeCards).toHaveLength(3);
+    expect(["amex-platinum", "venture-x"]).toContain(loungeCards[0].card.id);
+
+    const { relaxedChainFilter: hyattZeroFeeRelaxed } = calculateCardMatches({
+      goal: "hotel_nights",
+      preferredChain: "hyatt",
+      monthlyDining: 500,
+      monthlyGroceries: 500,
+      monthlyTravel: 200,
+      monthlyOther: 500,
+      maxAnnualFee: 0,
+    });
+    expect(hyattZeroFeeRelaxed).toBe(true);
+  });
+
+  it("handles negative or NaN spend inputs safely without crashing", () => {
+    const { matches } = calculateCardMatches({
+      goal: "hotel_nights",
+      preferredChain: "any",
+      monthlyDining: -500,
+      monthlyGroceries: Number.NaN,
+      monthlyTravel: 0,
+      monthlyOther: 0,
+      maxAnnualFee: 150,
+    });
+    expect(matches.length).toBeGreaterThan(0);
+    expect(Number.isFinite(matches[0].firstYearNetValueUsd)).toBe(true);
+  });
+
+  it("strictly blocks bank/card affiliate offers on manufactured-spending, velocity, and churning slugs", () => {
+    expect(
+      isCardOfferCompliantSlug("manufactured-spending-credit-cards-guide"),
+    ).toBe(false);
+    expect(
+      isCardOfferCompliantSlug("credit-card-gift-card-purchase-strategy"),
+    ).toBe(false);
+    expect(
+      isCardOfferCompliantSlug("credit-card-churning-guide-beginners"),
+    ).toBe(false);
+    expect(
+      isCardOfferCompliantSlug("credit-card-velocity-rules-avoid-shutdown"),
+    ).toBe(false);
+    expect(isCardOfferCompliantSlug("chase-5-24-rule-guide")).toBe(false);
+
+    expect(
+      isCardOfferCompliantSlug("hilton-honors-credit-card-benefits-comparison"),
+    ).toBe(true);
+    expect(isCardOfferCompliantSlug("hotel-loyalty-programs-ranked")).toBe(
+      true,
+    );
+  });
+
+  it("extracts China Tier-2 cities without false-positive card detection on 'points of interest' or 'miles'", () => {
+    const shenzhen = extractBlogMonetizationContext({
+      slug: "where-to-stay-in-shenzhen-first-time-visitors",
+      title: "Where to Stay in Shenzhen for First-Time Visitors",
+      description:
+        "Top points of interest just 5 miles from Futian and Pearl River Delta.",
+      category: "Guides",
+      tags: ["china", "shenzhen"],
+    });
+    expect(shenzhen.asiaCluster).toBe("china");
+    expect(shenzhen.destinationLabel).toBe("Shenzhen");
+    expect(shenzhen.country).toBe("China");
+    expect(shenzhen.cardTopic).toBeNull();
+
+    const hilton = extractBlogMonetizationContext({
+      slug: "hilton-honors-credit-card-benefits-comparison",
+      title: "Hilton Honors Credit Cards: Full Benefits Comparison Guide",
+      description: "Compare Hilton Surpass and Aspire.",
+      category: "Money",
+      tags: ["credit-cards", "hilton"],
+    });
+    expect(hilton.isFinancialContent).toBe(true);
+    expect(hilton.cardTopic).toBe("hilton");
+  });
+
+  it("splits long article HTML cleanly before the 2nd h2 and never splits inside blockquotes", () => {
+    const html =
+      "<p>Intro paragraph one with lots of helpful detail.</p>".repeat(8) +
+      "<h2>Section One</h2><p>Body text for section one.</p>" +
+      "<h2>Section Two</h2>" +
+      "<p>Detailed body text for section two and remaining guide content.</p>".repeat(
+        18,
+      );
+    const { before, after } = splitArticleHtmlForMidInsert(html);
+    expect(before.length).toBeGreaterThan(400);
+    expect(after.startsWith("<h2>Section Two</h2>")).toBe(true);
+    expect(before + after).toBe(html);
+
+    const quoteHtml =
+      "<p>First paragraph with plenty of intro context.</p>" +
+      "<blockquote><p>Quoted line one inside blockquote.</p><p>Quoted line two inside blockquote.</p></blockquote>" +
+      "<p>Second top-level paragraph.</p>" +
+      "<p>Third top-level paragraph right before split.</p>" +
+      "<p>Remaining article content that goes on for a long time to exceed length threshold.</p>".repeat(
+        20,
+      );
+    const splitQuote = splitArticleHtmlForMidInsert(quoteHtml);
+    expect(splitQuote.before).toContain("</blockquote>");
+    expect(splitQuote.before + splitQuote.after).toBe(quoteHtml);
+  });
+
+  it("validates public HTTPS offer URLs strictly and resolves China Airalo eSIM slug", () => {
+    expect(parseSafePublicHttpsUrl("https://seats.aero/?ref=faroway")).toBe(
+      "https://seats.aero/?ref=faroway",
+    );
+    expect(parseSafePublicHttpsUrl("javascript:alert(1)")).toBeNull();
+    expect(parseSafePublicHttpsUrl("http://example.com")).toBeNull();
+    expect(parseSafePublicHttpsUrl("https://user:pass@example.com")).toBeNull();
+
+    const prevRef = process.env.AIRALO_AFFILIATE_ID;
+    process.env.AIRALO_AFFILIATE_ID = "test-ref";
+    try {
+      const chinaEsim = buildAiraloUrl({ countryOrDestination: "China" });
+      expect(chinaEsim.url).toContain("china-esim");
+    } finally {
+      if (prevRef === undefined) delete process.env.AIRALO_AFFILIATE_ID;
+      else process.env.AIRALO_AFFILIATE_ID = prevRef;
+    }
+
+    const tpTrip =
+      "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.trip.com%2Fhotels%2Flist%3Fkeyword%3DShenzhen";
+    expect(isAllowedAffiliateUrl(tpTrip)).toBe(true);
+  });
+});

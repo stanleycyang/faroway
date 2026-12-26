@@ -5,7 +5,9 @@ import { z } from "zod";
 
 const NewsletterSchema = z.object({
   email: z.string().email().max(254),
-  source: z.enum(["blog", "footer", "popup", "landing"]).default("blog"),
+  source: z
+    .enum(["blog", "footer", "popup", "landing", "calculator", "china_guide"])
+    .default("blog"),
 });
 
 export async function POST(request: NextRequest) {

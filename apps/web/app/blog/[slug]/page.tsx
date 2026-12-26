@@ -31,7 +31,10 @@ import {
   BlogAffiliateSection,
   type BlogEssentialEntry,
 } from "@/components/blog/BlogAffiliateSection";
+import { MidArticleMonetization } from "@/components/blog/MidArticleMonetization";
 import { extractBlogMonetizationContext } from "@/components/blog/blog-context";
+import { splitArticleHtmlForMidInsert } from "@/lib/blog/split-html";
+import { buildAsiaEssentialsBundle } from "@/lib/monetization/offers";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
 
@@ -332,7 +335,22 @@ export default async function BlogPostPage({
     Number(referencedYear) < new Date().getFullYear();
 
   const monetization = extractBlogMonetizationContext(post);
+  const { before: contentBeforeMid, after: contentAfterMid } =
+    splitArticleHtmlForMidInsert(contentHtml);
   const trackingId = `blog-${post.slug}`;
+  const asiaEssentials =
+    monetization.asiaCluster &&
+    monetization.destinationLabel &&
+    monetization.country
+      ? buildAsiaEssentialsBundle({
+          cityLabel: monetization.destinationLabel,
+          countryLabel: monetization.country,
+          isMainlandChina:
+            monetization.asiaCluster === "china" &&
+            monetization.country.toLowerCase() === "china",
+          trackingId,
+        })
+      : null;
   const keepAllowed = (
     link: AffiliateLinkResult | null | undefined,
   ): AffiliateLinkResult | null =>
@@ -585,7 +603,14 @@ export default async function BlogPostPage({
                   with the card issuer before making a financial decision.
                 </aside>
               )}
-              <ProseWrapper html={contentHtml} />
+              <ProseWrapper html={contentBeforeMid} />
+              <MidArticleMonetization
+                postSlug={post.slug}
+                cardTopic={monetization.cardTopic}
+                asiaCluster={monetization.asiaCluster}
+                asiaEssentials={asiaEssentials}
+              />
+              {contentAfterMid ? <ProseWrapper html={contentAfterMid} /> : null}
               <RelatedDestinations matches={destinationLinks} />
 
               <BlogAffiliateSection

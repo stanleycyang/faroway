@@ -46,34 +46,24 @@ import TermsOfServicePage from "@/app/(marketing)/terms/page";
 import { Footer } from "@/components/Footer";
 
 describe("Marketing & Legal Pages", () => {
-  test("LandingPage renders Warm Paper canvas, benefit-first copy, Lucide icons, and no raw OS emojis or sign-in friction", () => {
+  test("LandingPage renders Warm Paper canvas, 2027 Free Hotel Nights calculator, Asia guides, Lucide icons, and no raw OS emojis", () => {
     const html = renderToStaticMarkup(<LandingPage />);
 
     expect(html).toContain("bg-[#FAF8F3]");
     expect(html).toContain("<h1");
-    expect(html).toContain('href="/create"');
-    expect(html).toContain("Plan My Trip");
-    expect(html).toContain("Personalized day-by-day travel planning");
-    expect(html).toContain("Ready in minutes");
-    expect(html).toContain("Day-by-day · Tailored to your vibes");
-    expect(html).toContain("Tailored to your pace");
-    expect(html).toContain("Generate &amp; save your plan");
-
-    expect(html).not.toContain(
-      "Transparent itinerary generation with live progress",
+    expect(html).toContain("Free Hotel Nights");
+    expect(html).toContain("China, Taiwan &amp; Undercovered East Asia");
+    expect(html).toContain('href="/disclosure"');
+    expect(html).toContain(
+      'href="/blog/hilton-honors-credit-card-benefits-comparison"',
     );
+    expect(html).toContain(
+      'href="/blog/shenzhen-itinerary-3-days-first-time-visitors"',
+    );
+
     expect(html).not.toContain("Choose your trip, then sign in");
-    expect(html).not.toContain("Free account");
-    expect(html).not.toContain("AI-generated");
     expect(html).not.toContain("Sign in to generate");
     expect(html).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
-
-    const pageSource = fs.readFileSync(
-      path.resolve(process.cwd(), "app/(marketing)/page.tsx"),
-      "utf8",
-    );
-    expect(pageSource).not.toMatch(/text-primary-[34]00.*Free to start/);
-    expect(pageSource).toContain('fallbackAlt="Illustrated travel route"');
   });
 
   test("Privacy Policy and Terms of Service disclose Google Maps/Places, FTC disclosure, and M2 affiliate partners", () => {
