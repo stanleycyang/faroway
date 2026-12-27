@@ -1,4 +1,5 @@
 import {
+  buildSecurityHeaders,
   getPinnedSupabaseOrigin,
   securityHeaders,
 } from "./lib/security/headers";
@@ -74,10 +75,33 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    const publicEditorialHeaders = buildSecurityHeaders(process.env, {
+      includeTravelpayoutsDrive: true,
+    });
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/",
+        headers: publicEditorialHeaders,
+      },
+      {
+        source: "/calculator",
+        headers: publicEditorialHeaders,
+      },
+      {
+        source: "/blog/:path*",
+        headers: publicEditorialHeaders,
+      },
+      {
+        source: "/destinations/:path*",
+        headers: publicEditorialHeaders,
+      },
+      {
+        source: "/tools/:path*",
+        headers: publicEditorialHeaders,
       },
       {
         source: "/icon.png",

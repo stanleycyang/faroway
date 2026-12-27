@@ -51,10 +51,10 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
     expect(hyattZeroFeeRelaxed).toBe(true);
   });
 
-  it("handles negative or NaN spend inputs safely without crashing", () => {
+  it("handles zero, negative, or NaN spend honestly without awarding unearned welcome bonuses", () => {
     const { matches } = calculateCardMatches({
       goal: "hotel_nights",
-      preferredChain: "any",
+      preferredChain: "hyatt",
       monthlyDining: -500,
       monthlyGroceries: Number.NaN,
       monthlyTravel: 0,
@@ -62,7 +62,9 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
       maxAnnualFee: 150,
     });
     expect(matches.length).toBeGreaterThan(0);
-    expect(Number.isFinite(matches[0].firstYearNetValueUsd)).toBe(true);
+    expect(matches[0].effectiveWelcomePoints).toBe(0);
+    expect(matches[0].estimatedFreeNights).toBe(0);
+    expect(matches[0].firstYearNetValueUsd).toBe(-matches[0].card.annualFee);
   });
 
   it("strictly blocks bank/card affiliate offers on manufactured-spending, velocity, and churning slugs", () => {
@@ -111,6 +113,26 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
     });
     expect(hilton.isFinancialContent).toBe(true);
     expect(hilton.cardTopic).toBe("hilton");
+
+    const chinaPayments = extractBlogMonetizationContext({
+      slug: "alipay-wechat-pay-china-guide",
+      title: "How to Use Alipay and WeChat Pay in China",
+      description: "Link foreign Visa or Mastercard debit and credit cards.",
+      category: "Money",
+      tags: ["china", "payments"],
+    });
+    expect(chinaPayments.asiaCluster).toBe("china");
+    expect(chinaPayments.cardTopic).toBeNull();
+
+    const transitTokyo = extractBlogMonetizationContext({
+      slug: "flying-via-china-to-tokyo-layover",
+      title: "Flying via China to Tokyo: Transit & Layover Tips",
+      description: "Best tips when landing in Tokyo after a Shanghai transfer.",
+      category: "Guides",
+      tags: ["tokyo", "japan"],
+    });
+    expect(transitTokyo.destinationLabel).toBe("Tokyo");
+    expect(transitTokyo.country).toBe("Japan");
   });
 
   it("splits long article HTML cleanly before the 2nd h2 and never splits inside blockquotes", () => {
@@ -139,19 +161,35 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
     expect(splitQuote.before + splitQuote.after).toBe(quoteHtml);
   });
 
-  it("validates public HTTPS offer URLs strictly and resolves China Airalo eSIM slug", () => {
+  it("validates public HTTPS offer URLs strictly and resolves China/Laos Airalo eSIM slugs safely", () => {
     expect(parseSafePublicHttpsUrl("https://seats.aero/?ref=faroway")).toBe(
       "https://seats.aero/?ref=faroway",
     );
     expect(parseSafePublicHttpsUrl("javascript:alert(1)")).toBeNull();
     expect(parseSafePublicHttpsUrl("http://example.com")).toBeNull();
     expect(parseSafePublicHttpsUrl("https://user:pass@example.com")).toBeNull();
+    expect(parseSafePublicHttpsUrl("https://localhost/test")).toBeNull();
+    expect(parseSafePublicHttpsUrl("https://127.0.0.1/test")).toBeNull();
+    expect(
+      parseSafePublicHttpsUrl("https://example.com:8443/offer"),
+    ).toBeNull();
+    expect(parseSafePublicHttpsUrl("https://example.com./offer")).toBeNull();
 
     const prevRef = process.env.AIRALO_AFFILIATE_ID;
     process.env.AIRALO_AFFILIATE_ID = "test-ref";
     try {
       const chinaEsim = buildAiraloUrl({ countryOrDestination: "China" });
       expect(chinaEsim.url).toContain("china-esim");
+
+      const vientianeEsim = buildAiraloUrl({
+        countryOrDestination: "Vientiane, LA",
+      });
+      expect(vientianeEsim.url).toContain("laos-esim");
+
+      const newOrleansEsim = buildAiraloUrl({
+        countryOrDestination: "New Orleans, LA",
+      });
+      expect(newOrleansEsim.url).not.toContain("laos-esim");
     } finally {
       if (prevRef === undefined) delete process.env.AIRALO_AFFILIATE_ID;
       else process.env.AIRALO_AFFILIATE_ID = prevRef;

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, FormEvent } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   BedDouble,
@@ -21,7 +22,14 @@ import {
   itemTypeForAffiliatePartner,
 } from "@faroway/constants";
 import { TrackedAffiliateButton } from "@/components/affiliates/TrackedAffiliateButton";
-import { HotelPointsCalculator } from "@/components/calculator/HotelPointsCalculator";
+
+const HotelPointsCalculator = dynamic(
+  () =>
+    import("@/components/calculator/HotelPointsCalculator").then(
+      (mod) => mod.HotelPointsCalculator,
+    ),
+  { ssr: true },
+);
 import {
   getCardsForBlogTopic,
   getPointsToolOffers,
@@ -91,6 +99,7 @@ export function MidArticleMonetization({
   >("idle");
   const submittingRef = useRef(false);
   const activeRef = useRef(true);
+  const successRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     activeRef.current = true;
@@ -99,9 +108,15 @@ export function MidArticleMonetization({
     };
   }, []);
 
+  useEffect(() => {
+    if (status === "success") {
+      successRef.current?.focus();
+    }
+  }, [status]);
+
   const handleLeadCapture = async (
     e: FormEvent,
-    source: "china_guide" | "calculator",
+    source: "blog" | "landing",
   ) => {
     e.preventDefault();
     if (!hydrated || submittingRef.current) return;
@@ -171,7 +186,7 @@ export function MidArticleMonetization({
                         ? "sponsored noopener noreferrer"
                         : "noopener noreferrer"
                     }
-                    className="mt-3 inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full bg-[#143D46] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0E2C33]"
+                    className="mt-3 inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full bg-[#143D46] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0E2C33]"
                   >
                     <span>Try {tool.name}</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -179,7 +194,7 @@ export function MidArticleMonetization({
                 ) : (
                   <Link
                     href="/blog/category/money"
-                    className="mt-3 inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full bg-[#EFF5F3] px-4 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]"
+                    className="mt-3 inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full bg-[#EFF5F3] px-4 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]"
                   >
                     <span>Read Points Guides</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -236,14 +251,23 @@ export function MidArticleMonetization({
             </Link>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#DCE5E3] bg-white">
-            <table className="w-full text-left text-xs sm:text-sm">
+          <div className="overflow-x-auto rounded-xl border border-[#C9D6D4] bg-white">
+            <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
+              <caption className="sr-only">{topicHeading(cardTopic)}</caption>
               <thead className="border-b border-[#DCE5E3] bg-[#EFF5F3] text-[11px] font-semibold uppercase tracking-wider text-[#143D46]">
                 <tr>
-                  <th className="px-3.5 py-3">Card</th>
-                  <th className="px-3.5 py-3">Annual Fee</th>
-                  <th className="px-3.5 py-3">Typical Welcome Est.</th>
-                  <th className="px-3.5 py-3">Best For</th>
+                  <th scope="col" className="px-3.5 py-3">
+                    Card
+                  </th>
+                  <th scope="col" className="px-3.5 py-3 whitespace-nowrap">
+                    Annual Fee
+                  </th>
+                  <th scope="col" className="px-3.5 py-3 whitespace-nowrap">
+                    Typical Welcome Est.
+                  </th>
+                  <th scope="col" className="px-3.5 py-3">
+                    Best For
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE5E3]/70">
@@ -252,10 +276,10 @@ export function MidArticleMonetization({
                     <td className="px-3.5 py-3 font-semibold text-slate-900">
                       {card.name}
                     </td>
-                    <td className="px-3.5 py-3 tabular-nums font-medium text-slate-800">
+                    <td className="px-3.5 py-3 whitespace-nowrap tabular-nums font-medium text-slate-800">
                       ${card.annualFee}
                     </td>
-                    <td className="px-3.5 py-3 text-slate-700">
+                    <td className="px-3.5 py-3 whitespace-nowrap text-slate-700">
                       {card.welcomeBonusLabel}
                     </td>
                     <td className="px-3.5 py-3 text-xs text-[#53676C]">
@@ -532,7 +556,8 @@ export function MidArticleMonetization({
                 type="button"
                 onClick={() => setShowCheatSheet((open) => !open)}
                 aria-expanded={showCheatSheet}
-                className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                aria-controls={`china-checklist-${postSlug}`}
+                className="inline-flex min-h-11 lg:min-h-9 items-center gap-1 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
               >
                 <span>
                   {showCheatSheet ? "Hide Checklist" : "Preview Checklist"}
@@ -546,7 +571,10 @@ export function MidArticleMonetization({
             </div>
 
             {showCheatSheet && (
-              <ul className="mt-3 space-y-2 border-t border-white/15 pt-3 text-xs leading-relaxed text-[#EFF5F3]">
+              <ul
+                id={`china-checklist-${postSlug}`}
+                className="mt-3 space-y-2 border-t border-white/15 pt-3 text-xs leading-relaxed text-[#EFF5F3]"
+              >
                 {CHINA_SURVIVAL_CHECKLIST.map((step) => (
                   <li key={step} className="flex items-start gap-2">
                     <Check
@@ -562,6 +590,8 @@ export function MidArticleMonetization({
             <div className="mt-3 border-t border-white/15 pt-3">
               {status === "success" ? (
                 <p
+                  ref={successRef}
+                  tabIndex={-1}
                   role="status"
                   className="text-xs font-semibold text-emerald-300"
                 >
@@ -570,7 +600,7 @@ export function MidArticleMonetization({
                 </p>
               ) : (
                 <form
-                  onSubmit={(e) => void handleLeadCapture(e, "china_guide")}
+                  onSubmit={(e) => void handleLeadCapture(e, "blog")}
                   className="flex flex-col gap-2 sm:flex-row"
                 >
                   <label htmlFor={`china-lead-${postSlug}`} className="sr-only">
@@ -580,13 +610,27 @@ export function MidArticleMonetization({
                     id={`china-lead-${postSlug}`}
                     type="email"
                     inputMode="email"
+                    enterKeyHint="send"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={254}
                     autoComplete="email"
                     required
                     disabled={!hydrated || status === "loading"}
+                    aria-invalid={status === "error" || undefined}
+                    aria-describedby={
+                      status === "error"
+                        ? `china-lead-err-${postSlug}`
+                        : undefined
+                    }
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (status === "error") setStatus("idle");
+                    }}
                     placeholder="Email for 2027 China updates & visa-free alerts"
-                    className="min-h-11 flex-1 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/60 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                    className="min-h-11 flex-1 rounded-xl border border-white/50 bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/75 focus:border-white focus:ring-2 focus:ring-white/40"
                   />
                   <button
                     type="submit"
@@ -598,7 +642,11 @@ export function MidArticleMonetization({
                 </form>
               )}
               {status === "error" && (
-                <p role="alert" className="mt-2 text-xs text-rose-300">
+                <p
+                  id={`china-lead-err-${postSlug}`}
+                  role="alert"
+                  className="mt-2 text-xs text-rose-300"
+                >
                   We couldn’t save your email right now. Please try again in a
                   moment.
                 </p>

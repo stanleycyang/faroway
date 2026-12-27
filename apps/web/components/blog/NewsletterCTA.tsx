@@ -3,7 +3,11 @@
 import { useHydrated } from "@/hooks/useHydrated";
 import { useState, useRef, useEffect, FormEvent } from "react";
 
-export function NewsletterCTA() {
+export function NewsletterCTA({
+  source = "blog",
+}: {
+  source?: "blog" | "landing" | "footer";
+} = {}) {
   const hydrated = useHydrated();
   const submittingRef = useRef(false);
   const activeRef = useRef(true);
@@ -27,8 +31,9 @@ export function NewsletterCTA() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!hydrated || submittingRef.current) return;
-    submittingRef.current = true;
     const address = email.trim();
+    if (!address) return;
+    submittingRef.current = true;
     setSubmittedEmail(address);
     setStatus("loading");
     try {
@@ -36,7 +41,7 @@ export function NewsletterCTA() {
         method: "POST",
         signal: AbortSignal.timeout(15_000),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: address, source: "blog" }),
+        body: JSON.stringify({ email: address, source }),
       });
       const result = await res.json().catch(() => null);
       if (!activeRef.current) return;
@@ -99,9 +104,12 @@ export function NewsletterCTA() {
                 status === "error" ? "newsletter-error" : undefined
               }
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status === "error") setStatus("idle");
+              }}
               placeholder="your@email.com"
-              className="flex-1 rounded-xl border border-[#DCE5E3] bg-white px-4 py-3 text-base sm:text-sm text-slate-900 outline-none placeholder:text-slate-500 focus:border-primary-700 focus:ring-2 focus:ring-primary-700"
+              className="flex-1 rounded-xl border border-slate-500 bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-transparent focus:border-primary-700 focus:ring-2 focus:ring-primary-700"
             />
             <button
               type="submit"

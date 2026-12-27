@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function DisclosurePage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F3] text-slate-900">
+    <div className="min-h-screen bg-[#FAF8F3] text-slate-900 overflow-x-clip">
       <Header />
       <main id="main-content" tabIndex={-1} className="pt-28 pb-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">

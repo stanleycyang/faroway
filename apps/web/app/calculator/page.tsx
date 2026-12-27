@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Compass, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HotelPointsCalculator } from "@/components/calculator/HotelPointsCalculator";
+import { TravelpayoutsDriveScript } from "@/components/affiliates/TravelpayoutsDriveScript";
 import { TRAVEL_CARDS_2027 } from "@/lib/monetization/card-catalog";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
@@ -87,6 +88,7 @@ export default function CalculatorPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-slate-900 overflow-x-clip">
+      <TravelpayoutsDriveScript />
       <Header />
       <script
         type="application/ld+json"
@@ -111,7 +113,7 @@ export default function CalculatorPage() {
             </p>
           </div>
 
-          <HotelPointsCalculator variant="full" newsletterSource="calculator" />
+          <HotelPointsCalculator variant="full" newsletterSource="landing" />
 
           {/* Side-by-side 2027 Valuation Reference Table (GEO / AI-Citation Friendly) */}
           <section className="mt-16" aria-labelledby="valuation-table-heading">
@@ -138,15 +140,28 @@ export default function CalculatorPage() {
               </Link>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-[#DCE5E3] bg-white shadow-sm">
-              <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto rounded-2xl border border-[#C9D6D4] bg-white shadow-xs">
+              <table
+                aria-labelledby="valuation-table-heading"
+                className="w-full min-w-[620px] text-left text-sm"
+              >
                 <thead className="border-b border-[#DCE5E3] bg-[#EFF5F3] text-xs font-semibold uppercase tracking-wider text-[#143D46]">
                   <tr>
-                    <th className="px-4 py-3.5">Card</th>
-                    <th className="px-4 py-3.5">Annual Fee</th>
-                    <th className="px-4 py-3.5">Currency</th>
-                    <th className="px-4 py-3.5">Est. Value / Pt</th>
-                    <th className="px-4 py-3.5">Best For</th>
+                    <th scope="col" className="px-4 py-3.5">
+                      Card
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Annual Fee
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Currency
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                      Est. Value / Pt
+                    </th>
+                    <th scope="col" className="px-4 py-3.5">
+                      Best For
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#DCE5E3]/70">
@@ -160,13 +175,13 @@ export default function CalculatorPage() {
                           {card.name}
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5 tabular-nums text-slate-700">
+                      <td className="px-4 py-3.5 whitespace-nowrap tabular-nums text-slate-700">
                         ${card.annualFee}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-700">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-700">
                         {card.pointCurrency}
                       </td>
-                      <td className="px-4 py-3.5 tabular-nums font-semibold text-[#0F766E]">
+                      <td className="px-4 py-3.5 whitespace-nowrap tabular-nums font-semibold text-[#0F766E]">
                         {card.centsPerPoint}¢
                       </td>
                       <td className="px-4 py-3.5 text-xs text-[#53676C]">

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { buildSecurityHeaders, securityHeaders } from "@/lib/security/headers";
+import {
+  buildSecurityHeaders,
+  DEFAULT_TRAVELPAYOUTS_DRIVE_URL,
+  getTravelpayoutsDriveScriptUrl,
+  securityHeaders,
+} from "@/lib/security/headers";
 
 describe("securityHeaders", () => {
   it("is a non-empty array of header objects", () => {
@@ -77,5 +82,38 @@ describe("securityHeaders", () => {
     const csp = headers.find((h) => h.key === "Content-Security-Policy")!.value;
     expect(csp).toContain("https://myprojectref.supabase.co");
     expect(csp).not.toContain("*.supabase.co");
+  });
+
+  it("keeps Travelpayouts Drive out of default CSP and allows it only when scoped to public editorial routes", () => {
+    expect(getTravelpayoutsDriveScriptUrl({})).toBe(
+      DEFAULT_TRAVELPAYOUTS_DRIVE_URL,
+    );
+    expect(
+      getTravelpayoutsDriveScriptUrl({
+        NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_URL: "https://evil.example/a.js",
+      }),
+    ).toBeNull();
+    expect(
+      getTravelpayoutsDriveScriptUrl({
+        NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED: "false",
+      }),
+    ).toBeNull();
+
+    const defaultHeaders = buildSecurityHeaders({ NODE_ENV: "production" });
+    const defaultCsp = defaultHeaders.find(
+      (h) => h.key === "Content-Security-Policy",
+    )!.value;
+    expect(defaultCsp).not.toContain("https://emrldtp.cc");
+    expect(defaultCsp).not.toContain("https://tp.media");
+
+    const editorialHeaders = buildSecurityHeaders(
+      { NODE_ENV: "production" },
+      { includeTravelpayoutsDrive: true },
+    );
+    const editorialCsp = editorialHeaders.find(
+      (h) => h.key === "Content-Security-Policy",
+    )!.value;
+    expect(editorialCsp).toContain("https://emrldtp.cc");
+    expect(editorialCsp).toContain("https://tp.media");
   });
 });

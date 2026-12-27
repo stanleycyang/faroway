@@ -515,6 +515,8 @@ const ISO2_COLLISION_CITIES: Record<string, readonly string[]> = {
     "winnipeg",
     "halifax",
   ],
+  la: ["vientiane", "luang prabang", "vang vieng", "pakse", "thakhek"],
+  mo: ["macau", "taipa", "cotai"],
 };
 
 function matchesIsoCollisionCity(

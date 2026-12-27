@@ -25,6 +25,7 @@ export interface TravelCardOffer {
   pointCurrency: string;
   centsPerPoint: number;
   typicalWelcomePoints: number;
+  welcomeSpendRequirementUsd: number;
   welcomeBonusLabel: string;
   avgPointsPerNight: number;
   recurringPerkValueUsd: number;
@@ -44,13 +45,26 @@ export function parseSafePublicHttpsUrl(raw?: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed || /\s/.test(trimmed)) return null;
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return null;
+  }
   try {
     const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
     if (
       parsed.protocol !== "https:" ||
       parsed.username ||
       parsed.password ||
-      !parsed.hostname
+      parsed.port ||
+      !host ||
+      host.endsWith(".") ||
+      host === "localhost" ||
+      host.endsWith(".localhost") ||
+      host.endsWith(".local") ||
+      /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) ||
+      host.startsWith("[") ||
+      !host.includes(".")
     ) {
       return null;
     }
@@ -70,6 +84,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Hilton Honors",
     centsPerPoint: 0.6,
     typicalWelcomePoints: 130_000,
+    welcomeSpendRequirementUsd: 3_000,
     welcomeBonusLabel: "~130,000 pts (typical range)",
     avgPointsPerNight: 45_000,
     recurringPerkValueUsd: 200,
@@ -92,6 +107,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Hilton Honors",
     centsPerPoint: 0.6,
     typicalWelcomePoints: 150_000,
+    welcomeSpendRequirementUsd: 6_000,
     welcomeBonusLabel: "~150,000 pts + Free Night Reward",
     avgPointsPerNight: 55_000,
     recurringPerkValueUsd: 650,
@@ -115,6 +131,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Hilton Honors",
     centsPerPoint: 0.6,
     typicalWelcomePoints: 80_000,
+    welcomeSpendRequirementUsd: 2_000,
     welcomeBonusLabel: "~80,000 pts (typical range)",
     avgPointsPerNight: 40_000,
     recurringPerkValueUsd: 0,
@@ -137,6 +154,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "World of Hyatt",
     centsPerPoint: 1.8,
     typicalWelcomePoints: 60_000,
+    welcomeSpendRequirementUsd: 3_000,
     welcomeBonusLabel: "Up to 60,000 pts (typical tier)",
     avgPointsPerNight: 15_000,
     recurringPerkValueUsd: 180,
@@ -159,6 +177,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Marriott Bonvoy",
     centsPerPoint: 0.8,
     typicalWelcomePoints: 100_000,
+    welcomeSpendRequirementUsd: 3_000,
     welcomeBonusLabel: "~3–5 Free Night Awards / 100k pts",
     avgPointsPerNight: 35_000,
     recurringPerkValueUsd: 175,
@@ -182,6 +201,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Chase Ultimate Rewards",
     centsPerPoint: 1.9,
     typicalWelcomePoints: 60_000,
+    welcomeSpendRequirementUsd: 4_000,
     welcomeBonusLabel: "~60,000–75,000 pts (typical range)",
     avgPointsPerNight: 15_000,
     recurringPerkValueUsd: 50,
@@ -205,6 +225,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Membership Rewards",
     centsPerPoint: 1.8,
     typicalWelcomePoints: 60_000,
+    welcomeSpendRequirementUsd: 6_000,
     welcomeBonusLabel: "~60,000–90,000 pts (typical range)",
     avgPointsPerNight: 25_000,
     recurringPerkValueUsd: 240,
@@ -227,6 +248,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Membership Rewards",
     centsPerPoint: 1.8,
     typicalWelcomePoints: 80_000,
+    welcomeSpendRequirementUsd: 8_000,
     welcomeBonusLabel: "~80,000–125,000 pts (typical range)",
     avgPointsPerNight: 25_000,
     recurringPerkValueUsd: 700,
@@ -249,6 +271,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Capital One Miles",
     centsPerPoint: 1.6,
     typicalWelcomePoints: 75_000,
+    welcomeSpendRequirementUsd: 4_000,
     welcomeBonusLabel: "~75,000 miles (typical range)",
     avgPointsPerNight: 25_000,
     recurringPerkValueUsd: 400,
@@ -272,6 +295,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     pointCurrency: "Delta SkyMiles",
     centsPerPoint: 1.2,
     typicalWelcomePoints: 50_000,
+    welcomeSpendRequirementUsd: 2_000,
     welcomeBonusLabel: "~50,000–70,000 miles (typical range)",
     avgPointsPerNight: 25_000,
     recurringPerkValueUsd: 140,
@@ -308,13 +332,19 @@ export interface CalculatorInput {
   monthlyTravel: number;
   monthlyOther: number;
   maxAnnualFee: 0 | 150 | 1000;
+  includeWelcomeBonus?: boolean;
 }
 
 export interface CardMatchResult {
   card: TravelCardOffer;
   annualSpendPoints: number;
+  effectiveWelcomePoints: number;
+  meetsWelcomeSpendThreshold: boolean;
   totalFirstYearPoints: number;
   estimatedFreeNights: number;
+  spendEarnValueUsd: number;
+  welcomeBonusValueUsd: number;
+  conservativePerksValueUsd: number;
   estimatedPointsValueUsd: number;
   firstYearNetValueUsd: number;
   ongoingAnnualNetValueUsd: number;
@@ -336,6 +366,9 @@ export function calculateCardMatches(input: CalculatorInput): {
   const groceries = sanitizeSpend(input.monthlyGroceries);
   const travel = sanitizeSpend(input.monthlyTravel);
   const other = sanitizeSpend(input.monthlyOther);
+  const totalMonthlySpend = dining + groceries + travel + other;
+  const threeMonthSpend = totalMonthlySpend * 3;
+  const includeWelcomeBonus = input.includeWelcomeBonus ?? true;
 
   const filtered = TRAVEL_CARDS_2027.filter((card) => {
     if (card.annualFee > input.maxAnnualFee) return false;
@@ -360,24 +393,33 @@ export function calculateCardMatches(input: CalculatorInput): {
           travel * card.multipliers.travel +
           other * card.multipliers.other),
     );
-    const totalFirstYearPoints = annualSpendPoints + card.typicalWelcomePoints;
-    const estimatedPointsValueUsd = Math.round(
-      (totalFirstYearPoints * card.centsPerPoint) / 100,
-    );
-    const ongoingSpendValueUsd = Math.round(
+    const meetsWelcomeSpendThreshold =
+      threeMonthSpend >= card.welcomeSpendRequirementUsd;
+    const effectiveWelcomePoints =
+      includeWelcomeBonus && meetsWelcomeSpendThreshold
+        ? card.typicalWelcomePoints
+        : 0;
+    const totalFirstYearPoints = annualSpendPoints + effectiveWelcomePoints;
+    const spendEarnValueUsd = Math.round(
       (annualSpendPoints * card.centsPerPoint) / 100,
     );
-
-    const conservativePerks = Math.round(card.recurringPerkValueUsd * 0.6);
-    const firstYearNetValueUsd =
-      estimatedPointsValueUsd + conservativePerks - card.annualFee;
-    const ongoingAnnualNetValueUsd =
-      ongoingSpendValueUsd + conservativePerks - card.annualFee;
-
-    const estimatedFreeNights = Math.max(
-      1,
-      Math.round((totalFirstYearPoints / card.avgPointsPerNight) * 10) / 10,
+    const welcomeBonusValueUsd = Math.round(
+      (effectiveWelcomePoints * card.centsPerPoint) / 100,
     );
+    const estimatedPointsValueUsd = spendEarnValueUsd + welcomeBonusValueUsd;
+
+    // Conservative 60% haircut on recurring perk credits (0 when user models $0 spend)
+    const conservativePerksValueUsd =
+      totalMonthlySpend > 0 ? Math.round(card.recurringPerkValueUsd * 0.6) : 0;
+    const firstYearNetValueUsd =
+      estimatedPointsValueUsd + conservativePerksValueUsd - card.annualFee;
+    const ongoingAnnualNetValueUsd =
+      spendEarnValueUsd + conservativePerksValueUsd - card.annualFee;
+
+    const estimatedFreeNights =
+      totalFirstYearPoints === 0
+        ? 0
+        : Math.round((totalFirstYearPoints / card.avgPointsPerNight) * 10) / 10;
 
     let goalBonus = 0;
     if (input.goal === "hotel_nights" && card.chain !== "delta") {
@@ -395,19 +437,28 @@ export function calculateCardMatches(input: CalculatorInput): {
     }
 
     const whyItFits =
-      input.goal === "hotel_nights"
-        ? `Unlocks ~${estimatedFreeNights} free hotel nights in Year 1 based on your spend.`
-        : input.goal === "flights"
-          ? `Generates ~${totalFirstYearPoints.toLocaleString()} transferable/airline points in Year 1.`
-          : card.bestFor;
+      totalMonthlySpend === 0
+        ? "Enter monthly spend above $0 to model earned points and welcome-offer eligibility."
+        : !meetsWelcomeSpendThreshold && includeWelcomeBonus
+          ? `Requires ~$${card.welcomeSpendRequirementUsd.toLocaleString()} in 3-month spend for welcome offer (showing ongoing earn only).`
+          : input.goal === "hotel_nights"
+            ? `Unlocks ~${estimatedFreeNights} free hotel nights in Year 1 based on your spend.`
+            : input.goal === "flights"
+              ? `Generates ~${totalFirstYearPoints.toLocaleString()} transferable/airline points in Year 1.`
+              : card.bestFor;
 
     return {
       score: firstYearNetValueUsd + goalBonus,
       result: {
         card,
         annualSpendPoints,
+        effectiveWelcomePoints,
+        meetsWelcomeSpendThreshold,
         totalFirstYearPoints,
         estimatedFreeNights,
+        spendEarnValueUsd,
+        welcomeBonusValueUsd,
+        conservativePerksValueUsd,
         estimatedPointsValueUsd,
         firstYearNetValueUsd,
         ongoingAnnualNetValueUsd,

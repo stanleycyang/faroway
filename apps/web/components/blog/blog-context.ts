@@ -364,13 +364,6 @@ const ASIA_CITY_CATALOG: Array<{
     currency: "MYR",
     cluster: "se_asia",
   },
-  {
-    pattern: /\bchina\b/i,
-    city: "China",
-    country: "China",
-    currency: "CNY",
-    cluster: "china",
-  },
 ];
 
 function inferAsiaClusterFromCountry(country?: string): AsiaCluster | null {
@@ -401,13 +394,9 @@ function inferAsiaClusterFromCountry(country?: string): AsiaCluster | null {
   return null;
 }
 
-function detectCardTopic(
-  haystack: string,
-  isFinancialContent: boolean,
-): CardTopic | null {
+function detectCardTopic(haystack: string): CardTopic | null {
   const hasCardOrPointsSignal =
-    isFinancialContent ||
-    /\b(credit cards?|hilton honors|marriott bonvoy|world of hyatt|amex|american express|chase sapphire|chase ink|delta skymiles|hotel loyalty|free hotel (?:rooms?|stays?|nights?)|award flights?|transfer partners?|annual fee|reward points|travel points|airline miles|points redemption|welcome bonus|credit score)\b/i.test(
+    /\b(credit cards?|hilton honors|marriott bonvoy|world of hyatt|amex|american express|chase sapphire|chase ink|delta skymiles|hotel loyalty|free hotel (?:rooms?|stays?|nights?)|award flights?|transfer partners?|annual fee|reward points|travel points|airline miles|points redemption|welcome bonus|credit score|manufactured spending)\b/i.test(
       haystack,
     );
   if (!hasCardOrPointsSignal) return null;
@@ -507,6 +496,12 @@ const REGION_FALLBACKS: Array<{
     country: "Iceland",
     currency: "ISK",
   },
+  {
+    pattern: /\bchina\b/i,
+    destination: "China",
+    country: "China",
+    currency: "CNY",
+  },
 ];
 
 function escapeRegex(value: string): string {
@@ -531,58 +526,63 @@ export function extractBlogMonetizationContext(
     categorySlug === "money" ||
     post.tags.some((tag) => /credit|finance|bank|rewards/i.test(tag));
 
-  const haystack = [
+  const primaryHaystack = [
     post.slug.replace(/-/g, " "),
     post.title,
-    post.description,
     post.tags.join(" "),
   ].join(" ");
+  const haystack = `${primaryHaystack} ${post.description}`;
 
   const isFlightFocus = /\b(flight|flights|airfare|airline|airport)\b/i.test(
     haystack,
   );
   const isHotelFocus =
     /\b(hotel|hotels|stay|stays|hostel|resort|ryokan)\b/i.test(haystack);
-  const cardTopic = detectCardTopic(haystack, isFinancialContent);
+  // Scope card-topic detection to slug, title, and tags so payment/destination guides
+  // mentioning "link a credit card" in meta descriptions stay destination-focused.
+  const cardTopic = detectCardTopic(primaryHaystack);
 
   // 0. Check high-performing China, Taiwan, East Asia & SE Asia catalog first
-  for (const entry of ASIA_CITY_CATALOG) {
-    if (entry.pattern.test(haystack)) {
-      return {
-        destination:
-          entry.city === entry.country
-            ? entry.country
-            : `${entry.city}, ${entry.country}`,
-        country: entry.country,
-        currency: entry.currency,
-        destinationLabel: entry.city,
-        isFinancialContent,
-        isFlightFocus,
-        isHotelFocus,
-        plannerHref: `/create?destination=${encodeURIComponent(entry.city)}`,
-        asiaCluster: entry.cluster,
-        cardTopic,
-      };
+  //    (prefer slug/title/tags over body description so transit notes don't override the main city)
+  for (const searchText of [primaryHaystack, haystack]) {
+    for (const entry of ASIA_CITY_CATALOG) {
+      if (entry.pattern.test(searchText)) {
+        return {
+          destination:
+            entry.city === entry.country
+              ? entry.country
+              : `${entry.city}, ${entry.country}`,
+          country: entry.country,
+          currency: entry.currency,
+          destinationLabel: entry.city,
+          isFinancialContent,
+          isFlightFocus,
+          isHotelFocus,
+          plannerHref: `/create?destination=${encodeURIComponent(entry.city)}`,
+          asiaCluster: entry.cluster,
+          cardTopic,
+        };
+      }
     }
-  }
 
-  // 1. Check curated 42 destination guides first (city name, then country)
-  const guides = getAllGuides();
-  for (const guide of guides) {
-    if (containsWholeTerm(haystack, guide.name)) {
-      const currencyMatch = guide.quickFacts.currency.match(/\b([A-Z]{3})\b/);
-      return {
-        destination: `${guide.name}, ${guide.country}`,
-        country: guide.country,
-        currency: currencyMatch?.[1],
-        destinationLabel: guide.name,
-        isFinancialContent,
-        isFlightFocus,
-        isHotelFocus,
-        plannerHref: `/create?destination=${encodeURIComponent(guide.name)}`,
-        asiaCluster: inferAsiaClusterFromCountry(guide.country),
-        cardTopic,
-      };
+    // 1. Check curated 42 destination guides (city name)
+    const guides = getAllGuides();
+    for (const guide of guides) {
+      if (containsWholeTerm(searchText, guide.name)) {
+        const currencyMatch = guide.quickFacts.currency.match(/\b([A-Z]{3})\b/);
+        return {
+          destination: `${guide.name}, ${guide.country}`,
+          country: guide.country,
+          currency: currencyMatch?.[1],
+          destinationLabel: guide.name,
+          isFinancialContent,
+          isFlightFocus,
+          isHotelFocus,
+          plannerHref: `/create?destination=${encodeURIComponent(guide.name)}`,
+          asiaCluster: inferAsiaClusterFromCountry(guide.country),
+          cardTopic,
+        };
+      }
     }
   }
 
@@ -608,6 +608,7 @@ export function extractBlogMonetizationContext(
   }
 
   // 3. Check country names from guides
+  const guides = getAllGuides();
   for (const guide of guides) {
     if (containsWholeTerm(haystack, guide.country)) {
       const currencyMatch = guide.quickFacts.currency.match(/\b([A-Z]{3})\b/);

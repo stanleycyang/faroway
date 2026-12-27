@@ -486,7 +486,7 @@ export default async function BlogPostPage({
         }}
       />
 
-      <main className="min-h-screen">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         {/* ===== Immersive Cinematic Hero ===== */}
         <div className="relative w-full min-h-[50vh] md:min-h-[70vh] overflow-hidden flex items-end">
           <JournalImage
@@ -604,13 +604,18 @@ export default async function BlogPostPage({
                 </aside>
               )}
               <ProseWrapper html={contentBeforeMid} />
-              <MidArticleMonetization
-                postSlug={post.slug}
-                cardTopic={monetization.cardTopic}
-                asiaCluster={monetization.asiaCluster}
-                asiaEssentials={asiaEssentials}
-              />
-              {contentAfterMid ? <ProseWrapper html={contentAfterMid} /> : null}
+              {monetization.cardTopic ||
+              (monetization.asiaCluster && asiaEssentials) ? (
+                <MidArticleMonetization
+                  postSlug={post.slug}
+                  cardTopic={monetization.cardTopic}
+                  asiaCluster={monetization.asiaCluster}
+                  asiaEssentials={asiaEssentials}
+                />
+              ) : null}
+              {contentAfterMid ? (
+                <ProseWrapper html={contentAfterMid} dropCap={false} />
+              ) : null}
               <RelatedDestinations matches={destinationLinks} />
 
               <BlogAffiliateSection
@@ -673,6 +678,7 @@ export default async function BlogPostPage({
                         className="w-4 h-4"
                         fill="currentColor"
                         viewBox="0 0 24 24"
+                        aria-hidden="true"
                       >
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                       </svg>
@@ -694,7 +700,10 @@ export default async function BlogPostPage({
             </article>
 
             {/* Sidebar TOC */}
-            <aside className="hidden lg:block w-72 flex-shrink-0">
+            <aside
+              aria-label="Article navigation"
+              className="hidden lg:block w-72 flex-shrink-0"
+            >
               <TableOfContents content={post.content} />
             </aside>
           </div>
