@@ -74,6 +74,65 @@ export function parseSafePublicHttpsUrl(raw?: string | null): string | null {
   }
 }
 
+export const ALLOWED_CARD_OFFER_HOSTS: readonly string[] = [
+  "americanexpress.com",
+  "chase.com",
+  "capitalone.com",
+  "hilton.com",
+  "hyatt.com",
+  "marriott.com",
+  "delta.com",
+  "cardratings.com",
+  "creditcards.com",
+  "bankrate.com",
+  "quinstreet.com",
+  "cj.com",
+  "anrdoezrs.net",
+  "dpbolvw.net",
+  "jdoqocy.com",
+  "kqzyfj.com",
+  "tkqlhce.com",
+  "flexoffers.com",
+  "impact.com",
+  "sjv.io",
+  "pxf.io",
+  "evyy.net",
+  "sovrn.co",
+  "howl.me",
+];
+
+function hostMatchesAllowlist(
+  hostname: string,
+  allowedHosts: readonly string[],
+): boolean {
+  const lower = hostname.toLowerCase();
+  return allowedHosts.some(
+    (allowed) => lower === allowed || lower.endsWith(`.${allowed}`),
+  );
+}
+
+/**
+ * Validates that a configured affiliate or card-offer URL is a safe public HTTPS
+ * URL whose hostname matches an explicit allowlist of partner/issuer domains.
+ */
+export function parseAllowedOfferUrl(
+  raw: string | null | undefined,
+  allowedHosts: readonly string[],
+): string | null {
+  const safe = parseSafePublicHttpsUrl(raw);
+  if (!safe) return null;
+  try {
+    const parsed = new URL(safe);
+    return hostMatchesAllowlist(parsed.hostname, allowedHosts) ? safe : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseCardOfferUrl(raw?: string | null): string | null {
+  return parseAllowedOfferUrl(raw, ALLOWED_CARD_OFFER_HOSTS);
+}
+
 export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
   {
     id: "hilton-surpass",
@@ -341,7 +400,7 @@ export interface CardMatchResult {
   effectiveWelcomePoints: number;
   meetsWelcomeSpendThreshold: boolean;
   totalFirstYearPoints: number;
-  estimatedFreeNights: number;
+  estimatedFreeNights: number | null;
   spendEarnValueUsd: number;
   welcomeBonusValueUsd: number;
   conservativePerksValueUsd: number;
@@ -417,9 +476,12 @@ export function calculateCardMatches(input: CalculatorInput): {
       spendEarnValueUsd + conservativePerksValueUsd - card.annualFee;
 
     const estimatedFreeNights =
-      totalFirstYearPoints === 0
-        ? 0
-        : Math.round((totalFirstYearPoints / card.avgPointsPerNight) * 10) / 10;
+      card.chain === "delta"
+        ? null
+        : totalFirstYearPoints === 0
+          ? 0
+          : Math.round((totalFirstYearPoints / card.avgPointsPerNight) * 10) /
+            10;
 
     let goalBonus = 0;
     if (input.goal === "hotel_nights" && card.chain !== "delta") {
@@ -440,12 +502,13 @@ export function calculateCardMatches(input: CalculatorInput): {
       totalMonthlySpend === 0
         ? "Enter monthly spend above $0 to model earned points and welcome-offer eligibility."
         : !meetsWelcomeSpendThreshold && includeWelcomeBonus
-          ? `Requires ~$${card.welcomeSpendRequirementUsd.toLocaleString()} in 3-month spend for welcome offer (showing ongoing earn only).`
-          : input.goal === "hotel_nights"
+          ? `Requires ~$${card.welcomeSpendRequirementUsd.toLocaleString("en-US")} in 3-month spend for welcome offer (showing ongoing earn only).`
+          : input.goal === "hotel_nights" && estimatedFreeNights !== null
             ? `Unlocks ~${estimatedFreeNights} free hotel nights in Year 1 based on your spend.`
-            : input.goal === "flights"
-              ? `Generates ~${totalFirstYearPoints.toLocaleString()} transferable/airline points in Year 1.`
-              : card.bestFor;
+            : input.goal === "flights" &&
+                (card.chain === "flexible" || card.chain === "delta")
+              ? `Generates ~${totalFirstYearPoints.toLocaleString("en-US")} ${card.pointCurrency} in Year 1 for flights & transfers.`
+              : `Generates ~${totalFirstYearPoints.toLocaleString("en-US")} ${card.pointCurrency} in Year 1 based on your spend.`;
 
     return {
       score: firstYearNetValueUsd + goalBonus,
@@ -525,17 +588,21 @@ export interface PointsToolOffer {
  * so SSR and client hydration always produce identical HTML).
  */
 export function getPointsToolOffers(): PointsToolOffer[] {
-  const seatsUrl = parseSafePublicHttpsUrl(
+  const seatsUrl = parseAllowedOfferUrl(
     process.env.NEXT_PUBLIC_AFFILIATE_SEATS_AERO_URL,
+    ["seats.aero"],
   );
-  const cardPointersUrl = parseSafePublicHttpsUrl(
+  const cardPointersUrl = parseAllowedOfferUrl(
     process.env.NEXT_PUBLIC_AFFILIATE_CARDPOINTERS_URL,
+    ["cardpointers.com"],
   );
-  const pointMeUrl = parseSafePublicHttpsUrl(
+  const pointMeUrl = parseAllowedOfferUrl(
     process.env.NEXT_PUBLIC_AFFILIATE_POINTME_URL,
+    ["point.me"],
   );
-  const wiseUrl = parseSafePublicHttpsUrl(
+  const wiseUrl = parseAllowedOfferUrl(
     process.env.NEXT_PUBLIC_AFFILIATE_WISE_URL,
+    ["wise.com", "wise.prf.hn"],
   );
 
   return [

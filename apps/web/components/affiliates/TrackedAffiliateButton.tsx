@@ -31,7 +31,7 @@ const variantClasses: Record<
   primary:
     "w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-700 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-800 transition-colors disabled:opacity-60",
   secondary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-60",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#647D80] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-60",
   subtle:
     "inline-flex min-h-11 lg:min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#647D80] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors disabled:opacity-60",
   onDark:

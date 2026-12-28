@@ -28,17 +28,18 @@ export function splitArticleHtmlForMidInsert(html: string): {
     }
   }
 
-  // Fallback: walk tokens so we only split after a top-level </p> outside <blockquote>
-  const tokenRe = /<(\/?)(blockquote|p)\b[^>]*>/gi;
-  let blockquoteDepth = 0;
+  // Fallback: walk tokens so we only split after a top-level </p> outside
+  // blockquote, ul, ol, table, and pre containers.
+  const tokenRe = /<(\/?)(blockquote|ul|ol|table|pre|p)\b[^>]*>/gi;
+  let containerDepth = 0;
   let topLevelPCloseCount = 0;
   let match: RegExpExecArray | null;
   while ((match = tokenRe.exec(html)) !== null) {
     const isClose = match[1] === "/";
     const tag = match[2].toLowerCase();
-    if (tag === "blockquote") {
-      blockquoteDepth = Math.max(0, blockquoteDepth + (isClose ? -1 : 1));
-    } else if (tag === "p" && isClose && blockquoteDepth === 0) {
+    if (tag !== "p") {
+      containerDepth = Math.max(0, containerDepth + (isClose ? -1 : 1));
+    } else if (isClose && containerDepth === 0) {
       topLevelPCloseCount += 1;
       if (topLevelPCloseCount === 3) {
         const cut = match.index + match[0].length;

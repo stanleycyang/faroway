@@ -396,30 +396,35 @@ function inferAsiaClusterFromCountry(country?: string): AsiaCluster | null {
 
 function detectCardTopic(haystack: string): CardTopic | null {
   const hasCardOrPointsSignal =
-    /\b(credit cards?|hilton honors|marriott bonvoy|world of hyatt|amex|american express|chase sapphire|chase ink|delta skymiles|hotel loyalty|free hotel (?:rooms?|stays?|nights?)|award flights?|transfer partners?|annual fee|reward points|travel points|airline miles|points redemption|welcome bonus|credit score|manufactured spending)\b/i.test(
+    /\b(?:credit cards?|hilton honors|marriott bonvoy|world of hyatt|(?:hyatt|hilton|marriott)\s+points?|amex|american express|chase sapphire|chase ink|delta skymiles|hotel loyalty|free hotel (?:rooms?|stays?|nights?)|award flights?|transfer partners?|annual fee|reward points|travel points|airline miles|points?\s+redemptions?|welcome bonus|credit score|manufactured spending)\b/i.test(
       haystack,
     );
   if (!hasCardOrPointsSignal) return null;
   if (
-    /\bhilton honors\b|\bhilton\b.*\b(card|points|loyalty|night)\b/i.test(
+    /\bhilton honors\b|\bhilton\b.*\b(?:card|points?|loyalty|night)\b/i.test(
       haystack,
     )
   )
     return "hilton";
-  if (/\bmarriott bonvoy\b|\bbonvoy\b/i.test(haystack)) return "marriott";
   if (
-    /\bworld of hyatt\b|\bhyatt\b.*\b(card|points|redemption|loyalty)\b/i.test(
+    /\b(?:marriott bonvoy|bonvoy)\b|\bmarriott\b.*\bpoints?\b/i.test(haystack)
+  )
+    return "marriott";
+  if (
+    /\bworld of hyatt\b|\bhyatt\b.*\b(?:card|points?|redemptions?|loyalty)\b/i.test(
       haystack,
     )
   )
     return "hyatt";
-  if (/\bdelta skymiles\b|\bskymiles\b/i.test(haystack)) return "delta";
+  if (/\b(?:delta skymiles|skymiles)\b/i.test(haystack)) return "delta";
   if (
-    /\bamex|american express|membership rewards|fine hotels\b/i.test(haystack)
+    /\b(?:amex|american express|membership rewards|fine hotels)\b/i.test(
+      haystack,
+    )
   )
     return "amex";
-  if (/\bchase|sapphire|ultimate rewards\b/i.test(haystack)) return "chase";
-  if (/\bhotel loyalty|free hotel|hotel stays|free night/i.test(haystack))
+  if (/\b(?:chase|sapphire|ultimate rewards)\b/i.test(haystack)) return "chase";
+  if (/\b(?:hotel loyalty|free hotel|hotel stays|free night)\b/i.test(haystack))
     return "hotel_loyalty";
   return "general_cards";
 }
@@ -504,6 +509,14 @@ const REGION_FALLBACKS: Array<{
   },
 ];
 
+function formatCityCountry(city: string, country: string): string {
+  const cleanCity = city.trim();
+  const cleanCountry = country.trim();
+  return cleanCity.toLowerCase() === cleanCountry.toLowerCase()
+    ? cleanCountry
+    : `${cleanCity}, ${cleanCountry}`;
+}
+
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -571,7 +584,7 @@ export function extractBlogMonetizationContext(
       if (containsWholeTerm(searchText, guide.name)) {
         const currencyMatch = guide.quickFacts.currency.match(/\b([A-Z]{3})\b/);
         return {
-          destination: `${guide.name}, ${guide.country}`,
+          destination: formatCityCountry(guide.name, guide.country),
           country: guide.country,
           currency: currencyMatch?.[1],
           destinationLabel: guide.name,
@@ -593,7 +606,7 @@ export function extractBlogMonetizationContext(
       containsWholeTerm(haystack, dest.country)
     ) {
       return {
-        destination: `${dest.name}, ${dest.country}`,
+        destination: formatCityCountry(dest.name, dest.country),
         country: dest.country,
         currency: dest.currency,
         destinationLabel: dest.name,
@@ -613,7 +626,7 @@ export function extractBlogMonetizationContext(
     if (containsWholeTerm(haystack, guide.country)) {
       const currencyMatch = guide.quickFacts.currency.match(/\b([A-Z]{3})\b/);
       return {
-        destination: `${guide.name}, ${guide.country}`,
+        destination: formatCityCountry(guide.name, guide.country),
         country: guide.country,
         currency: currencyMatch?.[1],
         destinationLabel: guide.country,

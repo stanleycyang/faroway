@@ -38,6 +38,7 @@ export function Breadcrumbs({
       />
       <nav
         aria-label="Breadcrumb"
+        data-surface={isDark ? "dark" : undefined}
         className={`text-sm ${isDark ? "text-white/80" : "text-slate-600"} mb-6`}
       >
         <ol className="flex flex-wrap items-center gap-1.5">
@@ -54,7 +55,7 @@ export function Breadcrumbs({
               {item.href ? (
                 <Link
                   href={item.href}
-                  className={`${
+                  className={`inline-flex min-h-11 items-center -my-2 ${
                     isDark ? "hover:text-white" : "hover:text-primary-700"
                   } transition-colors`}
                 >

@@ -145,7 +145,7 @@ export const AUDITABLE_CARDS_2027: readonly AuditableCard[] = [
       "Product change to Chase Sapphire Preferred ($95) or Chase Freedom Unlimited ($0) to preserve your credit history and UR points.",
     replacementCardId: "chase-sapphire-preferred",
     guideSlug: "chase-travel-portal-vs-transfer-partners",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_PREFERRED",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_RESERVE",
   },
   {
     id: "venture-x",
@@ -309,7 +309,7 @@ export const AUDITABLE_CARDS_2027: readonly AuditableCard[] = [
       "Downgrade to Marriott Bonvoy Bevy ($250) or switch to Chase Marriott Bonvoy Boundless ($95) for a cheaper anniversary night.",
     replacementCardId: "marriott-boundless",
     guideSlug: "marriott-bonvoy-credit-card-free-night-guide",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BOUNDLESS",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BRILLIANT",
   },
   {
     id: "hilton-surpass",
@@ -375,7 +375,7 @@ export const AUDITABLE_CARDS_2027: readonly AuditableCard[] = [
       "Downgrade to Chase Freedom Unlimited ($0) only if you never transfer points to Hyatt or airline partners.",
     replacementCardId: "world-of-hyatt",
     guideSlug: "chase-travel-portal-vs-transfer-partners",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_PREFERRED",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_RESERVE",
   },
 ];
 
@@ -481,9 +481,11 @@ export function auditWallet(input: WalletAuditInput): WalletAuditSummary {
     } else if (netAnnualValueUsd < 75 || unusedCreditsUsd >= 250) {
       verdict = "optimize";
       actionHeadline =
-        unusedCreditsUsd >= 250
-          ? `Barely ahead — $${unusedCreditsUsd.toLocaleString("en-US")} in unused credits on the table`
-          : `Thin margin (+$${netAnnualValueUsd.toLocaleString("en-US")}/yr) — negotiate retention before renewal`;
+        netAnnualValueUsd >= 75
+          ? `Net +$${netAnnualValueUsd.toLocaleString("en-US")}/yr, with $${unusedCreditsUsd.toLocaleString("en-US")} in unused credits still on the table`
+          : unusedCreditsUsd >= 250
+            ? `Barely ahead — $${unusedCreditsUsd.toLocaleString("en-US")} in unused credits on the table`
+            : `Thin margin (+$${netAnnualValueUsd.toLocaleString("en-US")}/yr) — negotiate retention before renewal`;
     } else {
       verdict = "keep";
       actionHeadline = `Clearly paying for itself (+$${netAnnualValueUsd.toLocaleString("en-US")}/yr net)`;
@@ -621,7 +623,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
     verdictNote:
       "Baseline offer — set a spike alert unless you need Hyatt transfers this month.",
     guideSlug: "chase-travel-portal-vs-transfer-partners",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_PREFERRED",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_RESERVE",
   },
   {
     cardId: "amex-platinum",
@@ -663,7 +665,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
     verdictNote:
       "Chase rotates the 5 Free Nights promo ~twice a year — worth waiting for.",
     guideSlug: "marriott-bonvoy-credit-card-free-night-guide",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BOUNDLESS",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BRILLIANT",
   },
   {
     cardId: "amex-gold",

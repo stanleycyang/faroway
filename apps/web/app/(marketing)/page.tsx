@@ -146,18 +146,18 @@ export default function LandingPage() {
                     </span>
                     <Link
                       href="/disclosure"
-                      className="text-[11px] font-semibold text-[#143D46] underline decoration-[#C9D6D4] underline-offset-4 hover:text-primary-700"
+                      className="inline-flex min-h-11 items-center -my-2 text-[11px] font-semibold text-[#143D46] underline decoration-[#C9D6D4] underline-offset-4 hover:text-primary-700"
                     >
                       Methodology &amp; Disclosure
                     </Link>
                   </div>
-                  <dl className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  <dl className="grid grid-cols-2 min-[380px]:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-2">
                     {VALUATION_BENCHMARKS.map((item) => (
                       <div
                         key={item.program}
-                        className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-2"
+                        className="min-w-0 rounded-xl border border-[#DCE5E3] bg-white px-2.5 py-2"
                       >
-                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#53676C] truncate">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wide text-[#53676C]">
                           {item.program}
                         </dt>
                         <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#0B2228]">
@@ -171,14 +171,17 @@ export default function LandingPage() {
 
               {/* Right 5 cols: Obsidian-Teal Wallet X-Ray Specimen Card */}
               <div className="lg:col-span-5">
-                <div className="relative rounded-3xl bg-[#0B2228] p-6 sm:p-7 text-white shadow-2xl shadow-[#0B2228]/20 ring-1 ring-white/10">
+                <div
+                  data-surface="dark"
+                  className="relative rounded-3xl bg-[#0B2228] p-6 sm:p-7 text-white shadow-2xl shadow-[#0B2228]/20 ring-1 ring-white/10"
+                >
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_top_right,rgba(232,122,93,0.16),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(15,118,110,0.22),transparent_55%)]"
                   />
                   <div className="relative">
                     <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
                           Sample Wallet X-Ray
                         </p>
@@ -186,7 +189,7 @@ export default function LandingPage() {
                           3-Card Stack · $940/yr Fees
                         </p>
                       </div>
-                      <span className="rounded-full border border-amber-300/30 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 tabular-nums">
+                      <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-300/30 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 tabular-nums">
                         $699 unused
                       </span>
                     </div>
@@ -194,7 +197,7 @@ export default function LandingPage() {
                     {/* 3 Concrete Card Audit Rows */}
                     <div className="mt-5 space-y-3 text-sm tabular-nums">
                       <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3">
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold text-white">
                             Amex Platinum
                           </p>
@@ -202,10 +205,10 @@ export default function LandingPage() {
                             $695 fee · 2 of 6 credits used
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-300">
                             <ShieldAlert
-                              className="h-3.5 w-3.5"
+                              className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
                             -$185/yr
@@ -217,7 +220,7 @@ export default function LandingPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3">
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold text-white">
                             Sapphire Preferred
                           </p>
@@ -225,10 +228,10 @@ export default function LandingPage() {
                             $95 fee · Hyatt 1:1 transfers
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
                             <CheckCircle2
-                              className="h-3.5 w-3.5"
+                              className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
                             +$214/yr
@@ -240,7 +243,7 @@ export default function LandingPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-2 rounded-2xl border border-amber-300/25 bg-amber-400/10 px-4 py-3">
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-semibold text-white">
                             Hilton Surpass
                           </p>
@@ -248,10 +251,10 @@ export default function LandingPage() {
                             $150 fee · $200/yr credit unused
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="shrink-0 text-right">
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300">
                             <AlertTriangle
-                              className="h-3.5 w-3.5"
+                              className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
                             +$48/yr
@@ -267,7 +270,7 @@ export default function LandingPage() {
                       <span>No affiliate bias in verdicts</span>
                       <a
                         href="#wallet-xray"
-                        className="inline-flex items-center gap-1 font-semibold text-white hover:text-emerald-300"
+                        className="inline-flex min-h-11 items-center -my-2 gap-1 font-semibold text-white hover:text-emerald-300 shrink-0"
                       >
                         <span>Run your stack</span>
                         <ArrowRight
@@ -339,7 +342,10 @@ export default function LandingPage() {
           aria-labelledby="partner-stack-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden rounded-3xl bg-[#0B2228] p-7 sm:p-10 lg:p-12 text-white shadow-xl">
+            <div
+              data-surface="dark"
+              className="relative overflow-hidden rounded-3xl bg-[#0B2228] p-7 sm:p-10 lg:p-12 text-white shadow-xl"
+            >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(232,122,93,0.14),transparent_50%)]"
@@ -367,7 +373,7 @@ export default function LandingPage() {
                   </div>
                   <Link
                     href="/disclosure"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-4 shrink-0"
+                    className="inline-flex min-h-11 items-center -my-2 gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-4 shrink-0"
                   >
                     <span>Partner link disclosure</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -468,6 +474,7 @@ export default function LandingPage() {
               {/* Featured Lead Card */}
               <Link
                 href={`/blog/${FEATURED_CARD_PLAYBOOK.slug}`}
+                data-surface="dark"
                 className="group lg:col-span-5 flex flex-col justify-between rounded-3xl bg-[#0B2228] p-7 text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div>
@@ -530,7 +537,7 @@ export default function LandingPage() {
           className="scroll-mt-24 py-12 lg:py-16 bg-[#EFF5F3]/50 border-t border-[#DCE5E3]"
         >
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
-            <NewsletterCTA source="landing" />
+            <NewsletterCTA source="landing" className="my-0" />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#C9D6D4] bg-white px-6 py-4 text-xs text-[#53676C]">
               <div className="flex items-start sm:items-center gap-3">
@@ -549,7 +556,7 @@ export default function LandingPage() {
               </div>
               <Link
                 href="/disclosure"
-                className="shrink-0 font-semibold text-[#143D46] hover:text-primary-700 underline"
+                className="inline-flex min-h-11 items-center -my-2 shrink-0 font-semibold text-[#143D46] hover:text-primary-700 underline"
               >
                 Read Disclosure
               </Link>

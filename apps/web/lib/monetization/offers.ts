@@ -37,7 +37,12 @@ export function buildAsiaEssentialsBundle(params: {
   trackingId: string;
 }): AsiaEssentialsBundle {
   const { cityLabel, countryLabel, isMainlandChina, trackingId } = params;
-  const destination = `${cityLabel}, ${countryLabel}`;
+  const cleanCity = cityLabel.trim();
+  const cleanCountry = countryLabel.trim();
+  const destination =
+    cleanCity.toLowerCase() === cleanCountry.toLowerCase()
+      ? cleanCountry
+      : `${cleanCity}, ${cleanCountry}`;
 
   const stay22 = buildStay22Url({
     destination,

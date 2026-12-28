@@ -159,12 +159,12 @@ export function MidArticleMonetization({
           className="my-10 rounded-2xl border border-[#DCE5E3] bg-[#EFF5F3] p-6"
         >
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Points Optimization Toolkit</span>
           </div>
-          <h3 className="font-editorial mt-2 text-2xl font-bold text-slate-900">
+          <h2 className="font-editorial mt-2 text-2xl font-bold text-slate-900">
             Track Credits &amp; Find Award Seats Without Spreadsheets
-          </h3>
+          </h2>
           <p className="mt-1.5 text-sm text-[#53676C]">
             Independent tools our readers pair with points strategies—plus
             instant alerts when 30%+ transfer bonuses go live.
@@ -206,14 +206,14 @@ export function MidArticleMonetization({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5E3] pt-3">
             <Link
               href="/calculator"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#143D46] hover:text-primary-700"
+              className="inline-flex min-h-11 items-center -my-2 gap-1.5 text-xs font-semibold text-[#143D46] hover:text-primary-700"
             >
               <span>Run the 2027 Free Hotel Nights Calculator</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               href="/disclosure"
-              className="text-[11px] font-medium text-[#53676C] underline hover:text-[#143D46]"
+              className="inline-flex min-h-11 items-center -my-2 text-[11px] font-medium text-[#53676C] underline hover:text-[#143D46]"
             >
               Advertiser Disclosure
             </Link>
@@ -235,23 +235,28 @@ export function MidArticleMonetization({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
                 2027 Editorial Quick Comparison
               </p>
-              <h3 className="font-editorial mt-1 text-xl sm:text-2xl font-bold text-slate-900">
+              <h2 className="font-editorial mt-1 text-xl sm:text-2xl font-bold text-slate-900">
                 {topicHeading(cardTopic)}
-              </h3>
+              </h2>
             </div>
             <Link
               href="/disclosure"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#53676C] hover:text-[#143D46]"
+              className="inline-flex min-h-11 items-center -my-2 gap-1 text-[11px] font-semibold text-[#53676C] hover:text-[#143D46]"
             >
               <ShieldCheck
-                className="h-3.5 w-3.5 text-[#0F766E]"
+                className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
                 aria-hidden="true"
               />
               <span>Advertiser Disclosure</span>
             </Link>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#C9D6D4] bg-white">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={`${topicHeading(cardTopic)} comparison table`}
+            className="overflow-x-auto rounded-xl border border-[#C9D6D4] bg-white"
+          >
             <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
               <caption className="sr-only">{topicHeading(cardTopic)}</caption>
               <thead className="border-b border-[#DCE5E3] bg-[#EFF5F3] text-[11px] font-semibold uppercase tracking-wider text-[#143D46]">
@@ -365,9 +370,9 @@ export function MidArticleMonetization({
                 ? "2027 China First-Timer Essentials"
                 : `2027 ${asiaEssentials.countryLabel} Trip Essentials`}
             </p>
-            <h3 className="font-editorial mt-1 text-xl sm:text-2xl font-bold text-slate-900">
+            <h2 className="font-editorial mt-1 text-xl sm:text-2xl font-bold text-slate-900">
               Before You Go to {asiaEssentials.cityLabel}
-            </h3>
+            </h2>
             <p className="mt-1 text-xs sm:text-sm text-[#53676C]">
               {asiaEssentials.isMainlandChina
                 ? "Set up a roaming eSIM (for Google & WhatsApp), lock in passport-friendly hotels, and book bullet trains before landing."
@@ -376,7 +381,7 @@ export function MidArticleMonetization({
           </div>
           <Link
             href="/disclosure"
-            className="text-[11px] font-semibold text-[#53676C] underline hover:text-[#143D46]"
+            className="inline-flex min-h-11 items-center -my-2 text-[11px] font-semibold text-[#53676C] underline hover:text-[#143D46]"
           >
             Affiliate Disclosure
           </Link>
@@ -390,7 +395,7 @@ export function MidArticleMonetization({
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#143D46]">
                     <BedDouble
-                      className="h-4 w-4 text-primary-700"
+                      className="h-4 w-4 shrink-0 text-primary-700"
                       aria-hidden="true"
                     />
                     <span>{asiaEssentials.cityLabel} Hotels</span>
@@ -405,7 +410,7 @@ export function MidArticleMonetization({
                   <TrackedAffiliateButton
                     label={primaryHotel.label}
                     variant="primary"
-                    className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800"
+                    className="inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary-700 px-4 py-2 text-xs font-semibold text-white hover:bg-primary-800"
                     source="blog"
                     placement="blog_mid_asia_hotel"
                     campaign={campaign}
@@ -438,7 +443,7 @@ export function MidArticleMonetization({
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#143D46]">
                     <Wifi
-                      className="h-4 w-4 text-[#0F766E]"
+                      className="h-4 w-4 shrink-0 text-[#0F766E]"
                       aria-hidden="true"
                     />
                     <span>
@@ -457,7 +462,7 @@ export function MidArticleMonetization({
                   <TrackedAffiliateButton
                     label={esimLink.label}
                     variant="secondary"
-                    className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-[#143D46] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E2C33]"
+                    className="inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-[#143D46] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E2C33]"
                     source="blog"
                     placement="blog_mid_asia_esim"
                     campaign={campaign}
@@ -476,7 +481,7 @@ export function MidArticleMonetization({
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#143D46]">
                     <TrainFront
-                      className="h-4 w-4 text-primary-700"
+                      className="h-4 w-4 shrink-0 text-primary-700"
                       aria-hidden="true"
                     />
                     <span>China High-Speed Rail</span>
@@ -490,7 +495,7 @@ export function MidArticleMonetization({
                   <TrackedAffiliateButton
                     label={trainLink.label}
                     variant="secondary"
-                    className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-white px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
+                    className="inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-white px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
                     source="blog"
                     placement="blog_mid_china_rail"
                     campaign={campaign}
@@ -509,7 +514,7 @@ export function MidArticleMonetization({
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold text-[#143D46]">
                     <Compass
-                      className="h-4 w-4 text-[#0F766E]"
+                      className="h-4 w-4 shrink-0 text-[#0F766E]"
                       aria-hidden="true"
                     />
                     <span>Day Trips, Transfers &amp; Tickets</span>
@@ -523,7 +528,7 @@ export function MidArticleMonetization({
                   <TrackedAffiliateButton
                     label={klookLink.label}
                     variant="secondary"
-                    className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-white px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
+                    className="inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#143D46] bg-white px-4 py-2 text-xs font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
                     source="blog"
                     placement="blog_mid_asia_klook"
                     campaign={campaign}
@@ -541,11 +546,14 @@ export function MidArticleMonetization({
 
         {/* China First-Timer Survival Cheat Sheet + Email Capture Lead Magnet */}
         {asiaEssentials.isMainlandChina && (
-          <div className="rounded-xl bg-[#0E2C33] p-4 sm:p-5 text-white">
+          <div
+            data-surface="dark"
+            className="rounded-xl bg-[#0E2C33] p-4 sm:p-5 text-white"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <FileText
-                  className="h-4 w-4 text-[#F97066]"
+                  className="h-4 w-4 shrink-0 text-[#F97066]"
                   aria-hidden="true"
                 />
                 <p className="text-sm font-bold text-[#FFF5EE]">
@@ -556,8 +564,10 @@ export function MidArticleMonetization({
                 type="button"
                 onClick={() => setShowCheatSheet((open) => !open)}
                 aria-expanded={showCheatSheet}
-                aria-controls={`china-checklist-${postSlug}`}
-                className="inline-flex min-h-11 lg:min-h-9 items-center gap-1 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                aria-controls={
+                  showCheatSheet ? `china-checklist-${postSlug}` : undefined
+                }
+                className="inline-flex min-h-11 lg:min-h-9 shrink-0 items-center gap-1 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
               >
                 <span>
                   {showCheatSheet ? "Hide Checklist" : "Preview Checklist"}
@@ -595,8 +605,8 @@ export function MidArticleMonetization({
                   role="status"
                   className="text-xs font-semibold text-emerald-300"
                 >
-                  Saved! You’ll get our updated 2027 China visa-free, Alipay
-                  &amp; travel-points updates.
+                  Saved! You’re subscribed to Faroway travel &amp; points
+                  updates.
                 </p>
               ) : (
                 <form
@@ -604,7 +614,7 @@ export function MidArticleMonetization({
                   className="flex flex-col gap-2 sm:flex-row"
                 >
                   <label htmlFor={`china-lead-${postSlug}`} className="sr-only">
-                    Email address for China travel cheat sheet
+                    Email address for Faroway travel updates
                   </label>
                   <input
                     id={`china-lead-${postSlug}`}
@@ -629,8 +639,12 @@ export function MidArticleMonetization({
                       setEmail(e.target.value);
                       if (status === "error") setStatus("idle");
                     }}
-                    placeholder="Email for 2027 China updates & visa-free alerts"
-                    className="min-h-11 flex-1 rounded-xl border border-white/50 bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/75 focus:border-white focus:ring-2 focus:ring-white/40"
+                    placeholder="Email for Faroway travel & points updates"
+                    className={`min-w-0 min-h-11 flex-1 rounded-xl border bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/75 focus:ring-2 ${
+                      status === "error"
+                        ? "border-rose-400 focus:border-rose-300 focus:ring-rose-400/40"
+                        : "border-white/50 focus:border-white focus:ring-white/40"
+                    }`}
                   />
                   <button
                     type="submit"

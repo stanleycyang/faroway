@@ -3,6 +3,7 @@ import { isAllowedAffiliateUrl } from "@faroway/constants";
 import {
   calculateCardMatches,
   isCardOfferCompliantSlug,
+  parseCardOfferUrl,
   parseSafePublicHttpsUrl,
 } from "@/lib/monetization/card-catalog";
 import {
@@ -236,5 +237,44 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
 
     expect(BONUS_RADAR_2027.some((b) => b.status === "apply_now")).toBe(true);
     expect(BONUS_RADAR_2027.some((b) => b.status === "wait")).toBe(true);
+  });
+
+  it("never claims free hotel nights for Delta SkyMiles, detects Hyatt points slugs, and allowlists card offer hosts", () => {
+    const { matches: deltaMatches } = calculateCardMatches({
+      goal: "hotel_nights",
+      preferredChain: "delta",
+      monthlyDining: 500,
+      monthlyGroceries: 500,
+      monthlyTravel: 400,
+      monthlyOther: 1000,
+      maxAnnualFee: 1000,
+    });
+    expect(deltaMatches[0].card.id).toBe("delta-skymiles-gold");
+    expect(deltaMatches[0].estimatedFreeNights).toBeNull();
+    expect(deltaMatches[0].whyItFits).not.toMatch(/free hotel nights/i);
+
+    const hyattGuide = extractBlogMonetizationContext({
+      slug: "hyatt-points-best-redemptions-sweet-spots",
+      title: "Hyatt Points Best Redemptions & Sweet Spots",
+      description: "Top redemptions across Asia and Europe.",
+      category: "Guides",
+      tags: ["hyatt", "points"],
+    });
+    expect(hyattGuide.cardTopic).toBe("hyatt");
+
+    expect(
+      parseCardOfferUrl("https://creditcards.chase.com/rewards-credit-cards"),
+    ).toBe("https://creditcards.chase.com/rewards-credit-cards");
+    expect(parseCardOfferUrl("https://evil.example/apply")).toBeNull();
+
+    const listHtml =
+      "<p>Intro paragraph one.</p>" +
+      "<ul><li><p>Item one inside list.</p></li><li><p>Item two inside list.</p></li><li><p>Item three inside list.</p></li></ul>" +
+      "<p>Top level two.</p>" +
+      "<p>Top level three.</p>" +
+      "<p>Trailing detail paragraph to exceed minimum length.</p>".repeat(25);
+    const splitList = splitArticleHtmlForMidInsert(listHtml);
+    expect(splitList.before).toContain("</ul>");
+    expect(splitList.before + splitList.after).toBe(listHtml);
   });
 });

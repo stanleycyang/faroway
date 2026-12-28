@@ -6,7 +6,10 @@ import { AppStoreButtons } from "./AppStoreButtons";
 
 export function Footer() {
   return (
-    <footer className="bg-[#0E2C33] border-t border-white/10 text-white py-16">
+    <footer
+      data-surface="dark"
+      className="bg-[#0E2C33] border-t border-white/10 text-white py-16"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Brand */}
@@ -26,12 +29,12 @@ export function Footer() {
             <h2 className="font-semibold mb-4 text-[#FFF5EE]">
               Tools &amp; Guides
             </h2>
-            <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
+            <ul className="space-y-0.5 text-sm text-[#EFF5F3]/80">
               <li>
                 <Link
                   href="/#wallet-xray"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Wallet X-Ray Fee Auditor
                 </Link>
@@ -40,7 +43,7 @@ export function Footer() {
                 <Link
                   href="/calculator"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Free Nights Card Calculator
                 </Link>
@@ -49,7 +52,7 @@ export function Footer() {
                 <Link
                   href="/#bonus-radar"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   2027 Apply-or-Wait Radar
                 </Link>
@@ -58,7 +61,7 @@ export function Footer() {
                 <Link
                   href="/blog/category/money"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Points &amp; Credit Card Guides
                 </Link>
@@ -67,7 +70,7 @@ export function Footer() {
                 <Link
                   href="/tools"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Travel Utilities
                 </Link>
@@ -78,12 +81,12 @@ export function Footer() {
           {/* Company */}
           <div>
             <h2 className="font-semibold mb-4 text-[#FFF5EE]">Company</h2>
-            <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
+            <ul className="space-y-0.5 text-sm text-[#EFF5F3]/80">
               <li>
                 <Link
                   href="/about"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   About
                 </Link>
@@ -92,7 +95,7 @@ export function Footer() {
                 <Link
                   href="/blog"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Blog
                 </Link>
@@ -101,7 +104,7 @@ export function Footer() {
                 <Link
                   href="/blog/guides"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Travel Guides
                 </Link>
@@ -110,7 +113,7 @@ export function Footer() {
                 <Link
                   href="/support"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Support
                 </Link>
@@ -121,12 +124,12 @@ export function Footer() {
           {/* Legal */}
           <div>
             <h2 className="font-semibold mb-4 text-[#FFF5EE]">Legal</h2>
-            <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
+            <ul className="space-y-0.5 text-sm text-[#EFF5F3]/80">
               <li>
                 <Link
                   href="/disclosure"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Advertiser Disclosure
                 </Link>
@@ -135,7 +138,7 @@ export function Footer() {
                 <Link
                   href="/privacy"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Privacy Policy
                 </Link>
@@ -144,7 +147,7 @@ export function Footer() {
                 <Link
                   href="/terms"
                   prefetch={false}
-                  className="hover:text-white transition-colors"
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
                 >
                   Terms of Service
                 </Link>
@@ -162,25 +165,25 @@ export function Footer() {
             <p className="text-[#EFF5F3]/80 text-sm">
               © {new Date().getFullYear()} Faroway. All rights reserved.
             </p>
-            <div className="flex gap-6 text-sm text-[#EFF5F3]/80">
+            <div className="flex flex-wrap gap-6 text-sm text-[#EFF5F3]/80">
               <Link
                 href="/support"
                 prefetch={false}
-                className="hover:text-white transition-colors"
+                className="inline-flex min-h-11 items-center hover:text-white transition-colors"
               >
                 Support
               </Link>
               <Link
                 href="/privacy"
                 prefetch={false}
-                className="hover:text-white transition-colors"
+                className="inline-flex min-h-11 items-center hover:text-white transition-colors"
               >
                 Privacy
               </Link>
               <Link
                 href="/terms"
                 prefetch={false}
-                className="hover:text-white transition-colors"
+                className="inline-flex min-h-11 items-center hover:text-white transition-colors"
               >
                 Terms
               </Link>

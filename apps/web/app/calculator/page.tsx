@@ -133,7 +133,7 @@ export default function CalculatorPage() {
               </div>
               <Link
                 href="/disclosure"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#143D46] hover:text-primary-700"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#143D46] hover:text-primary-700"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Editorial &amp; Advertiser Disclosure</span>
@@ -170,7 +170,7 @@ export default function CalculatorPage() {
                       <td className="px-4 py-3.5 font-semibold text-slate-900">
                         <Link
                           href={`/blog/${card.guideSlug}`}
-                          className="hover:text-primary-700 hover:underline"
+                          className="inline-flex min-h-11 items-center -my-2 hover:text-primary-700 hover:underline"
                         >
                           {card.name}
                         </Link>

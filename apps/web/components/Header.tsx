@@ -73,7 +73,7 @@ export function Header() {
         }
       }
     };
-    const onMouseDown = (event: MouseEvent) => {
+    const onOutsidePointer = (event: Event) => {
       if (
         navRef.current &&
         event.target instanceof Node &&
@@ -83,12 +83,14 @@ export function Header() {
       }
     };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("pointerdown", onOutsidePointer);
+    document.addEventListener("mousedown", onOutsidePointer);
     menuRef.current?.querySelector?.("a")?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("pointerdown", onOutsidePointer);
+      document.removeEventListener("mousedown", onOutsidePointer);
     };
   }, [mobileMenuOpen]);
 
@@ -99,7 +101,7 @@ export function Header() {
       <nav
         ref={navRef}
         aria-label="Main"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] transition-all duration-300 ${
           isScrolled
             ? "bg-[#FAF8F3]/95 backdrop-blur-2xl border-b border-[#C9D6D4]/80 shadow-xs"
             : "bg-[#FAF8F3]/85 backdrop-blur-md border-b border-[#DCE5E3]/70"
@@ -122,28 +124,29 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Full-document <a> navigations isolate /auth/* and /dashboard under strict CSP */}
               {!authLoading && user ? (
-                <Link
+                <a
                   href="/dashboard"
                   className="hidden md:inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#143D46] hover:bg-[#0B2228]/[0.05] whitespace-nowrap"
                 >
                   My trips
-                </Link>
+                </a>
               ) : (
-                <Link
+                <a
                   href="/auth/login"
                   className="hidden md:inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-[#374B50] hover:text-[#0B2228] hover:bg-[#0B2228]/[0.05] whitespace-nowrap"
                 >
                   Sign in
-                </Link>
+                </a>
               )}
 
               <Link
                 href="/#wallet-xray"
-                className="inline-flex min-h-11 items-center gap-1.5 bg-[#0B2228] hover:bg-[#143D46] text-[#FFF5EE] px-3 sm:px-4 xl:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap"
+                className="inline-flex min-h-11 items-center gap-1.5 bg-[#0B2228] hover:bg-[#143D46] text-[#FFF5EE] px-2.5 min-[360px]:px-3 sm:px-4 xl:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap"
               >
                 <Calculator
-                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                  className="hidden min-[360px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
                   aria-hidden="true"
                 />
                 <span className="xl:hidden">Audit Cards</span>
@@ -172,7 +175,10 @@ export function Header() {
             <div
               id="mobile-nav"
               ref={menuRef}
-              className="lg:hidden border-t border-[#C9D6D4] bg-[#FAF8F3] pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              className="lg:hidden border-t border-[#C9D6D4] bg-[#FAF8F3] pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain"
             >
               <div className="flex flex-col gap-1 pt-2">
                 {NAV_ITEMS.map((item) => (
@@ -193,21 +199,21 @@ export function Header() {
                   Advertiser Disclosure
                 </Link>
                 {!(!authLoading && user) ? (
-                  <Link
+                  <a
                     href="/auth/login"
                     onClick={closeMenu}
                     className="flex min-h-11 items-center px-4 rounded-xl text-sm font-semibold text-[#143D46] hover:bg-[#0B2228]/[0.06]"
                   >
                     Sign in
-                  </Link>
+                  </a>
                 ) : (
-                  <Link
+                  <a
                     href="/dashboard"
                     onClick={closeMenu}
                     className="flex min-h-11 items-center px-4 rounded-xl text-sm font-semibold text-[#143D46] hover:bg-[#0B2228]/[0.06]"
                   >
                     My trips
-                  </Link>
+                  </a>
                 )}
                 <Link
                   href="/#wallet-xray"

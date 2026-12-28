@@ -18,7 +18,7 @@ import {
   calculateCardMatches,
   getPointsToolOffers,
   MAX_MONTHLY_CATEGORY_SPEND,
-  parseSafePublicHttpsUrl,
+  parseCardOfferUrl,
   sanitizeSpend,
   type CalculatorGoal,
   type CardChain,
@@ -32,6 +32,12 @@ export interface HotelPointsCalculatorProps {
   heading?: string;
   subheading?: string;
   newsletterSource?: "landing" | "blog" | "footer" | "popup";
+  isActive?: boolean;
+  preset?: {
+    chain: "any" | CardChain;
+    monthlySpend?: number;
+    version: number;
+  } | null;
 }
 
 const GOALS: Array<{
@@ -82,7 +88,7 @@ function getConfiguredCardOfferUrl(envVar: string): string | null {
     NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD:
       process.env.NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD,
   };
-  return parseSafePublicHttpsUrl(map[envVar]);
+  return parseCardOfferUrl(map[envVar]);
 }
 
 function parseDraftSpend(draft: string): { value: number; capped: boolean } {
@@ -97,8 +103,18 @@ function parseDraftSpend(draft: string): { value: number; capped: boolean } {
 }
 
 function formatNetUsd(value: number): string {
-  if (value < 0) return `-$${Math.abs(value).toLocaleString()}`;
-  return `+$${value.toLocaleString()}`;
+  if (value < 0) return `-$${Math.abs(value).toLocaleString("en-US")}`;
+  return `+$${value.toLocaleString("en-US")}`;
+}
+
+function mapCalcNewsletterError(statusCode?: number): string {
+  if (statusCode === 400) {
+    return "Please enter a valid email address and try again.";
+  }
+  if (statusCode === 429) {
+    return "Too many attempts right now—please wait a minute and try again.";
+  }
+  return "We couldn’t save your alert right now. Please try again in a moment.";
 }
 
 export function HotelPointsCalculator({
@@ -108,6 +124,8 @@ export function HotelPointsCalculator({
   heading = "2027 Free Hotel Nights & Travel Card Calculator",
   subheading = "Dial in your real monthly spend to model Year-1 free nights, credits, and annual fee breakeven—no signup required.",
   newsletterSource = "landing",
+  isActive = true,
+  preset = null,
 }: HotelPointsCalculatorProps) {
   const isCompact = variant === "compact";
   const hydrated = useHydrated();
@@ -139,9 +157,33 @@ export function HotelPointsCalculator({
   const [emailStatus, setEmailStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
+  const [emailErrorMsg, setEmailErrorMsg] = useState<string | null>(null);
   const submittingRef = useRef(false);
   const activeRef = useRef(true);
   const successRef = useRef<HTMLParagraphElement>(null);
+  const spendInputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const lastAppliedPresetRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!preset || preset.version === lastAppliedPresetRef.current) return;
+    lastAppliedPresetRef.current = preset.version;
+    setPreferredChain(preset.chain);
+    if (
+      typeof preset.monthlySpend === "number" &&
+      Number.isFinite(preset.monthlySpend) &&
+      preset.monthlySpend > 0
+    ) {
+      const total = sanitizeSpend(preset.monthlySpend);
+      const dining = Math.round(total * 0.2);
+      const groceries = Math.round(total * 0.22);
+      const travel = Math.round(total * 0.14);
+      const other = Math.max(0, total - dining - groceries - travel);
+      setDiningDraft(String(dining));
+      setGroceriesDraft(String(groceries));
+      setTravelDraft(String(travel));
+      setOtherDraft(String(other));
+    }
+  }, [preset]);
 
   useEffect(() => {
     activeRef.current = true;
@@ -207,12 +249,17 @@ export function HotelPointsCalculator({
       if (!activeRef.current) return;
       if (res.ok && data?.success === true) {
         setEmailStatus("success");
+        setEmailErrorMsg(null);
         setEmail("");
       } else {
         setEmailStatus("error");
+        setEmailErrorMsg(mapCalcNewsletterError(res.status));
       }
     } catch {
-      if (activeRef.current) setEmailStatus("error");
+      if (activeRef.current) {
+        setEmailStatus("error");
+        setEmailErrorMsg(mapCalcNewsletterError());
+      }
     } finally {
       submittingRef.current = false;
     }
@@ -294,7 +341,7 @@ export function HotelPointsCalculator({
             Annual Spend Modeled
           </p>
           <p className="font-editorial text-2xl font-bold tabular-nums text-[#0B2228]">
-            ${(totalMonthlySpend * 12).toLocaleString()}
+            ${(totalMonthlySpend * 12).toLocaleString("en-US")}
           </p>
         </div>
       </div>
@@ -415,7 +462,7 @@ export function HotelPointsCalculator({
                 <span
                   aria-hidden="true"
                   className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                    includeWelcomeBonus ? "bg-[#0F766E]" : "bg-slate-400"
+                    includeWelcomeBonus ? "bg-[#0F766E]" : "bg-[#647D80]"
                   }`}
                 >
                   <span
@@ -435,12 +482,12 @@ export function HotelPointsCalculator({
                 4. Monthly Spend (USD)
               </p>
               <span className="text-xs font-semibold tabular-nums text-[#143D46]">
-                ${totalMonthlySpend.toLocaleString()}/mo
+                ${totalMonthlySpend.toLocaleString("en-US")}/mo
               </span>
             </div>
 
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
-              {spendFields.map((field) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {spendFields.map((field, fieldIndex) => (
                 <div key={field.id} className="flex flex-col justify-end">
                   <label
                     htmlFor={field.id}
@@ -456,6 +503,9 @@ export function HotelPointsCalculator({
                       $
                     </span>
                     <input
+                      ref={(el) => {
+                        spendInputRefs.current[fieldIndex] = el;
+                      }}
                       id={field.id}
                       type="text"
                       inputMode="numeric"
@@ -469,6 +519,18 @@ export function HotelPointsCalculator({
                       onBlur={() => {
                         const { value } = parseDraftSpend(field.draft);
                         field.setDraft(String(value));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          const nextInput =
+                            spendInputRefs.current[fieldIndex + 1];
+                          if (nextInput) {
+                            nextInput.focus();
+                          } else {
+                            e.currentTarget.blur();
+                          }
+                        }
                       }}
                       className="w-full min-h-11 rounded-xl border border-[#647D80] bg-white pl-7 pr-3 py-2 text-base sm:text-sm font-semibold tabular-nums text-[#0B2228] focus:border-[#0B2228] focus:ring-2 focus:ring-[#143D46]/30"
                     />
@@ -493,7 +555,7 @@ export function HotelPointsCalculator({
                 className="text-[11px] font-medium text-[#9B2D25]"
               >
                 Individual categories are capped at $
-                {MAX_MONTHLY_CATEGORY_SPEND.toLocaleString()}/month for
+                {MAX_MONTHLY_CATEGORY_SPEND.toLocaleString("en-US")}/month for
                 realistic modeling.
               </p>
             )}
@@ -506,11 +568,13 @@ export function HotelPointsCalculator({
             isCompact ? "min-w-0 space-y-4" : "min-w-0 space-y-4 lg:col-span-7"
           }
         >
-          <p aria-live="polite" className="sr-only">
-            {visibleMatches[0]
-              ? `Top match: ${visibleMatches[0].card.name}, estimated Year-1 net ${formatNetUsd(visibleMatches[0].firstYearNetValueUsd)}, ${visibleMatches[0].estimatedFreeNights} free nights.`
-              : ""}
-          </p>
+          {isActive && (
+            <p aria-live="polite" className="sr-only">
+              {visibleMatches[0]
+                ? `Top match: ${visibleMatches[0].card.name}, estimated Year-1 net ${formatNetUsd(visibleMatches[0].firstYearNetValueUsd)}${visibleMatches[0].estimatedFreeNights !== null ? `, ${visibleMatches[0].estimatedFreeNights} free nights` : `, ${visibleMatches[0].totalFirstYearPoints.toLocaleString("en-US")} ${visibleMatches[0].card.pointCurrency}`}.`
+                : ""}
+            </p>
+          )}
           {relaxedChainFilter && (
             <p
               role="status"
@@ -592,12 +656,16 @@ export function HotelPointsCalculator({
                     <div className="h-8 w-px bg-[#DCE5E3]" aria-hidden="true" />
                     <div className="text-right">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#53676C]">
-                        Free Nights
+                        {match.estimatedFreeNights !== null
+                          ? "Free Nights"
+                          : "Year-1 Miles"}
                       </p>
                       <p className="font-editorial text-xl font-bold tabular-nums text-[#0B2228]">
-                        {match.estimatedFreeNights === 0
-                          ? "0"
-                          : `~${match.estimatedFreeNights}`}
+                        {match.estimatedFreeNights !== null
+                          ? match.estimatedFreeNights === 0
+                            ? "0"
+                            : `~${match.estimatedFreeNights}`
+                          : `${Math.round(match.totalFirstYearPoints / 1000).toLocaleString("en-US")}k`}
                       </p>
                     </div>
                   </div>
@@ -688,7 +756,7 @@ export function HotelPointsCalculator({
                   <div className="text-xs text-[#53676C] tabular-nums">
                     Ongoing earn:{" "}
                     <strong className="text-[#0B2228]">
-                      {match.annualSpendPoints.toLocaleString()} pts/yr
+                      {match.annualSpendPoints.toLocaleString("en-US")} pts/yr
                     </strong>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -699,9 +767,15 @@ export function HotelPointsCalculator({
                         rel="sponsored noopener noreferrer"
                         className="inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full bg-primary-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary-800"
                       >
-                        <span>Check Current Offer</span>
+                        <span>
+                          Check Current Offer
+                          <span className="sr-only">
+                            {" "}
+                            for {match.card.name}
+                          </span>
+                        </span>
                         <ExternalLink
-                          className="h-3.5 w-3.5"
+                          className="h-3.5 w-3.5 shrink-0"
                           aria-hidden="true"
                         />
                       </a>
@@ -714,8 +788,14 @@ export function HotelPointsCalculator({
                           : "bg-[#0B2228] text-white hover:bg-[#143D46]"
                       }`}
                     >
-                      <span>Read Full 2027 Guide</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        Read Full 2027 Guide
+                        <span className="sr-only"> for {match.card.name}</span>
+                      </span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </div>
                 </div>
@@ -755,8 +835,14 @@ export function HotelPointsCalculator({
                         }
                         className="shrink-0 inline-flex min-h-11 lg:min-h-9 items-center gap-1 rounded-full border border-[#647D80] bg-[#FAF8F3] px-3.5 py-1 text-[11px] font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
                       >
-                        <span>Explore</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          Explore
+                          <span className="sr-only"> {tool.name}</span>
+                        </span>
+                        <ExternalLink
+                          className="h-3 w-3 shrink-0"
+                          aria-hidden="true"
+                        />
                       </a>
                     ) : (
                       <Link
@@ -764,6 +850,7 @@ export function HotelPointsCalculator({
                         className="shrink-0 inline-flex min-h-11 lg:min-h-9 items-center rounded-full border border-[#647D80] bg-[#FAF8F3] px-3.5 py-1 text-[11px] font-semibold text-[#143D46] hover:bg-[#EFF5F3]"
                       >
                         Guides
+                        <span className="sr-only"> for {tool.name}</span>
                       </Link>
                     )}
                   </div>
@@ -773,7 +860,10 @@ export function HotelPointsCalculator({
           )}
 
           {/* Owned-Audience Email Capture Loop */}
-          <div className="rounded-2xl bg-[#0B2228] p-5 text-white">
+          <div
+            data-surface="dark"
+            className="rounded-2xl bg-[#0B2228] p-5 text-white"
+          >
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#FFF5EE]">
                 <Bell className="h-4 w-4" aria-hidden="true" />
@@ -829,7 +919,11 @@ export function HotelPointsCalculator({
                         if (emailStatus === "error") setEmailStatus("idle");
                       }}
                       placeholder="you@example.com"
-                      className="min-h-11 flex-1 rounded-xl border border-white/50 bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/75 focus:border-white focus:ring-2 focus:ring-white/40"
+                      className={`min-w-0 min-h-11 flex-1 rounded-xl border bg-white/10 px-3.5 py-2 text-base sm:text-sm text-white placeholder:text-white/75 focus:ring-2 ${
+                        emailStatus === "error"
+                          ? "border-rose-400 focus:border-rose-300 focus:ring-rose-400/40"
+                          : "border-white/50 focus:border-white focus:ring-white/40"
+                      }`}
                     />
                     <button
                       type="submit"
@@ -848,8 +942,7 @@ export function HotelPointsCalculator({
                     role="alert"
                     className="mt-2 text-xs text-rose-300"
                   >
-                    Could not save right now—please check your email and try
-                    again.
+                    {emailErrorMsg || mapCalcNewsletterError()}
                   </p>
                 )}
               </div>

@@ -5,8 +5,10 @@ import { useState, useRef, useEffect, FormEvent } from "react";
 
 export function NewsletterCTA({
   source = "blog",
+  className = "my-16",
 }: {
   source?: "blog" | "landing" | "footer";
+  className?: string;
 } = {}) {
   const hydrated = useHydrated();
   const submittingRef = useRef(false);
@@ -59,7 +61,9 @@ export function NewsletterCTA({
   };
 
   return (
-    <section className="my-16 rounded-2xl border border-[#DCE5E3] bg-[#EFF5F3] p-8 shadow-sm md:p-12">
+    <section
+      className={`${className} rounded-2xl border border-[#DCE5E3] bg-[#EFF5F3] p-8 shadow-sm md:p-12`}
+    >
       <div className="mx-auto max-w-2xl text-center">
         <div className="mx-auto mb-6 h-1 w-16 rounded-full bg-gradient-to-r from-[#C03A31] to-[#143D46]" />
         <h2 className="font-editorial mb-3 text-2xl text-slate-900 md:text-3xl">
@@ -109,7 +113,11 @@ export function NewsletterCTA({
                 if (status === "error") setStatus("idle");
               }}
               placeholder="your@email.com"
-              className="flex-1 rounded-xl border border-slate-500 bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-transparent focus:border-primary-700 focus:ring-2 focus:ring-primary-700"
+              className={`min-w-0 flex-1 rounded-xl border bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-transparent focus:ring-2 ${
+                status === "error"
+                  ? "border-rose-600 focus:border-rose-700 focus:ring-rose-600"
+                  : "border-slate-500 focus:border-primary-700 focus:ring-primary-700"
+              }`}
             />
             <button
               type="submit"

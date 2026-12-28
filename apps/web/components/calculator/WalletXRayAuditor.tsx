@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -24,10 +24,16 @@ import {
 import {
   MAX_MONTHLY_CATEGORY_SPEND,
   sanitizeSpend,
+  type CardChain,
 } from "@/lib/monetization/card-catalog";
+import { useHydrated } from "@/hooks/useHydrated";
 
 interface WalletXRayAuditorProps {
-  onSwitchToNextCard?: () => void;
+  isActive?: boolean;
+  onSwitchToNextCard?: (context?: {
+    chain?: "any" | CardChain;
+    monthlySpend?: number;
+  }) => void;
 }
 
 const DEFAULT_WALLET_IDS = ["amex-platinum", "chase-sapphire-preferred"];
@@ -59,9 +65,21 @@ function verdictBadgeStyles(verdict: CardAuditVerdict): {
   }
 }
 
+function mapNewsletterError(statusCode?: number): string {
+  if (statusCode === 400) {
+    return "Please enter a valid email address and try again.";
+  }
+  if (statusCode === 429) {
+    return "Too many attempts right now—please wait a minute and try again.";
+  }
+  return "We couldn’t save your alert right now. Please try again in a moment.";
+}
+
 export function WalletXRayAuditor({
+  isActive = true,
   onSwitchToNextCard,
 }: WalletXRayAuditorProps) {
+  const hydrated = useHydrated();
   const [selectedCardIds, setSelectedCardIds] =
     useState<string[]>(DEFAULT_WALLET_IDS);
   const [checkedCreditIds, setCheckedCreditIds] = useState<string[]>(() =>
@@ -70,12 +88,31 @@ export function WalletXRayAuditor({
   const [monthlySpend, setMonthlySpend] = useState(2500);
   const [spendDraft, setSpendDraft] = useState("2500");
 
-  // Owned-audience reminder capture
+  // Debounced polite announcement so numeric typing doesn't flood screen readers
+  const [settledAnnouncement, setSettledAnnouncement] = useState("");
+
+  // Hardened newsletter alert state (mirrors NewsletterCTA guarantees)
   const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [alertStatus, setAlertStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const submittingRef = useRef(false);
+  const activeRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+  const rafRef = useRef<number | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
+      abortRef.current?.abort();
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const summary = useMemo(
     () =>
@@ -86,6 +123,24 @@ export function WalletXRayAuditor({
       }),
     [selectedCardIds, checkedCreditIds, monthlySpend],
   );
+
+  useEffect(() => {
+    if (!isActive) return;
+    const message =
+      summary.cards.length === 0
+        ? "Select at least one credit card above to run your annual fee audit."
+        : `Audited ${summary.cards.length} cards totaling $${summary.totalAnnualFeesUsd.toLocaleString("en-US")} in annual fees. Net return is ${summary.totalNetValueUsd >= 0 ? "+" : "-"}$${Math.abs(summary.totalNetValueUsd).toLocaleString("en-US")} per year, with $${summary.totalUnusedCreditsUsd.toLocaleString("en-US")} in unused credits.`;
+    const timer = window.setTimeout(() => {
+      setSettledAnnouncement(message);
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    isActive,
+    summary.cards.length,
+    summary.totalAnnualFeesUsd,
+    summary.totalNetValueUsd,
+    summary.totalUnusedCreditsUsd,
+  ]);
 
   const toggleCard = (cardId: string) => {
     setSelectedCardIds((prev) =>
@@ -119,47 +174,60 @@ export function WalletXRayAuditor({
 
   const handleReminderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hydrated || submittingRef.current) return;
     const trimmed = email.trim();
-    if (!trimmed || submitting) return;
-    setSubmitting(true);
+    if (!trimmed) return;
+    submittingRef.current = true;
+    setAlertStatus("loading");
     setErrorMsg(null);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
+
     try {
       const res = await fetch("/api/blog/newsletter", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: trimmed, source: "landing" }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setErrorMsg(
-          data?.error ||
-            "Could not save your alert right now. Please try again.",
+      if (!activeRef.current) return;
+      if (res.ok && data?.success === true) {
+        setAlertStatus("success");
+        setErrorMsg(null);
+        setEmail("");
+        rafRef.current = requestAnimationFrame(() =>
+          statusRef.current?.focus(),
         );
-        return;
+      } else {
+        setAlertStatus("error");
+        setErrorMsg(mapNewsletterError(res.status));
       }
-      setSaved(true);
-      setEmail("");
-      requestAnimationFrame(() => statusRef.current?.focus());
     } catch {
-      setErrorMsg("Network error — please try again.");
+      if (!activeRef.current) return;
+      setAlertStatus("error");
+      setErrorMsg(mapNewsletterError());
     } finally {
-      setSubmitting(false);
+      window.clearTimeout(timeoutId);
+      submittingRef.current = false;
     }
   };
 
-  const liveAnnouncement =
-    summary.cards.length === 0
-      ? "Select at least one credit card above to run your annual fee audit."
-      : `Audited ${summary.cards.length} cards totaling $${summary.totalAnnualFeesUsd} in annual fees. Net return is ${summary.totalNetValueUsd >= 0 ? "+" : "-"}$${Math.abs(summary.totalNetValueUsd)} per year, with $${summary.totalUnusedCreditsUsd} in unused credits.`;
-
   return (
     <div className="rounded-3xl border border-[#C9D6D4] bg-white shadow-xl shadow-[#0B2228]/[0.06] overflow-hidden">
-      <p aria-live="polite" className="sr-only">
-        {liveAnnouncement}
-      </p>
+      {isActive && (
+        <p aria-live="polite" className="sr-only">
+          {settledAnnouncement}
+        </p>
+      )}
 
       {/* Top Obsidian-Teal Portfolio Summary Strip */}
-      <div className="bg-[#0B2228] px-5 sm:px-8 py-6 text-white border-b border-white/10">
+      <div
+        data-surface="dark"
+        className="bg-[#0B2228] px-4 sm:px-8 py-6 text-white border-b border-white/10"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
@@ -170,7 +238,7 @@ export function WalletXRayAuditor({
             </h2>
           </div>
           {summary.cards.length > 0 && (
-            <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FFF5EE] tabular-nums">
+            <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#FFF5EE] tabular-nums shrink-0">
               <span>Wallet Score</span>
               <span className="font-bold text-emerald-300">
                 {summary.walletScore}/100
@@ -179,50 +247,59 @@ export function WalletXRayAuditor({
           )}
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums">
-          <div className="rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3">
+        <dl className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular-nums">
+          <div className="min-w-0 rounded-2xl border border-white/15 bg-white/[0.05] px-3.5 py-3 sm:px-4">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#EFF5F3]/75">
               Annual Fees Paid
             </dt>
-            <dd className="mt-1 font-editorial text-2xl font-bold text-white">
+            <dd className="mt-1 font-editorial text-xl sm:text-2xl font-bold text-white">
               ${summary.totalAnnualFeesUsd.toLocaleString("en-US")}
             </dd>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3">
+          <div className="min-w-0 rounded-2xl border border-white/15 bg-white/[0.05] px-3.5 py-3 sm:px-4">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#EFF5F3]/75">
               Real Value Claimed
             </dt>
-            <dd className="mt-1 font-editorial text-2xl font-bold text-[#FFF5EE]">
+            <dd className="mt-1 font-editorial text-xl sm:text-2xl font-bold text-[#FFF5EE]">
               ${summary.totalValueExtractedUsd.toLocaleString("en-US")}
             </dd>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/[0.05] px-4 py-3">
+          <div className="min-w-0 rounded-2xl border border-white/15 bg-white/[0.05] px-3.5 py-3 sm:px-4">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-amber-200">
               Unused Credits
             </dt>
-            <dd className="mt-1 font-editorial text-2xl font-bold text-amber-300">
+            <dd className="mt-1 font-editorial text-xl sm:text-2xl font-bold text-amber-300">
               ${summary.totalUnusedCreditsUsd.toLocaleString("en-US")}
             </dd>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/[0.08] px-4 py-3">
+          <div className="min-w-0 rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-3 sm:px-4">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#EFF5F3]/80">
               Net Wallet Return
             </dt>
             <dd
-              className={`mt-1 font-editorial text-2xl font-bold flex items-center gap-1.5 ${
+              className={`mt-1 font-editorial text-xl sm:text-2xl font-bold flex items-baseline gap-1.5 ${
                 summary.totalNetValueUsd >= 0
                   ? "text-emerald-300"
                   : "text-rose-300"
               }`}
             >
               {summary.totalNetValueUsd >= 0 ? (
-                <TrendingUp className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <TrendingUp
+                  className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 self-center"
+                  aria-hidden="true"
+                />
               ) : (
-                <TrendingDown className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <TrendingDown
+                  className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 self-center"
+                  aria-hidden="true"
+                />
               )}
-              <span>
+              <span className="min-w-0">
                 {summary.totalNetValueUsd >= 0 ? "+" : "-"}$
-                {Math.abs(summary.totalNetValueUsd).toLocaleString("en-US")}/yr
+                {Math.abs(summary.totalNetValueUsd).toLocaleString("en-US")}
+                <span className="text-xs sm:text-sm font-sans font-semibold opacity-80">
+                  /yr
+                </span>
               </span>
             </dd>
           </div>
@@ -232,7 +309,7 @@ export function WalletXRayAuditor({
       {/* Step 1: Select Cards & Monthly Spend */}
       <div className="p-5 sm:p-8 border-b border-[#DCE5E3] bg-[#FAF8F3]/70">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#143D46]">
               1. Tap the travel cards you currently hold (no bank login needed)
             </p>
@@ -252,7 +329,7 @@ export function WalletXRayAuditor({
                     }`}
                   >
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full ${
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
                         active
                           ? "bg-emerald-400 text-[#0B2228]"
                           : "border border-[#647D80]"
@@ -286,9 +363,16 @@ export function WalletXRayAuditor({
               id="xray-monthly-spend"
               type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
+              enterKeyHint="done"
               value={spendDraft}
               onChange={(e) => handleSpendDraftChange(e.target.value)}
               onBlur={handleSpendBlur}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                }
+              }}
               className="mt-2 w-full min-h-11 rounded-xl border border-[#647D80] bg-white px-3.5 py-2 text-base sm:text-sm font-semibold text-slate-900 tabular-nums focus:border-[#0B2228]"
               aria-describedby="xray-spend-note"
             />
@@ -337,7 +421,7 @@ export function WalletXRayAuditor({
                 >
                   <div>
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DCE5E3] pb-4">
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#53676C]">
                           {item.card.issuer} · ${item.card.annualFee}/yr fee
                         </p>
@@ -346,7 +430,7 @@ export function WalletXRayAuditor({
                         </h3>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] ${badge.classes}`}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] ${badge.classes}`}
                       >
                         <BadgeIcon
                           className="h-3.5 w-3.5 shrink-0"
@@ -413,14 +497,14 @@ export function WalletXRayAuditor({
                                 : "border-[#DCE5E3] bg-white hover:border-[#647D80]"
                             }`}
                           >
-                            <span className="flex items-start gap-2.5">
+                            <span className="flex min-w-0 items-start gap-2.5">
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => toggleCredit(credit.id)}
                                 className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#647D80] text-[#0B2228] accent-[#0B2228]"
                               />
-                              <span>
+                              <span className="min-w-0">
                                 <span className="block text-xs font-semibold text-slate-900">
                                   {credit.label}
                                 </span>
@@ -463,23 +547,42 @@ export function WalletXRayAuditor({
                             {onSwitchToNextCard ? (
                               <button
                                 type="button"
-                                onClick={onSwitchToNextCard}
-                                className="inline-flex items-center gap-1 font-bold text-[#143D46] hover:text-primary-700 underline"
+                                onClick={() =>
+                                  onSwitchToNextCard({
+                                    chain: item.replacementCard?.chain ?? "any",
+                                    monthlySpend,
+                                  })
+                                }
+                                className="inline-flex min-h-11 items-center -my-2 gap-1 font-bold text-[#143D46] hover:text-primary-700 underline"
                               >
-                                <span>Model switch</span>
+                                <span>
+                                  Model switch
+                                  <span className="sr-only">
+                                    {" "}
+                                    from {item.card.name} to{" "}
+                                    {item.replacementCard.name}
+                                  </span>
+                                </span>
                                 <ArrowRight
-                                  className="h-3.5 w-3.5"
+                                  className="h-3.5 w-3.5 shrink-0"
                                   aria-hidden="true"
                                 />
                               </button>
                             ) : (
                               <Link
                                 href="/calculator"
-                                className="inline-flex items-center gap-1 font-bold text-[#143D46] hover:text-primary-700 underline"
+                                className="inline-flex min-h-11 items-center -my-2 gap-1 font-bold text-[#143D46] hover:text-primary-700 underline"
                               >
-                                <span>Model switch</span>
+                                <span>
+                                  Model switch
+                                  <span className="sr-only">
+                                    {" "}
+                                    from {item.card.name} to{" "}
+                                    {item.replacementCard.name}
+                                  </span>
+                                </span>
                                 <ArrowRight
-                                  className="h-3.5 w-3.5"
+                                  className="h-3.5 w-3.5 shrink-0"
                                   aria-hidden="true"
                                 />
                               </Link>
@@ -491,16 +594,22 @@ export function WalletXRayAuditor({
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="text-[#53676C]">
                           {item.unusedCreditsUsd > 0
-                            ? `$${item.unusedCreditsUsd} in unused credits still available`
+                            ? `$${item.unusedCreditsUsd.toLocaleString("en-US")} in unused credits still available`
                             : "Capturing 100% of statement credits"}
                         </span>
                         <Link
                           href={`/blog/${item.card.guideSlug}`}
-                          className="inline-flex items-center gap-1 font-semibold text-[#143D46] hover:text-primary-700"
+                          className="inline-flex min-h-11 items-center -my-2 gap-1 font-semibold text-[#143D46] hover:text-primary-700"
                         >
-                          <span>Full card breakdown</span>
+                          <span>
+                            Full card breakdown
+                            <span className="sr-only">
+                              {" "}
+                              for {item.card.name}
+                            </span>
+                          </span>
                           <ArrowRight
-                            className="h-3.5 w-3.5"
+                            className="h-3.5 w-3.5 shrink-0"
                             aria-hidden="true"
                           />
                         </Link>
@@ -513,26 +622,26 @@ export function WalletXRayAuditor({
           </div>
         )}
 
-        {/* Inline Owned-Audience Reminder Capture */}
+        {/* Inline Owned-Audience Alert Capture */}
         <div className="mt-7 rounded-2xl border border-[#143D46]/20 bg-[#EFF5F3] p-5 sm:p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
-                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Stop Losing Credits to Breakage</span>
+                <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Free 2027 Card &amp; Bonus Radar</span>
               </div>
               <h3 className="font-editorial mt-1 text-lg sm:text-xl font-bold text-[#0B2228]">
-                Get quarterly credit reminders &amp; elevated-bonus alerts
+                Get quarterly credit checklists &amp; elevated-bonus alerts
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-[#374B50]">
                 {summary.totalUnusedCreditsUsd > 0
-                  ? `You currently have $${summary.totalUnusedCreditsUsd.toLocaleString("en-US")}/yr in unchecked credits. Join our free alert list for credit reminders, transfer-bonus drops, and all-time-high welcome offers.`
-                  : "Join our free alert list for monthly credit checklists, 30% transfer-bonus alerts, and all-time-high welcome offers."}
+                  ? `You currently have $${summary.totalUnusedCreditsUsd.toLocaleString("en-US")}/yr in unchecked credits. Join our free Faroway newsletter for quarterly credit checklists, 30% transfer-bonus alerts, and elevated welcome offers.`
+                  : "Join our free Faroway newsletter for quarterly credit checklists, 30% transfer-bonus alerts, and elevated welcome offers."}
               </p>
             </div>
 
             <div className="w-full lg:w-auto lg:min-w-[340px]">
-              {saved ? (
+              {alertStatus === "success" ? (
                 <div
                   ref={statusRef}
                   tabIndex={-1}
@@ -543,52 +652,76 @@ export function WalletXRayAuditor({
                     className="h-4 w-4 shrink-0 text-emerald-700"
                     aria-hidden="true"
                   />
-                  <span>You&apos;re on the alert list.</span>
+                  <span>You&apos;re subscribed to the Faroway alert list.</span>
                 </div>
               ) : (
                 <form
-                  onSubmit={handleReminderSubmit}
+                  onSubmit={(e) => void handleReminderSubmit(e)}
                   className="flex flex-col sm:flex-row gap-2"
                 >
-                  <label htmlFor="xray-alert-email" className="sr-only">
-                    Email address for credit and bonus alerts
-                  </label>
-                  <input
-                    id="xray-alert-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (errorMsg) setErrorMsg(null);
-                    }}
-                    placeholder="you@domain.com"
-                    className="flex-1 min-h-11 rounded-xl border border-[#647D80] bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-[#53676C]"
-                  />
+                  <div className="flex-1 min-w-0">
+                    <label htmlFor="xray-alert-email" className="sr-only">
+                      Email address for credit and bonus alerts
+                    </label>
+                    <input
+                      id="xray-alert-email"
+                      type="email"
+                      inputMode="email"
+                      enterKeyHint="send"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      maxLength={254}
+                      required
+                      disabled={!hydrated || alertStatus === "loading"}
+                      aria-invalid={alertStatus === "error" || undefined}
+                      aria-describedby={
+                        alertStatus === "error" ? "xray-alert-error" : undefined
+                      }
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (alertStatus === "error") {
+                          setAlertStatus("idle");
+                          setErrorMsg(null);
+                        }
+                      }}
+                      placeholder="you@domain.com"
+                      className={`w-full min-w-0 min-h-11 rounded-xl border bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-[#53676C] disabled:opacity-60 ${
+                        alertStatus === "error"
+                          ? "border-rose-600 focus:border-rose-700"
+                          : "border-[#647D80] focus:border-[#0B2228]"
+                      }`}
+                    />
+                    {alertStatus === "error" && errorMsg && (
+                      <p
+                        id="xray-alert-error"
+                        role="alert"
+                        className="mt-1.5 text-xs font-medium text-rose-700"
+                      >
+                        {errorMsg}
+                      </p>
+                    )}
+                  </div>
                   <button
                     type="submit"
-                    disabled={submitting}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0B2228] hover:bg-[#143D46] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60 whitespace-nowrap"
+                    disabled={!hydrated || alertStatus === "loading"}
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0B2228] hover:bg-[#143D46] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60 whitespace-nowrap self-start sm:self-auto"
                   >
-                    {submitting ? (
+                    {alertStatus === "loading" ? (
                       <Loader2
                         className="h-4 w-4 animate-spin"
                         aria-hidden="true"
                       />
                     ) : (
-                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
                     )}
-                    <span>Send Me Alerts</span>
+                    <span>
+                      {alertStatus === "loading" ? "Saving…" : "Send Me Alerts"}
+                    </span>
                   </button>
                 </form>
-              )}
-              {errorMsg && (
-                <p
-                  role="alert"
-                  className="mt-2 text-xs font-medium text-rose-700"
-                >
-                  {errorMsg}
-                </p>
               )}
             </div>
           </div>
