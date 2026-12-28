@@ -22,6 +22,7 @@ import {
   type CardAuditVerdict,
 } from "@/lib/monetization/wallet-xray";
 import {
+  AMEX_REQUIRED_DISCLAIMER,
   MAX_MONTHLY_CATEGORY_SPEND,
   sanitizeSpend,
   type CardChain,
@@ -46,19 +47,19 @@ function verdictBadgeStyles(verdict: CardAuditVerdict): {
   switch (verdict) {
     case "keep":
       return {
-        label: "KEEP",
+        label: "NET POSITIVE EST.",
         classes: "bg-emerald-50 text-emerald-900 border-emerald-200",
         icon: CheckCircle2,
       };
     case "optimize":
       return {
-        label: "WATCH / OPTIMIZE",
+        label: "UNUSED CREDITS",
         classes: "bg-amber-50 text-amber-900 border-amber-200",
         icon: AlertTriangle,
       };
     case "cancel_or_downgrade":
       return {
-        label: "CANCEL OR DOWNGRADE",
+        label: "REVIEW AT RENEWAL",
         classes: "bg-rose-50 text-rose-900 border-rose-200",
         icon: ShieldAlert,
       };
@@ -532,7 +533,8 @@ export function WalletXRayAuditor({
                     {item.verdict === "cancel_or_downgrade" ? (
                       <div className="rounded-xl bg-rose-50/80 border border-rose-200 p-3.5 text-xs">
                         <p className="font-bold text-rose-900">
-                          Recommended Exit / Downgrade Path:
+                          Common Alternative / Product-Change Option (Verify
+                          With Issuer):
                         </p>
                         <p className="mt-1 text-rose-900/90 leading-relaxed">
                           {item.card.downgradePath}
@@ -726,6 +728,21 @@ export function WalletXRayAuditor({
             </div>
           </div>
         </div>
+
+        {/* Legal & Editorial Footnote */}
+        <p className="mt-4 text-[11px] leading-relaxed text-[#53676C]">
+          Wallet X-Ray runs locally in your browser with zero bank logins or
+          card numbers. Annual-fee break-even figures are editorial estimates
+          for informational purposes only—not financial, legal, or tax advice.{" "}
+          {AMEX_REQUIRED_DISCLAIMER}{" "}
+          <Link
+            href="/disclosure"
+            className="font-semibold text-[#143D46] underline hover:text-primary-700"
+          >
+            Advertiser Disclosure
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

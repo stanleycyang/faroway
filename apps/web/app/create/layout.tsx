@@ -1,23 +1,11 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Plan Your Trip — AI Trip Planner",
+  title: "Legacy Trip Drafts",
   description:
-    "Create a personalized day-by-day travel itinerary tailored to your destination, dates, pace, and travel style.",
-  alternates: { canonical: "/create" },
-  openGraph: {
-    title: "Plan Your Trip | Faroway",
-    description:
-      "AI-powered trip planner that builds a personalized day-by-day itinerary around your destination, dates, and travel style.",
-    type: "website",
-    url: "/create",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Plan Your Trip | Faroway",
-    description:
-      "AI-powered trip planner that creates personalized itineraries.",
-  },
+    "Legacy trip planning workspace. Use Faroway's Travel Credit Card CFO and 2027 Free Hotel Nights Calculator on the homepage.",
+  robots: { index: false, follow: false },
+  alternates: { canonical: "/calculator" },
 };
 
 export default function CreateLayout({

@@ -77,7 +77,7 @@ export default function DestinationsIndex() {
         }}
       />
 
-      <main className="min-h-screen pt-20">
+      <main id="main-content" tabIndex={-1} className="min-h-screen pt-20">
         {/* Hero */}
         <section className="relative py-16 lg:py-24 bg-gradient-to-br from-[#FAF8F3] via-white to-[#EFF5F3]/70 overflow-hidden">
           <div className="container mx-auto px-6 max-w-7xl relative">
@@ -90,9 +90,8 @@ export default function DestinationsIndex() {
                 Destination <span className="text-[#C03A31]">Guides</span>
               </h1>
               <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-                Curated travel guides with local tips, sample itineraries, and
-                must-see highlights. Find your next adventure and plan it with
-                AI.
+                Curated travel guides with local tips, sample itineraries,
+                must-see highlights, and hotel-points guidance for every region.
               </p>
             </div>
           </div>
@@ -174,22 +173,24 @@ export default function DestinationsIndex() {
         />
 
         {/* CTA */}
-        <section className="bg-[#143D46] py-16">
+        <section data-surface="dark" className="bg-[#143D46] py-16">
           <div className="container mx-auto px-6 max-w-4xl text-center">
             <h2 className="font-editorial text-3xl md:text-4xl font-bold text-white mb-4">
-              Ready to plan your trip?
+              Cover your hotel nights with points
             </h2>
             <p className="text-lg text-[#EFF5F3]/90 mb-8 max-w-xl mx-auto">
-              Faroway creates a personalized day-by-day itinerary for any
-              destination — ready in minutes and free to start.
+              Model your monthly spend to see how many free Hilton, Hyatt, and
+              Marriott nights you can unlock—or audit your current card stack.
             </p>
-            <Link
-              href="/create"
-              className="inline-flex items-center gap-2 bg-[#FAF8F3] text-[#143D46] hover:bg-[#EFF5F3] px-8 py-4 rounded-full text-lg font-semibold shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all"
-            >
-              <Sparkles className="w-5 h-5" aria-hidden="true" />
-              Plan My Trip — It&apos;s Free
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/calculator"
+                className="inline-flex min-h-11 items-center gap-2 bg-[#FAF8F3] text-[#143D46] hover:bg-[#EFF5F3] px-8 py-4 rounded-full text-base sm:text-lg font-semibold shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+              >
+                <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+                Calculate Free Hotel Nights
+              </Link>
+            </div>
           </div>
         </section>
       </main>

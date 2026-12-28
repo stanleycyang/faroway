@@ -53,14 +53,15 @@ afterEach(() => {
 });
 
 describe("Destinations pages brand, contrast, copy & monetization", () => {
-  it("DestinationsIndex renders all 42 guides, ready-in-minutes copy, gated essentials strip, and zero contrast/emoji violations", async () => {
+  it("DestinationsIndex renders all 42 guides, calculator CTA, gated essentials strip, and zero contrast/emoji violations", async () => {
     vi.stubEnv("AIRALO_AFFILIATE_ID", "airalo-123");
     vi.stubEnv("SAFETYWING_REFERENCE_ID", "sw-123");
     vi.stubEnv("ESSENTIALS_ESIM_INSURANCE_ENABLED", "");
 
     const html = renderToStaticMarkup(<DestinationsIndex />);
     expect(html).toContain("42 Curated Guides");
-    expect(html).toContain("ready in minutes and free to start");
+    expect(html).toContain("Calculate Free Hotel Nights");
+    expect(html).not.toContain('href="/create"');
     expect(html).not.toContain("60 seconds");
     expect(html).not.toMatch(/text-primary(?![-\w])/);
     expect(html).not.toContain("from-primary to-amber-500");
@@ -93,7 +94,8 @@ describe("Destinations pages brand, contrast, copy & monetization", () => {
     const petraHtml = renderToStaticMarkup(petraElement);
 
     expect(petraHtml).toContain("font-editorial");
-    expect(petraHtml).toContain("ready in minutes and free to start");
+    expect(petraHtml).toContain("Calculate Free Hotel Nights");
+    expect(petraHtml).not.toContain('href="/create"');
     expect(petraHtml).not.toContain("60 seconds");
     expect(petraHtml).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(petraHtml).not.toMatch(/text-primary(?![-\w])/);

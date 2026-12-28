@@ -31,6 +31,7 @@ const HotelPointsCalculator = dynamic(
   { ssr: true },
 );
 import {
+  AMEX_REQUIRED_DISCLAIMER,
   getCardsForBlogTopic,
   getPointsToolOffers,
   isCardOfferCompliantSlug,
@@ -297,8 +298,9 @@ export function MidArticleMonetization({
           </div>
 
           <p className="mt-3 text-[11px] leading-relaxed text-[#53676C]">
-            Card terms, annual fees, and welcome bonuses change
-            frequently—always verify live terms on the issuer’s site.{" "}
+            Card terms, annual fees, and welcome bonuses change frequently and
+            are provided for informational purposes only—not financial, legal,
+            or tax advice. {AMEX_REQUIRED_DISCLAIMER}{" "}
             <Link
               href="/calculator"
               className="font-semibold text-[#143D46] underline hover:text-primary-700"

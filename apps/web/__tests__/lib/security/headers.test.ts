@@ -84,12 +84,16 @@ describe("securityHeaders", () => {
     expect(csp).not.toContain("*.supabase.co");
   });
 
-  it("keeps Travelpayouts Drive out of default CSP and allows it only when scoped to public editorial routes", () => {
-    expect(getTravelpayoutsDriveScriptUrl({})).toBe(
-      DEFAULT_TRAVELPAYOUTS_DRIVE_URL,
-    );
+  it("keeps Travelpayouts Drive disabled by default and allows it only when explicitly opted in on public editorial routes", () => {
+    expect(getTravelpayoutsDriveScriptUrl({})).toBeNull();
     expect(
       getTravelpayoutsDriveScriptUrl({
+        NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED: "true",
+      }),
+    ).toBe(DEFAULT_TRAVELPAYOUTS_DRIVE_URL);
+    expect(
+      getTravelpayoutsDriveScriptUrl({
+        NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED: "true",
         NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_URL: "https://evil.example/a.js",
       }),
     ).toBeNull();
@@ -106,14 +110,26 @@ describe("securityHeaders", () => {
     expect(defaultCsp).not.toContain("https://emrldtp.cc");
     expect(defaultCsp).not.toContain("https://tp.media");
 
-    const editorialHeaders = buildSecurityHeaders(
+    const editorialDefaultHeaders = buildSecurityHeaders(
       { NODE_ENV: "production" },
       { includeTravelpayoutsDrive: true },
     );
-    const editorialCsp = editorialHeaders.find(
+    const editorialDefaultCsp = editorialDefaultHeaders.find(
       (h) => h.key === "Content-Security-Policy",
     )!.value;
-    expect(editorialCsp).toContain("https://emrldtp.cc");
-    expect(editorialCsp).toContain("https://tp.media");
+    expect(editorialDefaultCsp).not.toContain("https://emrldtp.cc");
+
+    const editorialOptInHeaders = buildSecurityHeaders(
+      {
+        NODE_ENV: "production",
+        NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED: "true",
+      },
+      { includeTravelpayoutsDrive: true },
+    );
+    const editorialOptInCsp = editorialOptInHeaders.find(
+      (h) => h.key === "Content-Security-Policy",
+    )!.value;
+    expect(editorialOptInCsp).toContain("https://emrldtp.cc");
+    expect(editorialOptInCsp).toContain("https://tp.media");
   });
 });

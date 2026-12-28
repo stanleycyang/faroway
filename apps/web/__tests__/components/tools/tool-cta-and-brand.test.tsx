@@ -36,12 +36,14 @@ import TripCostOGImage from "@/app/tools/trip-cost/[slug]/opengraph-image";
 import BestTimeOGImage from "@/app/tools/best-time-to-visit/[slug]/opengraph-image";
 
 describe("ToolCTA, shared tool chrome & all 3 Tool OG images", () => {
-  it("ToolCTA uses #143D46 Ocean Teal, font-editorial, encoded destination link, and zero #253A34", () => {
+  it("ToolCTA uses #143D46 Ocean Teal, font-editorial, calculator CTA, and zero #253A34 or /create", () => {
     const html = renderToStaticMarkup(<ToolCTA destination="New York" />);
     expect(html).toContain("bg-[#143D46]");
     expect(html).toContain("font-editorial");
     expect(html).toContain("text-[#143D46]");
-    expect(html).toContain("/create?destination=New%20York");
+    expect(html).toContain('href="/calculator"');
+    expect(html).toContain("Model Points for New York");
+    expect(html).not.toContain("/create");
     expect(html).not.toContain("#253A34");
   });
 

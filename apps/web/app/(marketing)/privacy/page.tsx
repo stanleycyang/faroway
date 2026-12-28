@@ -15,17 +15,17 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white overflow-x-clip">
       <Header />
 
-      <main className="pt-24">
+      <main id="main-content" tabIndex={-1} className="pt-24">
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="mb-12">
             <h1 className="font-editorial text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
               Privacy Policy
             </h1>
             <p className="mt-4 text-lg text-slate-600">
-              Last updated: November 21, 2026
+              Last updated: December 28, 2026
             </p>
           </div>
 
@@ -74,6 +74,21 @@ export default function PrivacyPolicyPage() {
                 <strong>Trip data</strong> &mdash; destinations, dates,
                 itineraries, notes, and other trip-related content you create or
                 save.
+              </li>
+              <li>
+                <strong>Newsletter &amp; alert subscriptions</strong> &mdash;
+                your email address and signup source when you voluntarily opt in
+                to Faroway&apos;s bonus radar or travel updates list.
+              </li>
+              <li>
+                <strong>
+                  Calculator &amp; Wallet X-Ray inputs (local only)
+                </strong>{" "}
+                &mdash; monthly spend, selected cards, and credit checkboxes you
+                enter in our web calculators run entirely in your browser and
+                are not stored on our servers. We never request or collect bank
+                login credentials, credit card numbers, or Social Security
+                numbers.
               </li>
               <li>
                 <strong>Communications</strong> &mdash; messages you send to our
@@ -156,12 +171,16 @@ export default function PrivacyPolicyPage() {
                 sessions or share data with advertising networks.
               </li>
               <li>
-                <strong>Affiliate tracking cookies</strong> &mdash; placed by
-                our affiliate partners (such as Viator, GetYourGuide, Stay22,
-                Booking.com, Travelpayouts, and other participating partners)
-                when you click an affiliate link. These cookies allow the
-                partner to attribute your booking to Faroway. These cookies are
-                governed by the respective partner&apos;s cookie policy.
+                <strong>Affiliate tracking &amp; partner scripts</strong>{" "}
+                &mdash; placed by our affiliate partners (such as Travelpayouts
+                Drive on public editorial pages, CJ Affiliate, CardRatings,
+                FlexOffers, Impact, Partnerize, Stay22, Booking.com, Viator,
+                GetYourGuide, and other participating partners) when you visit
+                public guide pages or click an affiliate link. These scripts and
+                cookies allow partners to attribute referrals to Faroway and are
+                governed by each partner&apos;s privacy and cookie policy.
+                Third-party affiliate scripts are excluded from authentication (
+                <code>/auth/*</code>) and signed-in account pages.
               </li>
             </ul>
             <p>
@@ -175,21 +194,24 @@ export default function PrivacyPolicyPage() {
             <p>We use the information we collect for the following purposes:</p>
             <ul>
               <li>
-                <strong>Service delivery</strong> &mdash; create and manage your
-                account, generate AI-powered itineraries, and sync trips across
-                devices.
+                <strong>Service delivery</strong> &mdash; operate our travel
+                credit card calculators, editorial guides, and (where applicable
+                for account holders or legacy mobile users) manage your account
+                and sync saved content across devices.
               </li>
               <li>
-                <strong>Personalization</strong> &mdash; tailor recommendations
-                based on your travel preferences and past activity.
+                <strong>Personalization</strong> &mdash; tailor content and
+                feature preferences based on your activity.
               </li>
               <li>
                 <strong>Affiliate services</strong> &mdash; facilitate referrals
-                to third-party booking providers and track affiliate commissions
-                owed to us.
+                to third-party card, points-tool, and travel providers and track
+                affiliate commissions owed to us.
               </li>
               <li>
-                <strong>Communications</strong> &mdash; send trip reminders,
+                <strong>Communications</strong> &mdash; deliver bonus-radar and
+                editorial newsletter alerts (only when you opt in, with
+                one-click unsubscribe in every email), send optional account or
                 itinerary-ready push notifications (if opted in), and respond to
                 support requests.
               </li>
@@ -351,6 +373,12 @@ export default function PrivacyPolicyPage() {
                 Skyscanner, Travelpayouts (Aviasales), and DiscoverCars.
               </li>
               <li>
+                <strong>Credit Cards, Loyalty &amp; Points Tools</strong>{" "}
+                &mdash; CJ Affiliate, CardRatings (QuinStreet), FlexOffers,
+                Impact, Partnerize, Seats.aero, Point.me, CardPointers, and
+                participating credit card issuers.
+              </li>
+              <li>
                 <strong>Dining &amp; Trip Essentials</strong> &mdash; OpenTable,
                 SafetyWing (travel insurance), Airalo (eSIMs), iVisa (visa
                 services), and Wise (travel currency).
@@ -476,6 +504,11 @@ export default function PrivacyPolicyPage() {
                 <strong>Analytics data</strong>, if collected, is retained in
                 anonymized/aggregated form and does not contain personal
                 identifiers.
+              </li>
+              <li>
+                <strong>Newsletter &amp; alert subscriptions</strong> are
+                retained until you unsubscribe or request deletion at{" "}
+                <a href="mailto:privacy@faroway.ai">privacy@faroway.ai</a>.
               </li>
               <li>
                 <strong>Log data</strong> (IP addresses, error logs) is retained

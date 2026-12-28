@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms and conditions for using Faroway AI-powered travel planning.",
+    "Terms of Service, financial information disclaimers, and affiliate disclosures for Faroway.",
   alternates: {
     canonical: "/terms",
   },
@@ -15,14 +15,14 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <Header />
 
-      <main className="flex-1 pt-24">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-24">
         <div className="max-w-4xl mx-auto px-6 py-12">
           <article className="prose prose-lg prose-gray prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary-700 hover:prose-a:text-primary-800 prose-a:underline-offset-2">
             <h1 className="font-editorial">Terms of Service</h1>
-            <p className="text-slate-600">Effective: February 18, 2026</p>
+            <p className="text-slate-600">Effective: December 28, 2026</p>
 
             <h2>1. Acceptance of Terms</h2>
             <p>
@@ -37,49 +37,61 @@ export default function TermsOfServicePage() {
 
             <h2>2. Description of Service</h2>
             <p>
-              Faroway is an AI-powered travel planning platform that generates
-              personalized day-by-day travel itineraries. The core planning
-              service is provided free of charge.
+              Faroway is an independent travel finance publication and free
+              calculator platform offering the Wallet X-Ray Annual Fee Auditor,
+              2027 Welcome Bonus Radar, Free Hotel Nights &amp; Travel Card
+              Calculator, editorial credit card and travel guides, and companion
+              mobile tools. Our core web calculators and guides are provided
+              free of charge with no account or bank login required.
             </p>
 
-            <h3>2.1 Affiliate Disclosure</h3>
+            <h3>2.1 FTC Affiliate &amp; Financial Publisher Disclosure</h3>
             <p>
               <strong>
                 {AFFILIATE_DISCLOSURE_FULL} When you click links to third-party
-                services (such as stays, tours, activities, flights, car
-                rentals, dining, or travel essentials) within your itinerary or
-                travel guides and make a purchase or booking, we may earn a
-                referral commission from the provider.
+                credit card issuers, points software, travel money providers, or
+                travel booking partners (such as stays, tours, activities,
+                flights, car rentals, or eSIMs) and apply, subscribe, or book,
+                we may earn a referral commission from the partner or affiliate
+                network at no extra cost to you.
               </strong>
             </p>
             <p>
-              This helps keep Faroway&apos;s core planning service free. Partner
-              prices, availability, and terms are set and displayed by the
-              third-party provider before you book. In accordance with the U.S.
-              Federal Trade Commission (FTC) guidelines and applicable
-              advertising disclosure laws, we disclose that:
+              This compensation helps keep Faroway&apos;s calculators and guides
+              free. All financial terms, APRs, welcome offers, partner prices,
+              availability, and policies are set solely by the third-party
+              issuer or provider. In accordance with U.S. Federal Trade
+              Commission (FTC) Endorsement Guides (16 CFR Part 255) and
+              applicable advertising disclosure laws, we disclose that:
             </p>
             <ul>
               <li>
-                Links to third-party booking providers (including Viator,
-                GetYourGuide, Klook, Tripadvisor, Stay22, Booking.com, Expedia,
-                Hostelworld, Duffel, Skyscanner, Travelpayouts, DiscoverCars,
-                OpenTable, SafetyWing, Airalo, iVisa, Wise, and other
-                participating partners) are affiliate links.
+                Links to credit card issuers, financial/points tools (including
+                CJ Affiliate, CardRatings, FlexOffers, Impact, Partnerize,
+                Seats.aero, Point.me, CardPointers, and Wise), and travel
+                booking providers (including Viator, GetYourGuide, Klook,
+                Tripadvisor, Stay22, Booking.com, Expedia, Hostelworld, Duffel,
+                Skyscanner, Travelpayouts, DiscoverCars, OpenTable, SafetyWing,
+                Airalo, iVisa, and other participating partners) may be
+                affiliate or referral links.
               </li>
               <li>
-                We may receive compensation when you complete a booking through
-                these links.
+                We may receive compensation when you apply for a financial
+                product, subscribe to a companion tool, or complete a booking
+                through these links.
               </li>
               <li>
-                Affiliate relationships may influence which providers or options
-                are displayed, but all recommendations are generated by our AI
-                based on your stated preferences.
+                Calculator rankings, Keep-vs-Cancel annual fee verdicts, and
+                Apply-or-Wait bonus benchmarks are computed deterministically
+                from published card rules and your inputs—never altered by
+                advertiser payouts.
               </li>
               <li>
-                We are not paid to recommend specific destinations, activities,
-                or experiences. The AI generates itineraries based on your
-                inputs, not advertiser payments.
+                Read our full{" "}
+                <Link href="/disclosure">
+                  Editorial Policy &amp; Advertiser Disclosure
+                </Link>{" "}
+                for additional methodology details.
               </li>
             </ul>
 
@@ -154,41 +166,47 @@ export default function TermsOfServicePage() {
               </li>
             </ul>
 
-            <h2>5. AI-Generated Content</h2>
+            <h2>
+              5. Financial Information, Calculators &amp; Editorial Content
+            </h2>
             <p>
-              Itineraries, recommendations, and all other content generated by
-              Faroway&apos;s AI are provided for{" "}
-              <strong>informational and entertainment purposes only</strong>.
-              You acknowledge and agree that:
+              All credit card comparisons, Wallet X-Ray annual fee audits,
+              welcome bonus benchmarks, point valuations, articles, and any
+              AI-assisted travel content on Faroway are provided strictly for{" "}
+              <strong>informational and educational purposes only</strong>. You
+              acknowledge and agree that:
             </p>
             <ul>
               <li>
-                AI-generated suggestions are not guarantees of availability,
-                pricing, quality, or safety.
+                <strong>Not Financial, Legal, or Tax Advice:</strong> Faroway is
+                not a bank, credit card issuer, credit bureau, registered
+                investment advisor, CPA, or law firm. Nothing on the Service
+                constitutes personalized financial, credit, investment, legal,
+                or tax advice.
               </li>
               <li>
-                Information may be inaccurate, outdated, or incomplete. AI
-                systems can produce errors, including fabricated details about
-                businesses, locations, or services that may not exist.
+                <strong>No Issuer Endorsement or Approval Guarantee:</strong>{" "}
+                Opinions, point valuations, and calculator verdicts are ours
+                alone and are not provided, reviewed, approved, or endorsed by
+                any bank, credit card issuer, airline, or hotel chain. We do not
+                guarantee credit card approval, specific credit limits, APRs, or
+                welcome-bonus eligibility.
               </li>
               <li>
-                You are solely responsible for independently verifying all
-                travel information, including but not limited to: visa and entry
-                requirements, health and safety advisories, local laws and
-                customs, business hours and availability, and pricing.
+                <strong>Issuer Terms Always Control:</strong> Annual fees,
+                statement credits, bonus ranges, earn multipliers, APRs, and
+                loyalty award charts change frequently without notice. You are
+                solely responsible for verifying live terms, rates, and fees
+                directly on the card issuer&apos;s or travel provider&apos;s
+                official website before applying, downgrading, cancelling, or
+                booking.
               </li>
               <li>
-                AI-generated content does not constitute professional travel
-                advice, financial advice, medical advice, or legal advice.
-              </li>
-              <li>
-                We do not guarantee that recommended businesses, attractions, or
-                services will be open, available, or suitable for your needs at
-                the time of your travel.
-              </li>
-              <li>
-                AI-generated content is provided &ldquo;as is&rdquo; without
-                warranties of any kind, express or implied.
+                <strong>No Warranties on Estimates or AI Output:</strong>{" "}
+                Calculator models use conservative baseline valuations and
+                estimates; any AI-assisted travel content may contain errors or
+                outdated details. All content is provided &ldquo;as is&rdquo;
+                without warranties of any kind, express or implied.
               </li>
             </ul>
 
@@ -236,8 +254,8 @@ export default function TermsOfServicePage() {
               </li>
               <li>
                 Links to third-party services do not constitute endorsement,
-                sponsorship, or recommendation beyond the AI-generated itinerary
-                context.
+                sponsorship, or recommendation beyond the editorial, calculator,
+                or itinerary context.
               </li>
             </ul>
 
@@ -384,6 +402,7 @@ export default function TermsOfServicePage() {
                 error-free.
               </li>
               <li>
+                Calculator outputs, point valuations, editorial estimates, or
                 AI-generated results will be accurate, reliable, or complete.
               </li>
               <li>
@@ -415,10 +434,14 @@ export default function TermsOfServicePage() {
             </p>
             <ul>
               <li>Your use of or inability to use the Service.</li>
-              <li>Any AI-generated content or recommendations.</li>
               <li>
-                Any bookings, purchases, or transactions made through
-                third-party providers linked from the Service.
+                Any calculator outputs, point valuations, editorial estimates,
+                or AI-generated content or recommendations.
+              </li>
+              <li>
+                Any credit card or financial product applications, bookings,
+                purchases, or transactions made through third-party providers
+                linked from the Service.
               </li>
               <li>Any unauthorized access to or alteration of your data.</li>
               <li>Any third-party conduct or content on the Service.</li>

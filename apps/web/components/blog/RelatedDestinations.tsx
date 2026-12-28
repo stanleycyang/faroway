@@ -10,10 +10,10 @@ export function RelatedDestinations({
     return (
       <p className="mt-10 text-sm text-slate-600">
         <Link
-          href="/create"
+          href="/calculator"
           className="inline-flex min-h-11 items-center font-semibold text-primary-700 hover:text-primary-800"
         >
-          Plan a trip with the AI trip planner
+          Calculate free hotel nights for your next trip
         </Link>
       </p>
     );
@@ -25,7 +25,7 @@ export function RelatedDestinations({
       className="mt-10 rounded-2xl border border-[#DCE5E3] bg-[#FAF8F3] p-6"
     >
       <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-600">
-        Plan this trip
+        Related Destination Guides
       </p>
       <ul className="space-y-4">
         {matches.map((match) => (
@@ -45,10 +45,10 @@ export function RelatedDestinations({
                 {match.name} destination guide
               </Link>
               <Link
-                href={match.plannerHref}
+                href="/calculator"
                 className="inline-flex min-h-11 items-center font-medium text-slate-700 hover:text-primary-700"
               >
-                Plan {match.name} with the AI trip planner
+                Model free hotel nights for {match.name}
               </Link>
             </div>
           </li>

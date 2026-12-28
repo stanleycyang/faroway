@@ -38,6 +38,7 @@ export interface AuditableCard {
   replacementCardId: string;
   guideSlug: string;
   offerEnvVar: string;
+  ratesAndFeesEnvVar?: string;
 }
 
 export const AUDITABLE_CARDS_2027: readonly AuditableCard[] = [
@@ -343,6 +344,7 @@ export const AUDITABLE_CARDS_2027: readonly AuditableCard[] = [
     replacementCardId: "hilton-no-fee",
     guideSlug: "hilton-honors-credit-card-benefits-comparison",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_HILTON_SURPASS",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS",
   },
   {
     id: "chase-sapphire-preferred",
@@ -580,6 +582,7 @@ export interface BonusRadarEntry {
   verdictNote: string;
   guideSlug: string;
   offerEnvVar: string;
+  ratesAndFeesEnvVar?: string;
 }
 
 export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
@@ -596,6 +599,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
       "Elevated public tier — strong Year-1 value on just $3k spend.",
     guideSlug: "hilton-honors-credit-card-benefits-comparison",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_HILTON_SURPASS",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS",
   },
   {
     cardId: "venture-x",
@@ -623,7 +627,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
     verdictNote:
       "Baseline offer — set a spike alert unless you need Hyatt transfers this month.",
     guideSlug: "chase-travel-portal-vs-transfer-partners",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_RESERVE",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_CHASE_SAPPHIRE_PREFERRED",
   },
   {
     cardId: "amex-platinum",
@@ -638,6 +642,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
       "Never accept 80k — hold out for a 150k+ elevated offer before paying $695.",
     guideSlug: "fine-hotels-resorts-amex-platinum-guide",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_AMEX_PLATINUM",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM",
   },
   {
     cardId: "world-of-hyatt",
@@ -665,7 +670,7 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
     verdictNote:
       "Chase rotates the 5 Free Nights promo ~twice a year — worth waiting for.",
     guideSlug: "marriott-bonvoy-credit-card-free-night-guide",
-    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BRILLIANT",
+    offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_MARRIOTT_BOUNDLESS",
   },
   {
     cardId: "amex-gold",
@@ -680,5 +685,6 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
       "Worth grabbing if you see 90k+ and spend $800+/mo on dining & groceries.",
     guideSlug: "amex-gold-card-complete-guide-rewards-benefits",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_AMEX_GOLD",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_AMEX_GOLD",
   },
 ];

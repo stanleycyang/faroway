@@ -29,8 +29,8 @@ export default function NotFound() {
           Looks like you&apos;re lost!
         </h2>
         <p className="text-slate-600 mb-8 max-w-md mx-auto">
-          This destination doesn&apos;t exist in our travel guide. Let&apos;s
-          get you back on track to plan your perfect trip.
+          We couldn&apos;t find that page. Jump back to our Wallet X-Ray, 2027
+          points calculator, or browse our curated guides below.
         </p>
 
         {/* Action Buttons */}
@@ -43,30 +43,36 @@ export default function NotFound() {
             Back to Home
           </Link>
           <Link
-            href="/create"
+            href="/calculator"
             className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 bg-white text-slate-700 rounded-full font-semibold border border-slate-300 hover:border-primary-700 hover:text-primary-700 transition-all"
           >
             <Search className="w-5 h-5" aria-hidden="true" />
-            Plan a Trip
+            Card Calculator
           </Link>
         </div>
 
         {/* Go Back Link */}
         <GoBackButton />
 
-        {/* Popular Destinations Suggestion */}
+        {/* Popular Guides Suggestion */}
         <div className="mt-12 pt-8 border-t border-slate-200">
           <p className="text-sm text-slate-600 mb-4">
-            Popular destinations to explore:
+            Popular destinations &amp; guides to explore:
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {["Tokyo", "Paris", "Bali", "New York", "Barcelona"].map((city) => (
+            {[
+              { label: "Tokyo", href: "/destinations/tokyo" },
+              { label: "Paris", href: "/destinations/paris" },
+              { label: "Bali", href: "/destinations/bali" },
+              { label: "Card Guides", href: "/blog/category/money" },
+              { label: "Bonus Radar", href: "/#bonus-radar" },
+            ].map((item) => (
               <Link
-                key={city}
-                href={`/create?destination=${encodeURIComponent(city)}`}
-                className="px-4 py-2 bg-white rounded-full text-sm text-slate-700 hover:text-primary-700 hover:border-primary-700 border border-slate-200 transition-colors"
+                key={item.label}
+                href={item.href}
+                className="inline-flex min-h-11 items-center px-4 py-2 bg-white rounded-full text-sm text-slate-700 hover:text-primary-700 hover:border-primary-700 border border-slate-200 transition-colors"
               >
-                {city}
+                {item.label}
               </Link>
             ))}
           </div>

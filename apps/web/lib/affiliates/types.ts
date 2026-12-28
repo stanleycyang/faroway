@@ -25,11 +25,19 @@ export function envFlag(name: string): boolean {
   return process.env[name]?.trim() === "true";
 }
 
+/**
+ * Global server-side kill switch to suppress 100% of outbound affiliate links
+ * while preserving configured partner credentials for future activation.
+ */
+export function isAffiliatesPaused(): boolean {
+  return envFlag("FAROWAY_AFFILIATES_PAUSED");
+}
+
 export function finalizeAffiliateLink(
   input: Omit<AffiliateLinkResult, "disclosure"> & { disclosure?: string },
 ): AffiliateLinkResult {
   const disclosure = input.disclosure ?? AFFILIATE_DISCLOSURE_SHORT;
-  if (!input.url || !isAllowedAffiliateUrl(input.url)) {
+  if (isAffiliatesPaused() || !input.url || !isAllowedAffiliateUrl(input.url)) {
     return {
       ...input,
       url: null,
