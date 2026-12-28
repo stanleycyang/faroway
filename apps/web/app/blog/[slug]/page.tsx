@@ -596,33 +596,135 @@ export default async function BlogPostPage({
           <div className="flex gap-16 max-w-7xl mx-auto mt-8">
             {/* Article content */}
             <article className="max-w-[720px] mx-auto flex-1 min-w-0">
-              {isFinancialContent && (
-                <aside
-                  role="note"
-                  aria-label="Advertiser and financial disclosure"
-                  className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
-                >
-                  <p>
-                    <strong>
-                      {isDatedFinancialContent
-                        ? `Advertiser & Editorial Disclosure — This article references ${referencedYear} terms. `
-                        : "Advertiser & Editorial Disclosure — Financial terms can change. "}
-                    </strong>
-                    Faroway is an independent publisher and may earn a
-                    commission from partner links at no extra cost to you.
-                    Content is for educational purposes only—not financial,
-                    legal, or tax advice. Verify live rates, fees, and welcome
-                    offers directly with the card issuer before applying.{" "}
-                    <Link
-                      href="/disclosure"
-                      className="font-semibold text-[#143D46] underline hover:text-primary-700"
+              {(() => {
+                const topicText = `${post.title} ${post.category} ${post.tags.join(" ")}`;
+                const isHealthContent =
+                  /\b(vaccine|vaccination|medical|health|malaria|medication|doctor|illness)\b/i.test(
+                    topicText,
+                  );
+                const isVisaLegalContent =
+                  /\b(visa|immigration|passport|entry requirement|customs|legal|law)\b/i.test(
+                    topicText,
+                  );
+                const isFinanceTaxContent =
+                  isFinancialContent ||
+                  /\b(tax|credit score|bankruptcy|debt|apr|insurance)\b/i.test(
+                    topicText,
+                  );
+
+                if (isFinanceTaxContent) {
+                  return (
+                    <aside
+                      role="note"
+                      aria-label="Advertiser and financial disclosure"
+                      className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
                     >
-                      Read our Disclosure
-                    </Link>
-                    .
-                  </p>
-                </aside>
-              )}
+                      <p>
+                        <strong>
+                          {isDatedFinancialContent
+                            ? `Advertiser & Editorial Disclosure — This article references ${referencedYear} terms. `
+                            : "Advertiser & Editorial Disclosure — Financial terms can change. "}
+                        </strong>
+                        Faroway is an independent publisher and may earn a
+                        commission from partner links at no extra cost to you.
+                        Content is for educational purposes only—not financial,
+                        legal, or tax advice. Verify live rates, fees, and
+                        welcome offers directly with the card issuer before
+                        applying.{" "}
+                        <Link
+                          href="/disclosure"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          Read our Disclosure
+                        </Link>
+                        .
+                      </p>
+                    </aside>
+                  );
+                }
+
+                if (isHealthContent) {
+                  return (
+                    <aside
+                      role="note"
+                      aria-label="Health and safety information notice"
+                      className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
+                    >
+                      <p>
+                        <strong>
+                          Health &amp; Safety Notice — Informational only, not
+                          medical advice.{" "}
+                        </strong>
+                        Health risks, vaccination rules, and travel advisories
+                        change frequently. Always consult a licensed healthcare
+                        provider and official government travel advisories (such
+                        as the CDC or WHO) before traveling.{" "}
+                        <Link
+                          href="/terms"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          Terms of Service
+                        </Link>
+                        .
+                      </p>
+                    </aside>
+                  );
+                }
+
+                if (isVisaLegalContent) {
+                  return (
+                    <aside
+                      role="note"
+                      aria-label="Entry and legal information notice"
+                      className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
+                    >
+                      <p>
+                        <strong>
+                          Entry &amp; Legal Notice — Informational only, not
+                          legal or immigration advice.{" "}
+                        </strong>
+                        Visa rules, entry fees, customs limits, and passport
+                        validity requirements change without notice. Verify all
+                        entry requirements directly with the destination’s
+                        official embassy or government portal before booking.{" "}
+                        <Link
+                          href="/terms"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          Terms of Service
+                        </Link>
+                        .
+                      </p>
+                    </aside>
+                  );
+                }
+
+                return (
+                  <aside
+                    role="note"
+                    aria-label="Editorial accuracy notice"
+                    className="mb-8 rounded-xl border border-[#DCE5E3] bg-[#FAF8F3] p-4 text-xs sm:text-sm leading-relaxed text-[#374B50]"
+                  >
+                    <p>
+                      <strong className="text-[#0B2228]">
+                        Editorial Accuracy Notice:{" "}
+                      </strong>
+                      This guide is for general informational purposes only.
+                      Prices, hours, transit routes, and local policies change
+                      frequently and may differ from when this article was
+                      published. Verify critical details directly with official
+                      providers before booking or traveling.{" "}
+                      <Link
+                        href="/terms"
+                        className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                      >
+                        Terms &amp; Disclaimers
+                      </Link>
+                      .
+                    </p>
+                  </aside>
+                );
+              })()}
               <ProseWrapper html={contentBeforeMid} />
               {showMidArticle ? (
                 <MidArticleMonetization

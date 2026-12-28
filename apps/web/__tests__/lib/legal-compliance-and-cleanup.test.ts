@@ -11,7 +11,10 @@ import TermsOfServicePage from "@/app/(marketing)/terms/page";
 import {
   AMEX_REQUIRED_DISCLAIMER,
   getIssuerDisclaimer,
+  getPointsToolOffers,
+  isCardPromotionsEnabled,
 } from "@/lib/monetization/card-catalog";
+import { finalizeAffiliateLink } from "@/lib/affiliates/types";
 
 vi.mock("@/lib/blog", () => ({
   getAllSitemapPostMetas: vi.fn().mockResolvedValue([]),
@@ -93,5 +96,27 @@ describe("Legal compliance & legacy trip-planner de-indexing", () => {
     );
     expect(termsHtml).toMatch(/16 CFR Part 255/i);
     expect(termsHtml).toMatch(/Not Financial, Legal, or Tax Advice/i);
+  });
+
+  it("suppresses all card promotions by default and all travel affiliate links when FAROWAY_AFFILIATES_PAUSED=true", () => {
+    expect(isCardPromotionsEnabled()).toBe(false);
+    vi.stubEnv(
+      "NEXT_PUBLIC_AFFILIATE_SEATS_AERO_URL",
+      "https://seats.aero/r/test",
+    );
+    expect(getPointsToolOffers().every((t) => t.url === null)).toBe(true);
+
+    vi.stubEnv("FAROWAY_AFFILIATES_PAUSED", "true");
+    const paused = finalizeAffiliateLink({
+      partner: "stay22",
+      label: "Check rates on Stay22",
+      vertical: "hotels",
+      url: "https://www.stay22.com/allez/roam?aid=faroway&address=Tokyo",
+      configured: true,
+      isSearchFallback: false,
+    });
+    expect(paused.url).toBeNull();
+    expect(paused.configured).toBe(false);
+    vi.unstubAllEnvs();
   });
 });
