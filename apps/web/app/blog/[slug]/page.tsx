@@ -598,19 +598,25 @@ export default async function BlogPostPage({
             <article className="max-w-[720px] mx-auto flex-1 min-w-0">
               {(() => {
                 const topicText = `${post.title} ${post.category} ${post.tags.join(" ")}`;
-                const isHealthContent =
-                  /\b(vaccine|vaccination|medical|health|malaria|medication|doctor|illness)\b/i.test(
-                    topicText,
-                  );
-                const isVisaLegalContent =
-                  /\b(visa|immigration|passport|entry requirement|customs|legal|law)\b/i.test(
-                    topicText,
-                  );
+                const bodySample = post.content || "";
                 const isFinanceTaxContent =
                   isFinancialContent ||
                   /\b(tax|credit score|bankruptcy|debt|apr|insurance)\b/i.test(
                     topicText,
                   );
+                const isHealthContent =
+                  /\b(vaccine|vaccination|medical|health|malaria|medication|doctor|illness|altitude sickness|pregnant)\b/i.test(
+                    `${topicText} ${bodySample}`,
+                  );
+                const isVisaLegalContent =
+                  /\b(visa|immigration|passport|entry requirement|customs|legal|law|international driving permit)\b/i.test(
+                    topicText,
+                  ) ||
+                  /\b(visa[- ]free|tourist visa|e-visa|etias|schengen|customs declaration|international driving permit)\b/i.test(
+                    bodySample,
+                  );
+                const isSafetyContent =
+                  /\b(safe|safety|crime|scam|solo female)\b/i.test(topicText);
 
                 if (isFinanceTaxContent) {
                   return (
@@ -625,11 +631,13 @@ export default async function BlogPostPage({
                             ? `Advertiser & Editorial Disclosure — This article references ${referencedYear} terms. `
                             : "Advertiser & Editorial Disclosure — Financial terms can change. "}
                         </strong>
-                        Faroway is an independent publisher and may earn a
-                        commission from partner links at no extra cost to you.
-                        Content is for educational purposes only—not financial,
-                        legal, or tax advice. Verify live rates, fees, and
-                        welcome offers directly with the card issuer before
+                        All dollar amounts, annual fees, statement credits,
+                        point valuations, percentages, and welcome-offer figures
+                        below are approximate historical estimates for
+                        educational reference only—not financial, legal, or tax
+                        advice. Card terms, fees, and portal multipliers change
+                        frequently without notice; always verify live rates,
+                        fees, and terms directly with the card issuer before
                         applying.{" "}
                         <Link
                           href="/disclosure"
@@ -652,12 +660,13 @@ export default async function BlogPostPage({
                     >
                       <p>
                         <strong>
-                          Health &amp; Safety Notice — Informational only, not
-                          medical advice.{" "}
+                          Health, Safety &amp; Figures Notice — Informational
+                          only, not medical advice.{" "}
                         </strong>
-                        Health risks, vaccination rules, and travel advisories
-                        change frequently. Always consult a licensed healthcare
-                        provider and official government travel advisories (such
+                        Health risks, vaccination rules, medication entry
+                        policies, prices, and figures change frequently. Always
+                        consult a licensed healthcare provider or travel
+                        medicine clinic and official government advisories (such
                         as the CDC or WHO) before traveling.{" "}
                         <Link
                           href="/terms"
@@ -680,13 +689,14 @@ export default async function BlogPostPage({
                     >
                       <p>
                         <strong>
-                          Entry &amp; Legal Notice — Informational only, not
-                          legal or immigration advice.{" "}
+                          Entry, Legal &amp; Figures Notice — Informational
+                          only, not legal or immigration advice.{" "}
                         </strong>
-                        Visa rules, entry fees, customs limits, and passport
-                        validity requirements change without notice. Verify all
-                        entry requirements directly with the destination’s
-                        official embassy or government portal before booking.{" "}
+                        Visa rules, entry fees, stay limits, customs rules, and
+                        prices below are approximate historical estimates that
+                        change without notice. Verify all entry requirements and
+                        fees directly with the destination’s official embassy or
+                        government portal before booking.{" "}
                         <Link
                           href="/terms"
                           className="font-semibold text-[#143D46] underline hover:text-primary-700"
@@ -699,21 +709,59 @@ export default async function BlogPostPage({
                   );
                 }
 
+                if (isSafetyContent) {
+                  return (
+                    <aside
+                      role="note"
+                      aria-label="Travel safety and estimates notice"
+                      className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
+                    >
+                      <p>
+                        <strong>
+                          Travel Safety &amp; Figures Notice — Informational
+                          reference only.{" "}
+                        </strong>
+                        Local safety conditions, neighborhood dynamics, transit
+                        fares, and prices change rapidly and may differ from
+                        when this article was written. Always check official
+                        government travel advisories (such as{" "}
+                        <a
+                          href="https://travel.state.gov"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          travel.state.gov
+                        </a>
+                        ) and local authorities before traveling.{" "}
+                        <Link
+                          href="/terms"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          Terms &amp; Disclaimers
+                        </Link>
+                        .
+                      </p>
+                    </aside>
+                  );
+                }
+
                 return (
                   <aside
                     role="note"
-                    aria-label="Editorial accuracy notice"
+                    aria-label="Editorial accuracy and figures notice"
                     className="mb-8 rounded-xl border border-[#DCE5E3] bg-[#FAF8F3] p-4 text-xs sm:text-sm leading-relaxed text-[#374B50]"
                   >
                     <p>
                       <strong className="text-[#0B2228]">
-                        Editorial Accuracy Notice:{" "}
+                        Editorial Accuracy &amp; Figures Notice:{" "}
                       </strong>
-                      This guide is for general informational purposes only.
-                      Prices, hours, transit routes, and local policies change
-                      frequently and may differ from when this article was
-                      published. Verify critical details directly with official
-                      providers before booking or traveling.{" "}
+                      All prices, dollar amounts, fees, hours, transit fares,
+                      and figures in this guide are approximate historical
+                      estimates for general informational reference only and may
+                      have changed since publication. Always verify critical
+                      details directly with official providers before booking or
+                      traveling.{" "}
                       <Link
                         href="/terms"
                         className="font-semibold text-[#143D46] underline hover:text-primary-700"
