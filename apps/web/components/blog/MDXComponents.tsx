@@ -99,10 +99,16 @@ export function EmbeddedMap({ src, title }: { src: string; title?: string }) {
 }
 
 // Prose wrapper for MDX content rendered as HTML
-export function ProseWrapper({ html }: { html: string }) {
+export function ProseWrapper({
+  html,
+  dropCap = true,
+}: {
+  html: string;
+  dropCap?: boolean;
+}) {
   return (
     <div
-      className="prose prose-lg prose-gray max-w-none prose-editorial
+      className={`prose prose-lg prose-gray max-w-none ${dropCap ? "prose-editorial" : ""}
         prose-headings:font-bold prose-headings:tracking-tight prose-headings:scroll-mt-24
         prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-4
         prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
@@ -117,7 +123,7 @@ export function ProseWrapper({ html }: { html: string }) {
         prose-hr:my-12
         prose-table:overflow-x-auto prose-table:rounded-xl prose-table:border prose-table:border-gray-200
         prose-th:bg-gray-50 prose-th:text-left prose-th:text-sm prose-th:font-semibold prose-th:text-slate-700 prose-th:px-4 prose-th:py-3
-        prose-td:px-4 prose-td:py-3 prose-td:text-sm prose-td:text-slate-600 prose-td:border-t prose-td:border-gray-100"
+        prose-td:px-4 prose-td:py-3 prose-td:text-sm prose-td:text-slate-600 prose-td:border-t prose-td:border-gray-100`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

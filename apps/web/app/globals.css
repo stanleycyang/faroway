@@ -394,3 +394,36 @@
     scroll-behavior: auto;
   }
 }
+
+/* Global keyboard focus-visible indicator across all interactive web surfaces */
+@layer base {
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid #143d46;
+    outline-offset: 2px;
+  }
+
+  :where(footer, [data-surface="dark"])
+    :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline-color: #faf8f3;
+  }
+
+  input[type="range"] {
+    accent-color: #143d46;
+  }
+}

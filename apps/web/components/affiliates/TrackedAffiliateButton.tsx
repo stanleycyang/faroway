@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { isAllowedAffiliateUrl } from "@faroway/constants";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
@@ -31,13 +31,13 @@ const variantClasses: Record<
   primary:
     "w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-700 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-800 transition-colors disabled:opacity-60",
   secondary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-60",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#647D80] bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors disabled:opacity-60",
   subtle:
-    "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#DCE5E3] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors disabled:opacity-60",
+    "inline-flex min-h-11 lg:min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#647D80] bg-[#EFF5F3] px-3.5 py-1.5 text-xs font-semibold text-[#143D46] hover:bg-[#DCE5E3]/70 transition-colors disabled:opacity-60",
   onDark:
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#143D46] hover:bg-[#EFF5F3] transition-colors disabled:opacity-60",
   badge:
-    "inline-flex items-center gap-1.5 rounded-lg bg-[#EFF5F3] px-2.5 py-1 text-xs font-semibold text-[#0F766E] hover:bg-[#DCE5E3]/70 transition-colors disabled:opacity-60",
+    "inline-flex min-h-11 lg:min-h-8 items-center gap-1.5 rounded-lg bg-[#EFF5F3] px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#DCE5E3]/70 transition-colors disabled:opacity-60",
 };
 
 export function TrackedAffiliateButton({
@@ -53,6 +53,7 @@ export function TrackedAffiliateButton({
   ...input
 }: TrackedAffiliateButtonProps) {
   const [busy, setBusy] = useState(false);
+  const inFlightRef = useRef(false);
 
   if (!isAllowedAffiliateUrl(input.affiliateUrl)) {
     return null;
@@ -60,14 +61,18 @@ export function TrackedAffiliateButton({
 
   const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus();
-    if (busy || disabled) return;
+    if (inFlightRef.current || busy || disabled) return;
+    inFlightRef.current = true;
     setBusy(true);
     try {
       const result = await trackAndOpenAffiliateLink(input);
       if (result) {
         onTracked?.(result);
       }
+    } catch {
+      // Fail gracefully without unhandled rejection if partner handoff is blocked
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   };

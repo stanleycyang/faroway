@@ -25,8 +25,50 @@ export function getPinnedSupabaseOrigin(
   }
 }
 
+export const DEFAULT_TRAVELPAYOUTS_DRIVE_URL =
+  "https://emrldtp.cc/NjA5OTU4.js?t=609958";
+
+const ALLOWED_TRAVELPAYOUTS_DRIVE_HOSTS = new Set([
+  "emrldtp.cc",
+  "emrld.cc",
+  "emrld.co",
+  "emrld.ltd",
+]);
+
+export function getTravelpayoutsDriveScriptUrl(
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  if (env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED === "false") {
+    return null;
+  }
+  const raw =
+    env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_URL?.trim() ||
+    DEFAULT_TRAVELPAYOUTS_DRIVE_URL;
+  try {
+    const parsed = new URL(raw);
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.username ||
+      parsed.password ||
+      parsed.port ||
+      !ALLOWED_TRAVELPAYOUTS_DRIVE_HOSTS.has(parsed.hostname.toLowerCase())
+    ) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function buildSecurityHeaders(
-  env: { NEXT_PUBLIC_SUPABASE_URL?: string; NODE_ENV?: string } = process.env,
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL?: string;
+    NODE_ENV?: string;
+    NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_URL?: string;
+    NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED?: string;
+  } = process.env,
+  options: { includeTravelpayoutsDrive?: boolean } = {},
 ) {
   const developmentScriptSource =
     env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
@@ -35,6 +77,16 @@ export function buildSecurityHeaders(
     env.NODE_ENV,
   );
   const supabaseDirective = supabaseOrigin ? ` ${supabaseOrigin}` : "";
+  const driveUrl = options.includeTravelpayoutsDrive
+    ? getTravelpayoutsDriveScriptUrl(env)
+    : null;
+  const driveOrigin = driveUrl ? new URL(driveUrl).origin : null;
+  const travelpayoutsScriptDirective = driveOrigin
+    ? ` ${driveOrigin} https://tp.media`
+    : "";
+  const travelpayoutsConnectDirective = driveOrigin
+    ? ` ${driveOrigin} https://tp.media https://www.travelpayouts.com`
+    : "";
 
   return [
     {
@@ -66,11 +118,11 @@ export function buildSecurityHeaders(
       value: [
         "default-src 'self'",
         // TODO: Replace 'unsafe-inline' with nonce-based CSP
-        `script-src 'self' 'unsafe-inline'${developmentScriptSource}`,
+        `script-src 'self' 'unsafe-inline'${developmentScriptSource}${travelpayoutsScriptDirective}`,
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' data: blob: https://images.unsplash.com${supabaseDirective} https://*.tile.openstreetmap.org https://hare-media-cdn.tripadvisor.com https://media-cdn.tripadvisor.com https://media.tacdn.com`,
         "font-src 'self' https://fonts.gstatic.com",
-        `connect-src 'self'${supabaseDirective} https://ai-gateway.vercel.sh`,
+        `connect-src 'self'${supabaseDirective} https://ai-gateway.vercel.sh${travelpayoutsConnectDirective}`,
         "frame-ancestors 'self'",
         "base-uri 'self'",
         "form-action 'self'",

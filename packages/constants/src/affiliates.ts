@@ -319,6 +319,7 @@ const TRAVELPAYOUTS_WRAPPED_SUBPARTNER_HOSTS: readonly string[] = [
   "tiqets.com",
   "hotellook.com",
   "joinsherpa.com",
+  "trip.com",
 ];
 
 const PARTNER_ALIAS_MAP: Record<string, AffiliatePartnerId> = {

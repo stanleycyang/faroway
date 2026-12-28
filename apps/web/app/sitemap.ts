@@ -21,9 +21,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
+      url: `${baseUrl}/calculator`,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
+      url: `${baseUrl}/disclosure`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
       url: `${baseUrl}/create`,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy`,

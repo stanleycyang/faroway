@@ -31,7 +31,10 @@ import {
   BlogAffiliateSection,
   type BlogEssentialEntry,
 } from "@/components/blog/BlogAffiliateSection";
+import { MidArticleMonetization } from "@/components/blog/MidArticleMonetization";
 import { extractBlogMonetizationContext } from "@/components/blog/blog-context";
+import { splitArticleHtmlForMidInsert } from "@/lib/blog/split-html";
+import { buildAsiaEssentialsBundle } from "@/lib/monetization/offers";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
 
@@ -333,6 +336,25 @@ export default async function BlogPostPage({
 
   const monetization = extractBlogMonetizationContext(post);
   const trackingId = `blog-${post.slug}`;
+  const asiaEssentials =
+    monetization.asiaCluster &&
+    monetization.destinationLabel &&
+    monetization.country
+      ? buildAsiaEssentialsBundle({
+          cityLabel: monetization.destinationLabel,
+          countryLabel: monetization.country,
+          isMainlandChina:
+            monetization.asiaCluster === "china" &&
+            monetization.country.toLowerCase() === "china",
+          trackingId,
+        })
+      : null;
+  const showMidArticle = Boolean(
+    monetization.cardTopic || (monetization.asiaCluster && asiaEssentials),
+  );
+  const { before: contentBeforeMid, after: contentAfterMid } = showMidArticle
+    ? splitArticleHtmlForMidInsert(contentHtml)
+    : { before: contentHtml, after: "" };
   const keepAllowed = (
     link: AffiliateLinkResult | null | undefined,
   ): AffiliateLinkResult | null =>
@@ -468,9 +490,12 @@ export default async function BlogPostPage({
         }}
       />
 
-      <main className="min-h-screen">
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         {/* ===== Immersive Cinematic Hero ===== */}
-        <div className="relative w-full min-h-[50vh] md:min-h-[70vh] overflow-hidden flex items-end">
+        <div
+          data-surface="dark"
+          className="relative w-full min-h-[50vh] md:min-h-[70vh] overflow-hidden flex items-end"
+        >
           <JournalImage
             src={post.coverImage}
             alt={post.coverImageAlt || post.title}
@@ -506,7 +531,7 @@ export default async function BlogPostPage({
                 {/* Category pill */}
                 <Link
                   href={`/blog/category/${categorySlug}`}
-                  className="inline-block px-3.5 py-1.5 bg-[#143D46]/90 border border-white/25 text-[#FFF5EE] backdrop-blur-sm rounded-full text-sm font-semibold mb-5 hover:bg-[#143D46] transition-colors"
+                  className="inline-flex min-h-11 items-center px-4 py-1.5 bg-[#143D46]/90 border border-white/25 text-[#FFF5EE] backdrop-blur-sm rounded-full text-sm font-semibold mb-5 hover:bg-[#143D46] transition-colors"
                 >
                   {post.category}
                 </Link>
@@ -523,20 +548,20 @@ export default async function BlogPostPage({
 
                 {/* Author row + share */}
                 <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <JournalImage
                       src={post.author.avatar}
                       fallbackSrc="/icon.png"
                       alt={post.author.name}
                       width={44}
                       height={44}
-                      className="rounded-full ring-2 ring-white/20"
+                      className="rounded-full shrink-0 ring-2 ring-white/20"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-semibold text-white text-sm">
                         {post.author.name}
                       </p>
-                      <div className="flex items-center gap-2 text-sm text-white/80">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-white/80">
                         <time dateTime={post.date}>
                           {new Date(post.date).toLocaleDateString("en-US", {
                             month: "long",
@@ -585,7 +610,18 @@ export default async function BlogPostPage({
                   with the card issuer before making a financial decision.
                 </aside>
               )}
-              <ProseWrapper html={contentHtml} />
+              <ProseWrapper html={contentBeforeMid} />
+              {showMidArticle ? (
+                <MidArticleMonetization
+                  postSlug={post.slug}
+                  cardTopic={monetization.cardTopic}
+                  asiaCluster={monetization.asiaCluster}
+                  asiaEssentials={asiaEssentials}
+                />
+              ) : null}
+              {contentAfterMid ? (
+                <ProseWrapper html={contentAfterMid} dropCap={false} />
+              ) : null}
               <RelatedDestinations matches={destinationLinks} />
 
               <BlogAffiliateSection
@@ -627,7 +663,7 @@ export default async function BlogPostPage({
                   height={64}
                   className="rounded-2xl flex-shrink-0 ring-2 ring-[#DCE5E3]"
                 />
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
                     Written by
                   </p>
@@ -642,12 +678,13 @@ export default async function BlogPostPage({
                       href={`https://twitter.com/${post.author.twitter.replace("@", "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm text-primary-700 hover:text-primary-800 mt-2 transition-colors"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary-700 hover:text-primary-800 mt-1 transition-colors"
                     >
                       <svg
                         className="w-4 h-4"
                         fill="currentColor"
                         viewBox="0 0 24 24"
+                        aria-hidden="true"
                       >
                         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                       </svg>
@@ -669,7 +706,10 @@ export default async function BlogPostPage({
             </article>
 
             {/* Sidebar TOC */}
-            <aside className="hidden lg:block w-72 flex-shrink-0">
+            <aside
+              aria-label="Article navigation"
+              className="hidden lg:block w-72 flex-shrink-0"
+            >
               <TableOfContents content={post.content} />
             </aside>
           </div>

@@ -233,6 +233,42 @@ const COUNTRY_META_LIST: CountryTravelMeta[] = [
     airaloSlug: "norway-esim",
     currency: "NOK",
   },
+  {
+    countryName: "China",
+    iso2: "CN",
+    airaloSlug: "china-esim",
+    currency: "CNY",
+  },
+  {
+    countryName: "Taiwan",
+    iso2: "TW",
+    airaloSlug: "taiwan-esim",
+    currency: "TWD",
+  },
+  {
+    countryName: "Hong Kong",
+    iso2: "HK",
+    airaloSlug: "hong-kong-esim",
+    currency: "HKD",
+  },
+  {
+    countryName: "Macau",
+    iso2: "MO",
+    airaloSlug: "macau-esim",
+    currency: "MOP",
+  },
+  {
+    countryName: "Malaysia",
+    iso2: "MY",
+    airaloSlug: "malaysia-esim",
+    currency: "MYR",
+  },
+  {
+    countryName: "Laos",
+    iso2: "LA",
+    airaloSlug: "laos-esim",
+    currency: "LAK",
+  },
 ];
 
 const EXPLICIT_COUNTRY_ALIASES: Record<string, string> = {
@@ -479,6 +515,8 @@ const ISO2_COLLISION_CITIES: Record<string, readonly string[]> = {
     "winnipeg",
     "halifax",
   ],
+  la: ["vientiane", "luang prabang", "vang vieng", "pakse", "thakhek"],
+  mo: ["macau", "taipa", "cotai"],
 };
 
 function matchesIsoCollisionCity(

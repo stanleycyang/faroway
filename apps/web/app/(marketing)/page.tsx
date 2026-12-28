@@ -1,1017 +1,569 @@
 import React from "react";
 import type { Metadata } from "next";
-import { ResilientImage as Image } from "@/components/ResilientImage";
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CardCFOWorkbench } from "@/components/calculator/CardCFOWorkbench";
+import { BonusRadarTable } from "@/components/calculator/BonusRadarTable";
+import { NewsletterCTA } from "@/components/blog/NewsletterCTA";
+import { TravelpayoutsDriveScript } from "@/components/affiliates/TravelpayoutsDriveScript";
+import { getPointsToolOffers } from "@/lib/monetization/card-catalog";
 import {
   HOMEPAGE_H1_EMPHASIS,
   HOMEPAGE_H1_LEAD,
   HOMEPAGE_H1_TAIL,
   HOMEPAGE_METADATA,
 } from "@/lib/seo/homepage";
-import {
-  Check,
-  Sparkles,
-  MapPin,
-  WifiOff,
-  Zap,
-  Globe,
-  Compass,
-  Heart,
-  Download,
-  Shield,
-  Clock,
-  ChevronDown,
-  Play,
-  Plane,
-  Landmark,
-  Mountain,
-  Palmtree,
-  Utensils,
-  Music,
-  Trees,
-  ShoppingBag,
-  Camera,
-  Layers,
-} from "lucide-react";
-import { FadeInOnScroll } from "@/components/landing/FadeInOnScroll";
-import { AppStoreButtons } from "@/components/AppStoreButtons";
-import { IMAGE_PATHS, getImageUrl } from "@faroway/constants";
-import { HAS_MOBILE_STORE_LINKS } from "@/lib/store-links";
 
 export const metadata: Metadata = HOMEPAGE_METADATA;
 
-// ─── Data ───────────────────────────────────────────────────────────────────
-
-const destinations = [
-  {
-    name: "Tokyo",
-    country: "Japan",
-    vibe: "Culture & Tech",
-    image: getImageUrl(IMAGE_PATHS.destinations.tokyo),
-  },
-  {
-    name: "Paris",
-    country: "France",
-    vibe: "Romance & Art",
-    image: getImageUrl(IMAGE_PATHS.destinations.paris),
-  },
-  {
-    name: "Bali",
-    country: "Indonesia",
-    vibe: "Beach & Wellness",
-    image: getImageUrl(IMAGE_PATHS.destinations.bali),
-  },
-  {
-    name: "Barcelona",
-    country: "Spain",
-    vibe: "Beach & Culture",
-    image: getImageUrl(IMAGE_PATHS.destinations.barcelona),
-  },
-  {
-    name: "New York",
-    country: "USA",
-    vibe: "Urban & Nightlife",
-    image: getImageUrl(IMAGE_PATHS.destinations["new-york"]),
-  },
-  {
-    name: "Santorini",
-    country: "Greece",
-    vibe: "Scenic & Romantic",
-    image: getImageUrl(IMAGE_PATHS.destinations.santorini),
-  },
+const VALUATION_BENCHMARKS = [
+  { program: "Chase UR", value: "1.9¢" },
+  { program: "Hyatt", value: "1.8¢" },
+  { program: "Amex MR", value: "1.8¢" },
+  { program: "Capital One", value: "1.6¢" },
+  { program: "Marriott", value: "0.8¢" },
+  { program: "Hilton", value: "0.6¢" },
 ];
 
-const scenicImages = [
+const FEATURED_CARD_PLAYBOOK = {
+  slug: "hilton-honors-credit-card-benefits-comparison",
+  tag: "2027 Deep Dive · Hotel Cards",
+  title:
+    "Hilton Honors Credit Cards: No-Fee vs. Surpass vs. Aspire — Exact Breakeven Math",
+  excerpt:
+    "Side-by-side Year-1 and Year-2 valuation math showing exactly when the $150 Surpass and $550 Aspire beat a $0 card—and when to downgrade.",
+  metric: "3–6 Free Nights / Yr",
+};
+
+const POINTS_PLAYBOOKS = [
   {
-    src: getImageUrl(IMAGE_PATHS.marketing.galleryMaldives),
-    alt: "Crystal-clear tropical beach with turquoise water",
-    label: "Maldives",
+    slug: "hotel-loyalty-programs-ranked",
+    title: "Hotel Loyalty Programs Ranked: Hilton vs. Hyatt vs. Marriott",
+    tag: "Loyalty Math",
   },
   {
-    src: getImageUrl(IMAGE_PATHS.marketing.gallerySwissAlps),
-    alt: "Majestic mountain peaks at golden hour",
-    label: "Swiss Alps",
+    slug: "how-to-get-free-hotel-rooms",
+    title: "How to Get Free Hotel Stays: 10 Legitimate Strategies",
+    tag: "Free Nights",
   },
   {
-    src: getImageUrl(IMAGE_PATHS.marketing.galleryVenice),
-    alt: "Venice canal at sunset with gondolas",
-    label: "Venice",
+    slug: "fine-hotels-resorts-amex-platinum-guide",
+    title: "Amex Platinum Fine Hotels + Resorts & Credits Audit",
+    tag: "Amex",
   },
   {
-    src: getImageUrl(IMAGE_PATHS.marketing.galleryLakeBled),
-    alt: "Scenic lake surrounded by mountains at sunrise",
-    label: "Lake Bled",
+    slug: "marriott-bonvoy-credit-card-free-night-guide",
+    title: "Marriott Bonvoy Free Night Awards & 35k–85k Sweet Spots",
+    tag: "Marriott",
+  },
+  {
+    slug: "chase-travel-portal-vs-transfer-partners",
+    title: "Chase Ultimate Rewards: Portal vs. Hyatt & Airline Transfers",
+    tag: "Chase",
+  },
+  {
+    slug: "delta-skymiles-credit-card-best-choice",
+    title: "Delta SkyMiles Credit Cards: Which Tier Actually Pays Off?",
+    tag: "Airlines",
   },
 ];
-
-const whyReasons = [
-  {
-    title: "No more tab overload",
-    desc: "Stop juggling 20 browser tabs. Get places to stay, restaurants, and activities in one organized itinerary.",
-    Icon: Layers,
-  },
-  {
-    title: "Local secrets, not tourist traps",
-    desc: "Our AI recommends hidden gems and authentic experiences that guidebooks miss.",
-    Icon: Compass,
-  },
-  {
-    title: "Plans that actually fit you",
-    desc: "Tell us your vibes — adventure, foodie, relaxation — and get an itinerary tailored to how you actually travel.",
-    Icon: Sparkles,
-  },
-];
-
-const travelVibes = [
-  { label: "Adventure", Icon: Mountain },
-  { label: "Relaxation", Icon: Palmtree },
-  { label: "Culture", Icon: Landmark },
-  { label: "Foodie", Icon: Utensils },
-  { label: "Nightlife", Icon: Music },
-  { label: "Romantic", Icon: Heart },
-  { label: "Nature", Icon: Trees },
-  { label: "Shopping", Icon: ShoppingBag },
-  { label: "Wellness", Icon: Sparkles },
-  { label: "Photography", Icon: Camera },
-];
-
-// ─── Landing Page ────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
-  return (
-    <div className="min-h-screen bg-[#FAF8F3] antialiased text-slate-900 overflow-x-hidden">
-      <Header />
-      <main id="home-main-content" tabIndex={-1}>
-        {/* ─── Hero Section — Warm, editorial, conversion-optimized ──────────── */}
-        <section className="relative lg:min-h-screen flex items-start overflow-hidden lg:items-center">
-          {/* Warm paper gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#FAF8F3] via-white to-[#EFF5F3]/70" />
-          {/* Subtle decorative blobs */}
-          <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-amber-200/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/3 w-[300px] h-[300px] bg-accent/5 rounded-full blur-3xl" />
+  const companionTools = getPointsToolOffers();
 
-          <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28 lg:pt-36 lg:pb-24">
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-              {/* Left — text */}
-              <div>
-                <div className="inline-flex items-center gap-2 bg-primary-50 border border-primary-200 rounded-full px-4 py-2 mb-8">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-700 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-700" />
-                  </span>
-                  <span className="text-primary-800 text-sm font-medium">
-                    Personalized day-by-day travel planning
-                  </span>
+  return (
+    <div className="min-h-screen bg-[#FAF8F3] antialiased text-[#0B2228] overflow-x-clip">
+      <TravelpayoutsDriveScript />
+      <Header />
+      <main id="main-content" tabIndex={-1}>
+        {/* ─── Architectural Split Hero (Travel Credit Card CFO) ─── */}
+        <section className="relative pt-24 pb-12 lg:pt-32 lg:pb-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-[#EFF5F3]/90 via-[#FAF8F3] to-[#FAF8F3]"
+          />
+
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+              {/* Left 7 cols: Thesis + Actions + Valuation Strip */}
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#C9D6D4] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#143D46]">
+                  <Sparkles
+                    className="h-3.5 w-3.5 shrink-0 text-primary-700"
+                    aria-hidden="true"
+                  />
+                  <span>Independent Travel Card CFO · Zero Bank Logins</span>
                 </div>
 
-                <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] mb-6 tracking-tight text-slate-900">
-                  {HOMEPAGE_H1_LEAD}
-                  <br />
-                  {HOMEPAGE_H1_TAIL}{" "}
-                  <span className="text-[#C03A31]">{HOMEPAGE_H1_EMPHASIS}</span>
+                <h1 className="font-editorial mt-5 text-4xl sm:text-5xl lg:text-[3.7rem] font-bold leading-[1.04] tracking-[-0.03em] text-[#0B2228]">
+                  {HOMEPAGE_H1_LEAD} {HOMEPAGE_H1_TAIL}{" "}
+                  <span className="italic text-[#143D46]">
+                    {HOMEPAGE_H1_EMPHASIS}
+                  </span>
                 </h1>
 
-                <p className="text-lg lg:text-xl text-slate-600 mb-8 max-w-xl leading-relaxed">
-                  Tell us where you&apos;re going and pick your travel vibes.
-                  Our AI builds a complete day-by-day itinerary &mdash;
-                  restaurants, activities, and local secrets included.
+                <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-[#53676C]">
+                  Most travel cardholders quietly bleed $300–$900/year to
+                  forgotten statement credits, negative-ROI renewals, and
+                  average sign-up bonuses. Audit your stack with honest math and
+                  know exactly when to keep, downgrade, or apply.
                 </p>
 
-                <div className="flex flex-wrap gap-3 mb-8">
-                  <Link
-                    href="/create"
-                    className="group inline-flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg shadow-primary-900/20 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-900/25"
-                  >
-                    <Sparkles
-                      className="w-5 h-5 transition-transform group-hover:rotate-12"
-                      aria-hidden="true"
-                    />
-                    Plan My Trip &mdash; Free
-                  </Link>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
-                    href="#how-it-works"
-                    className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 px-8 py-4 rounded-full font-semibold text-lg transition-all hover:-translate-y-0.5 border border-slate-200"
+                    href="#wallet-xray"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-primary-900/15 transition-colors hover:bg-primary-800"
                   >
-                    <Play className="w-5 h-5" aria-hidden="true" />
-                    See How It Works
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Audit My Cards</span>
+                  </a>
+                  <a
+                    href="#bonus-radar"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#143D46] bg-white px-6 py-3 text-sm font-semibold text-[#143D46] transition-colors hover:bg-[#EFF5F3]"
+                  >
+                    <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                    <span>2027 Bonus Radar</span>
                   </a>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <div className="flex items-center gap-2 bg-teal-50 text-accent-700 border border-teal-200 px-3 py-1.5 rounded-full font-medium">
-                    <Check className="w-4 h-4" aria-hidden="true" />
-                    Free to start
+                {/* Live 2027 Valuation Ticker */}
+                <div className="mt-8 border-t border-[#DCE5E3] pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#53676C]">
+                      2027 Baseline Point Valuations
+                    </span>
+                    <Link
+                      href="/disclosure"
+                      className="inline-flex min-h-11 items-center -my-2 text-[11px] font-semibold text-[#143D46] underline decoration-[#C9D6D4] underline-offset-4 hover:text-primary-700"
+                    >
+                      Methodology &amp; Disclosure
+                    </Link>
                   </div>
-                  <div className="flex items-center gap-2 bg-primary-50 text-primary-800 border border-primary-200 px-3 py-1.5 rounded-full font-medium">
-                    <Check className="w-4 h-4" aria-hidden="true" />
-                    Day-by-day itineraries
-                  </div>
-                  <div className="flex items-center gap-2 bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-full font-medium">
-                    <Check className="w-4 h-4" aria-hidden="true" />
-                    Ready in minutes
-                  </div>
+                  <dl className="grid grid-cols-2 min-[380px]:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+                    {VALUATION_BENCHMARKS.map((item) => (
+                      <div
+                        key={item.program}
+                        className="min-w-0 rounded-xl border border-[#DCE5E3] bg-white px-2.5 py-2"
+                      >
+                        <dt className="text-[10px] font-semibold uppercase tracking-wide text-[#53676C]">
+                          {item.program}
+                        </dt>
+                        <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#0B2228]">
+                          {item.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               </div>
 
-              {/* Right — travel photo with floating itinerary card */}
-              <div className="hidden lg:block">
-                <div className="relative">
-                  {/* Contained travel photo */}
-                  <div className="relative h-[500px] rounded-3xl overflow-hidden shadow-2xl shadow-slate-900/10">
-                    <Image
-                      fallbackAlt="Illustrated travel route"
-                      src={getImageUrl(IMAGE_PATHS.marketing.beachHero)}
-                      alt="Stunning tropical beach with crystal-clear turquoise water"
-                      fill
-                      sizes="(min-width: 1024px) 50vw, 0px"
-                      className="object-cover"
-                      priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                    <div className="absolute bottom-4 left-5 right-5 text-white">
-                      <p className="text-sm font-medium opacity-80">
-                        Featured destination
-                      </p>
-                      <p className="text-xl font-bold">Bali, Indonesia</p>
-                    </div>
-                  </div>
-
-                  {/* Floating itinerary card */}
-                  <div className="absolute -bottom-6 -left-8 animate-float">
-                    <div className="bg-white rounded-2xl p-5 max-w-[280px] shadow-xl shadow-slate-900/10 border border-slate-100">
-                      <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-                        <div className="w-10 h-10 rounded-xl bg-[#143D46] flex items-center justify-center shadow-md shadow-slate-900/15">
-                          <Sparkles
-                            className="w-5 h-5 text-[#FFF5EE]"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <div>
-                          <p className="font-bold text-slate-900 text-sm">
-                            Tokyo Adventure
-                          </p>
-                          <p className="text-xs text-slate-600">
-                            7 days · 2 travelers
-                          </p>
-                        </div>
+              {/* Right 5 cols: Obsidian-Teal Wallet X-Ray Specimen Card */}
+              <div className="lg:col-span-5">
+                <div
+                  data-surface="dark"
+                  className="relative rounded-3xl bg-[#0B2228] p-6 sm:p-7 text-white shadow-2xl shadow-[#0B2228]/20 ring-1 ring-white/10"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_top_right,rgba(232,122,93,0.16),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(15,118,110,0.22),transparent_55%)]"
+                  />
+                  <div className="relative">
+                    <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
+                          Sample Wallet X-Ray
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-[#FFF5EE]">
+                          3-Card Stack · $940/yr Fees
+                        </p>
                       </div>
-                      <div className="space-y-2">
-                        {[
-                          { day: 1, title: "Arrival & Shibuya", Icon: Plane },
-                          {
-                            day: 2,
-                            title: "Temples of Asakusa",
-                            Icon: Landmark,
-                          },
-                          {
-                            day: 3,
-                            title: "Mount Fuji Day Trip",
-                            Icon: Mountain,
-                          },
-                        ].map((item) => (
-                          <div
-                            key={item.day}
-                            className="flex items-center gap-3 p-2.5 bg-slate-50 rounded-xl"
-                          >
-                            <div className="w-7 h-7 rounded-lg bg-primary-700 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
-                              {item.day}
-                            </div>
-                            <span className="text-sm font-medium text-slate-700 flex-1">
-                              {item.title}
-                            </span>
-                            <item.Icon
-                              className="w-4 h-4 text-[#C03A31] flex-shrink-0"
+                      <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-300/30 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 tabular-nums">
+                        $699 unused
+                      </span>
+                    </div>
+
+                    {/* 3 Concrete Card Audit Rows */}
+                    <div className="mt-5 space-y-3 text-sm tabular-nums">
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white">
+                            Amex Platinum
+                          </p>
+                          <p className="text-[11px] text-rose-200">
+                            $695 fee · 2 of 6 credits used
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-300">
+                            <ShieldAlert
+                              className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
                             />
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-slate-600">
-                        <MapPin
-                          className="w-3.5 h-3.5 text-[#0F766E] flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-medium">
-                          Day-by-day · Tailored to your vibes
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Floating speed badge */}
-                  <div className="absolute -top-3 -right-3 bg-white rounded-full px-4 py-2 shadow-lg shadow-slate-900/10 border border-slate-100 flex items-center gap-2">
-                    <Zap
-                      className="w-4 h-4 text-[#C03A31]"
-                      aria-hidden="true"
-                    />
-                    <span className="text-sm font-semibold text-slate-700">
-                      Step-by-step itinerary
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Scroll indicator */}
-          <div className="hidden lg:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2">
-            <span className="text-slate-600 text-xs font-medium tracking-widest uppercase">
-              Discover
-            </span>
-            <ChevronDown
-              className="w-5 h-5 text-slate-600 animate-bounce"
-              aria-hidden="true"
-            />
-          </div>
-        </section>
-
-        {/* ─── Scenic Travel Showcase — Masonry Gallery ────────────────────── */}
-        <section className="py-4 bg-[#FAF8F3]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-              {scenicImages.map((img, i) => (
-                <Link
-                  key={img.label}
-                  href={`/create?destination=${encodeURIComponent(img.label)}`}
-                  className="relative overflow-hidden rounded-2xl group cursor-pointer block aspect-[4/3]"
-                >
-                  <Image
-                    fallbackAlt="Illustrated travel route"
-                    src={img.src}
-                    alt={img.alt}
-                    fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
-                    priority={i === 0}
-                    sizes="(max-width: 1024px) 50vw, 25vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
-                  <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-500" />
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <p className="text-white font-bold text-lg drop-shadow-lg">
-                      {img.label}
-                    </p>
-                    <p className="text-white/85 text-sm">Plan with AI →</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Trust Bar ───────────────────────────────────────────────────── */}
-        <section className="bg-slate-100 border-y border-slate-200 py-5">
-          <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center gap-x-10 gap-y-3 text-sm">
-            {[
-              {
-                icon: (
-                  <Check
-                    className="w-4 h-4 text-[#0F766E]"
-                    aria-hidden="true"
-                  />
-                ),
-                label: "Free to start",
-              },
-              {
-                icon: (
-                  <Shield
-                    className="w-4 h-4 text-[#0F766E]"
-                    aria-hidden="true"
-                  />
-                ),
-                label: "Tailored to your pace",
-              },
-              {
-                icon: (
-                  <Sparkles
-                    className="w-4 h-4 text-[#C03A31]"
-                    aria-hidden="true"
-                  />
-                ),
-                label: "AI-powered planning",
-              },
-              {
-                icon: (
-                  <WifiOff
-                    className="w-4 h-4 text-[#9B2D25]"
-                    aria-hidden="true"
-                  />
-                ),
-                label: "Saved trips offline on mobile",
-              },
-              {
-                icon: (
-                  <Globe
-                    className="w-4 h-4 text-[#475569]"
-                    aria-hidden="true"
-                  />
-                ),
-                label: "Worldwide destinations",
-              },
-            ].map((item) => (
-              <span
-                key={item.label}
-                className="flex items-center gap-2 font-medium text-slate-700"
-              >
-                {item.icon} {item.label}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* ─── Feature Showcase (Bento Grid) ────────────────────────────────── */}
-        <section id="features" className="py-20 lg:py-28 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <FadeInOnScroll>
-              <div className="text-center mb-16">
-                <div className="inline-flex items-center gap-2 bg-primary-50 border border-primary-200 rounded-full px-4 py-1.5 mb-4 text-primary-800 text-sm font-medium">
-                  <Zap className="w-4 h-4" aria-hidden="true" /> Features
-                </div>
-                <h2 className="font-editorial text-3xl lg:text-5xl font-bold text-slate-900 mb-4">
-                  Everything you need for the{" "}
-                  <span className="text-[#C03A31]">next trip</span>
-                </h2>
-                <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-                  AI plans it, you enjoy it. From destination inspiration to a
-                  structured day-by-day plan — all in one place.
-                </p>
-              </div>
-            </FadeInOnScroll>
-
-            <div className="grid md:grid-cols-2 gap-4 lg:gap-5">
-              {/* Hero feature — AI Itinerary with travel image */}
-              <FadeInOnScroll className="md:col-span-2">
-                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[320px] lg:min-h-[360px]">
-                  {/* Background travel image */}
-                  <Image
-                    fallbackAlt="Illustrated travel route"
-                    src={getImageUrl(IMAGE_PATHS.marketing.aerialTravel)}
-                    alt="Stunning aerial view of turquoise waters and lush green islands"
-                    fill
-                    sizes="(max-width: 1280px) 100vw, 1280px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/40" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-950/60 to-transparent" />
-                  <div className="relative z-10 p-8 lg:p-10 flex flex-1 flex-col justify-center">
-                    <div className="max-w-lg">
-                      <div className="w-14 h-14 rounded-2xl bg-primary-700 flex items-center justify-center mb-5 shadow-lg shadow-primary-900/25">
-                        <Sparkles
-                          className="w-7 h-7 text-white"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <h3 className="text-2xl lg:text-3xl font-bold text-white mb-3">
-                        AI Itinerary Generation
-                      </h3>
-                      <p className="text-white/80 text-lg leading-relaxed mb-6">
-                        Tell us your destination, dates, and travel style. Our
-                        AI creates a complete day-by-day itinerary with
-                        activities, restaurants, and local tips as your plan
-                        builds.
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          "Day-by-day plans",
-                          "Local restaurants",
-                          "Hidden gems",
-                          "Personalized",
-                        ].map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-full text-sm font-medium text-white/85"
-                          >
-                            {tag}
+                            -$185/yr
                           </span>
-                        ))}
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-rose-200">
+                            Cancel / Downgrade
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </FadeInOnScroll>
 
-              {/* Vibe-Based Personalization with image */}
-              <FadeInOnScroll delay={100} className="h-full">
-                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[360px]">
-                  <Image
-                    fallbackAlt="Illustrated travel route"
-                    src={getImageUrl(IMAGE_PATHS.marketing.travelDiscovery)}
-                    alt="Adventurous traveler overlooking a tropical valley at sunrise"
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/70 to-surface-950/30" />
-                  <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/30 to-rose-500/30 border border-primary/30 flex items-center justify-center mb-4 backdrop-blur-sm">
-                      <Heart
-                        className="w-6 h-6 text-primary-200"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="text-xl font-bold text-white mb-2">
-                      14 Travel Vibes
-                    </h3>
-                    <p className="text-white/75 leading-relaxed mb-4 text-sm">
-                      Choose from Adventure, Foodie, Romantic, Culture,
-                      Wellness, and more. Your itinerary is tailored to your
-                      personality.
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {travelVibes.slice(0, 5).map((v) => (
-                        <span
-                          key={v.label}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-xs text-white/85"
-                        >
-                          <v.Icon
-                            className="w-3.5 h-3.5 text-primary-200"
-                            aria-hidden="true"
-                          />
-                          {v.label}
-                        </span>
-                      ))}
-                      <span className="px-2.5 py-1 text-xs text-primary-200 font-medium">
-                        +9 more
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </FadeInOnScroll>
-
-              {/* Partner booking links with image */}
-              <FadeInOnScroll delay={200} className="h-full">
-                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all h-full group min-h-[360px]">
-                  <Image
-                    fallbackAlt="Illustrated travel route"
-                    src={getImageUrl(IMAGE_PATHS.marketing.hotelFeature)}
-                    alt="Luxury hotel room overlooking the ocean"
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-950/95 via-surface-950/70 to-surface-950/30" />
-                  <div className="relative z-10 p-8 flex flex-1 flex-col justify-end">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/30 to-yellow-500/30 border border-amber-500/30 flex items-center justify-center mb-4 backdrop-blur-sm">
-                      <Zap
-                        className="w-6 h-6 text-amber-300"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="text-xl font-bold text-white mb-2">
-                      Travel Suggestions
-                    </h3>
-                    <p className="text-white/75 leading-relaxed text-sm">
-                      Explore hotel suggestions and activities in your
-                      itinerary. Confirm current prices and availability
-                      directly with the provider.
-                    </p>
-                  </div>
-                </div>
-              </FadeInOnScroll>
-
-              {/* Offline + Search — wide row */}
-              <FadeInOnScroll delay={100} className="md:col-span-2">
-                <div className="grid sm:grid-cols-2 gap-4 lg:gap-5">
-                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[220px]">
-                    <Image
-                      fallbackAlt="Illustrated travel route"
-                      src={getImageUrl(IMAGE_PATHS.marketing.travelPlanning)}
-                      alt="Traveler with backpack walking through a scenic mountain path"
-                      fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-1000"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/50" />
-                    <div className="relative z-10 p-8 flex flex-1 items-center gap-5">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/30 to-emerald-500/30 border border-accent/30 flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
-                        <WifiOff
-                          className="w-7 h-7 text-accent-300"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-white mb-1">
-                          Offline Access on Mobile
-                        </h3>
-                        <p className="text-white/75 leading-relaxed text-sm">
-                          On the Faroway mobile app, saved itineraries are
-                          cached locally for limited connectivity. Signed-in
-                          trips sync automatically when you&apos;re back online.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="relative flex flex-col overflow-hidden rounded-2xl border border-[#DCE5E3] hover:border-[#143D46]/25 transition-all group min-h-[220px]">
-                    <Image
-                      fallbackAlt="Illustrated travel route"
-                      src={getImageUrl(IMAGE_PATHS.marketing.roadTrip)}
-                      alt="Map laid out on a table with travel planning accessories"
-                      fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-1000"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/50" />
-                    <div className="relative z-10 p-8 flex flex-1 items-center gap-5">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/30 to-sky-500/30 border border-blue-500/30 flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
-                        <MapPin
-                          className="w-7 h-7 text-blue-300"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-white mb-1">
-                          Smart Destination Search
-                        </h3>
-                        <p className="text-white/75 leading-relaxed text-sm">
-                          Powered by Google Places — instant autocomplete for
-                          any city or destination worldwide.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </FadeInOnScroll>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Full-width scenic divider ────────────────────────────────────── */}
-        <section className="relative h-[50vh] lg:h-[60vh]">
-          <Image
-            fallbackAlt="Illustrated travel route"
-            src={getImageUrl(IMAGE_PATHS.marketing.campingAdventure)}
-            alt="Campfire on a cliff overlooking a breathtaking mountain valley at golden hour"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-surface-950 via-transparent to-surface-950" />
-          <div className="absolute inset-0 bg-primary/5" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <FadeInOnScroll>
-              <div className="text-center px-4">
-                <p className="font-editorial text-3xl lg:text-5xl font-bold text-white max-w-3xl mx-auto leading-tight drop-shadow-2xl">
-                  &ldquo;The world is a book, and those who do not travel read
-                  only one page.&rdquo;
-                </p>
-                <p className="text-white/75 mt-4 text-lg italic">
-                  — Saint Augustine
-                </p>
-              </div>
-            </FadeInOnScroll>
-          </div>
-        </section>
-
-        {/* ─── How It Works ─────────────────────────────────────────────────── */}
-        <section id="how-it-works" className="py-20 lg:py-28 bg-[#FAF8F3]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <FadeInOnScroll>
-              <div className="text-center mb-16">
-                <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-full px-4 py-1.5 mb-4 text-accent-700 text-sm font-medium">
-                  <Clock className="w-4 h-4" aria-hidden="true" /> 3 Simple
-                  Steps
-                </div>
-                <h2 className="font-editorial text-3xl lg:text-5xl font-bold text-slate-900 mb-4">
-                  Build your trip plan in{" "}
-                  <span className="text-[#C03A31]">3 simple steps</span>
-                </h2>
-                <p className="text-xl text-slate-600">
-                  From destination idea to a day-by-day itinerary draft
-                </p>
-              </div>
-            </FadeInOnScroll>
-
-            <div className="grid lg:grid-cols-3 gap-5 relative">
-              <div className="hidden lg:block absolute top-24 left-[20%] right-[20%] h-px bg-gradient-to-r from-primary/0 via-primary/30 to-primary/0 pointer-events-none" />
-
-              {[
-                {
-                  step: 1,
-                  title: "Choose where & when",
-                  desc: "Pick your destination with Google Places autocomplete. Set your travel dates and number of travelers.",
-                  icon: (
-                    <Compass
-                      className="w-7 h-7 text-white"
-                      aria-hidden="true"
-                    />
-                  ),
-                  gradient: "from-primary-700 to-primary-800",
-                  image: getImageUrl(IMAGE_PATHS.marketing.travelDesk),
-                  imageAlt:
-                    "Flat lay of travel planning essentials including map, camera, and passport",
-                },
-                {
-                  step: 2,
-                  title: "Select your vibes",
-                  desc: "Choose from 14 travel vibes and pick your traveler type: solo, couple, family, friends, or business.",
-                  icon: (
-                    <Heart className="w-7 h-7 text-white" aria-hidden="true" />
-                  ),
-                  gradient: "from-amber-700 to-amber-800",
-                  image: getImageUrl(IMAGE_PATHS.marketing.passportJourney),
-                  imageAlt: "Friends enjoying a sunset on a tropical beach",
-                },
-                {
-                  step: 3,
-                  title: "Generate & save your plan",
-                  desc: "Create your day-by-day itinerary, save it to your free account, and explore partner booking options.",
-                  icon: (
-                    <Sparkles
-                      className="w-7 h-7 text-white"
-                      aria-hidden="true"
-                    />
-                  ),
-                  gradient: "from-teal-700 to-teal-800",
-                  image: getImageUrl(IMAGE_PATHS.marketing.trainJourney),
-                  imageAlt:
-                    "Hiker overlooking a stunning scenic vista at sunrise",
-                },
-              ].map((item, i) => (
-                <FadeInOnScroll
-                  key={item.step}
-                  delay={i * 150}
-                  className="h-full"
-                >
-                  <div className="relative overflow-hidden rounded-2xl border border-slate-200 hover:border-primary-700/30 transition-all group h-full shadow-sm hover:shadow-lg bg-white">
-                    {/* Background image */}
-                    <div className="relative h-44 overflow-hidden">
-                      <Image
-                        fallbackAlt="Illustrated travel route"
-                        src={item.image}
-                        alt={item.imageAlt}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover group-hover:scale-110 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                      {/* Step number badge */}
-                      <div
-                        className={`absolute top-4 left-4 w-10 h-10 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center text-sm font-bold text-white shadow-lg z-10`}
-                      >
-                        {item.step}
-                      </div>
-                    </div>
-                    <div className="p-6 bg-white">
-                      <div className="text-sm font-bold text-primary-700 mb-1">
-                        Step {item.step}
-                      </div>
-                      <h3 className="text-lg font-bold text-slate-900 mb-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-slate-600 leading-relaxed text-sm">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                </FadeInOnScroll>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Destinations ─────────────────────────────────────────────────── */}
-        <section id="destinations" className="py-20 lg:py-28 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <FadeInOnScroll>
-              <div className="text-center mb-12">
-                <div className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-full px-4 py-1.5 mb-4 text-amber-800 text-sm font-medium">
-                  <MapPin className="w-4 h-4" aria-hidden="true" /> Popular
-                  Destinations
-                </div>
-                <h2 className="font-editorial text-3xl lg:text-5xl font-bold text-slate-900 mb-3">
-                  Where will you go next?
-                </h2>
-                <p className="text-slate-600 text-lg">
-                  Discover places that match your travel vibes
-                </p>
-              </div>
-            </FadeInOnScroll>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {destinations.map((dest, i) => (
-                <FadeInOnScroll key={dest.name} delay={i * 100}>
-                  <Link
-                    href={`/destinations/${dest.name.toLowerCase().replace(/ /g, "-")}`}
-                    className="group cursor-pointer block"
-                  >
-                    <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-[#DCE5E3] hover:border-primary/30 transition-all duration-500">
-                      <Image
-                        fallbackAlt="Illustrated travel route"
-                        src={dest.image}
-                        alt={`${dest.name}, ${dest.country} - ${dest.vibe}`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                      <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-500" />
-                      <div className="absolute top-4 left-4">
-                        <span className="bg-white/15 backdrop-blur-md border border-white/20 text-white px-3 py-1 rounded-full text-xs font-medium">
-                          {dest.vibe}
-                        </span>
-                      </div>
-                      <div className="absolute bottom-0 left-0 right-0 p-5">
-                        <h3 className="text-2xl font-bold text-white mb-0.5">
-                          {dest.name}
-                        </h3>
-                        <p className="text-white/80 text-sm mb-3">
-                          {dest.country}
-                        </p>
-                        <div className="flex items-center gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 lg:translate-y-2 lg:group-hover:translate-y-0">
-                          <span className="text-primary-200 text-sm font-medium">
-                            Explore guide
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white">
+                            Sapphire Preferred
+                          </p>
+                          <p className="text-[11px] text-emerald-200">
+                            $95 fee · Hyatt 1:1 transfers
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
+                            <CheckCircle2
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            +$214/yr
                           </span>
-                          <span className="text-primary-200">→</span>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                            Keep
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-amber-300/25 bg-amber-400/10 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white">
+                            Hilton Surpass
+                          </p>
+                          <p className="text-[11px] text-amber-200">
+                            $150 fee · $200/yr credit unused
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300">
+                            <AlertTriangle
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            +$48/yr
+                          </span>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                            Optimize
+                          </p>
                         </div>
                       </div>
                     </div>
-                  </Link>
-                </FadeInOnScroll>
-              ))}
-            </div>
 
-            <div className="text-center mt-10">
-              <Link
-                href="/destinations"
-                className="inline-flex items-center gap-2 text-primary-700 font-semibold hover:text-primary-800 transition-colors"
-              >
-                View All Destination Guides
-                <span>→</span>
-              </Link>
+                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/12 pt-4 text-xs text-[#EFF5F3]/80">
+                      <span>No affiliate bias in verdicts</span>
+                      <a
+                        href="#wallet-xray"
+                        className="inline-flex min-h-11 items-center -my-2 gap-1 font-semibold text-white hover:text-emerald-300 shrink-0"
+                      >
+                        <span>Run your stack</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ─── Why Faroway ─────────────────────────────────────────────────── */}
-        <section className="py-20 lg:py-28 bg-[#FAF8F3]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <FadeInOnScroll>
-              <div className="text-center mb-16">
-                <h2 className="font-editorial text-3xl lg:text-5xl font-bold text-slate-900 mb-4">
-                  Why <span className="text-[#C03A31]">Faroway</span>?
+        {/* ─── Interactive Card CFO Workbench (Tab 1: Wallet X-Ray | Tab 2: Next Card) ─── */}
+        <section
+          id="wallet-xray"
+          className="scroll-mt-24 py-10 lg:py-14"
+          aria-label="Travel Credit Card CFO Workbench"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <CardCFOWorkbench />
+          </div>
+        </section>
+
+        {/* ─── 2027 Apply-Now vs. Wait Welcome Bonus Radar ─── */}
+        <section
+          id="bonus-radar"
+          className="scroll-mt-24 py-14 lg:py-20 border-t border-[#DCE5E3]/90"
+          aria-labelledby="bonus-radar-heading"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Apply Now vs. Wait · Historical Benchmark</span>
+                </div>
+                <h2
+                  id="bonus-radar-heading"
+                  className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#0B2228]"
+                >
+                  2027 Welcome Bonus Radar
                 </h2>
-                <p className="text-xl text-slate-600">
-                  Planning a trip shouldn&apos;t feel like a second job
+                <p className="mt-2 text-sm sm:text-base text-[#53676C]">
+                  Card blogs push every card every day. We compare current
+                  public ranges against 24-month highs—and tell you plainly when
+                  to wait for a spike.
                 </p>
               </div>
-            </FadeInOnScroll>
-
-            <div className="grid md:grid-cols-3 gap-5">
-              {whyReasons.map((reason, i) => (
-                <FadeInOnScroll
-                  key={reason.title}
-                  delay={i * 150}
-                  className="h-full"
-                >
-                  <div className="bg-white rounded-2xl p-8 transition-all h-full flex flex-col border border-slate-200 shadow-sm hover:shadow-md hover:border-primary-700/20">
-                    <div className="w-12 h-12 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center mb-4">
-                      <reason.Icon
-                        className="w-6 h-6 text-[#C03A31]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">
-                      {reason.title}
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed flex-1">
-                      {reason.desc}
-                    </p>
-                  </div>
-                </FadeInOnScroll>
-              ))}
+              <Link
+                href="/calculator"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#143D46] hover:text-primary-700"
+              >
+                <span>Open Full Points Calculator</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
+
+            <BonusRadarTable />
           </div>
         </section>
 
-        {/* ─── Download CTA — with stunning background ──────────────────────── */}
+        {/* ─── 100% Free Companion Stack (Passive Partner Recommendations) ─── */}
         <section
-          id="download"
-          className="relative py-24 lg:py-32 overflow-hidden"
+          id="partner-stack"
+          className="scroll-mt-24 py-12 lg:py-16"
+          aria-labelledby="partner-stack-heading"
         >
-          <Image
-            fallbackAlt="Illustrated travel route"
-            src={getImageUrl(IMAGE_PATHS.marketing.ctaBackground)}
-            alt="Silhouette of a traveler looking at a stunning colorful sunset over the ocean"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/85 to-surface-950/70" />
-          <div className="absolute inset-0 bg-gradient-to-t from-surface-950/60 to-transparent" />
-          <div className="absolute inset-0 bg-primary/10" />
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-left">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 text-sm font-medium text-white/90">
-                  <Download
-                    className="w-4 h-4 text-primary-200"
-                    aria-hidden="true"
-                  />
-                  {HAS_MOBILE_STORE_LINKS
-                    ? "Available on mobile"
-                    : "Live on Web · Mobile Preview"}
-                </div>
-                <h2 className="font-editorial text-3xl lg:text-5xl font-bold mb-6 text-white">
-                  {HAS_MOBILE_STORE_LINKS ? (
-                    <>
-                      Your itinerary,{" "}
-                      <span className="text-gradient-hero">in your pocket</span>
-                    </>
-                  ) : (
-                    <>
-                      Plan on the web,{" "}
-                      <span className="text-gradient-hero">
-                        travel with your itinerary
-                      </span>
-                    </>
-                  )}
-                </h2>
-                <p className="text-xl text-white/80 mb-4 leading-relaxed">
-                  {HAS_MOBILE_STORE_LINKS
-                    ? "No Wi-Fi at the station? Saved Faroway trips keep your day-by-day plan on your phone so you can revisit key details with limited connectivity."
-                    : "Start building your day-by-day itinerary right in your browser today, with partner links and saved trips ready when you travel."}
-                </p>
-                <p className="text-sm text-white/70 mb-8">
-                  Plan on the web, carry it on your phone. Signed-in trips sync
-                  when you&apos;re online.
-                </p>
-
-                <AppStoreButtons
-                  className="mb-8 justify-center lg:justify-start"
-                  variant="solid"
-                />
-
-                <div className="flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-3">
-                  {[
-                    "Free to start",
-                    "Day-by-day itineraries",
-                    "Partner booking links",
-                    "Mobile offline preview",
-                  ].map((feature) => (
-                    <div
-                      key={feature}
-                      className="flex items-center gap-2 text-white/85 text-sm"
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div
+              data-surface="dark"
+              className="relative overflow-hidden rounded-3xl bg-[#0B2228] p-7 sm:p-10 lg:p-12 text-white shadow-xl"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(232,122,93,0.14),transparent_50%)]"
+              />
+              <div className="relative">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-6">
+                  <div className="max-w-2xl">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>100% Free Tools · Companion Stack</span>
+                    </span>
+                    <h2
+                      id="partner-stack-heading"
+                      className="font-editorial mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white"
                     >
-                      <Check
-                        className="w-4 h-4 text-accent-300 flex-shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{feature}</span>
+                      Put credit tracking &amp; award searches on autopilot.
+                    </h2>
+                    <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#EFF5F3]/80">
+                      Faroway&apos;s calculators and Wallet X-Ray stay
+                      completely free—no subscriptions or paywalls. For
+                      automated Amex/Chase offer activation, live award-seat
+                      alerts, and zero-markup foreign spend, these are the four
+                      specialist tools we use alongside our math.
+                    </p>
+                  </div>
+                  <Link
+                    href="/disclosure"
+                    className="inline-flex min-h-11 items-center -my-2 gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-4 shrink-0"
+                  >
+                    <span>Partner link disclosure</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {companionTools.map((tool) => (
+                    <div
+                      key={tool.id}
+                      className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/[0.06] p-5 transition-colors hover:border-emerald-300/40 hover:bg-white/[0.09]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-editorial text-xl font-bold text-white">
+                            {tool.name}
+                          </h3>
+                          {tool.isAffiliate && (
+                            <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                              Partner
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-[#EFF5F3]/85">
+                          {tool.tagline}
+                        </p>
+                        <p className="mt-3 text-[11px] font-medium text-emerald-200/90">
+                          Best for: {tool.bestFor}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 pt-4 border-t border-white/10">
+                        {tool.url ? (
+                          <a
+                            href={tool.url}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 px-4 py-2 text-xs font-bold text-[#0B2228] transition-colors"
+                          >
+                            <span>Try {tool.name}</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ) : (
+                          <Link
+                            href="/calculator"
+                            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white transition-colors"
+                          >
+                            <span>Compare in Calculator</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
 
-              {/* Phone mockup */}
-              <div className="hidden lg:flex justify-center">
-                <div className="relative w-full max-w-sm">
-                  <div className="absolute -inset-6 bg-gradient-to-br from-primary/20 to-amber-500/15 rounded-3xl blur-3xl" />
-                  <div className="relative bg-white/10 backdrop-blur-xl border border-white/15 rounded-3xl p-8 shadow-2xl shadow-primary/10">
-                    <div className="bg-[#143D46]/90 backdrop-blur-sm rounded-2xl p-6 border border-white/[0.12]">
-                      <div className="flex items-center gap-3 mb-4 pb-4 border-b border-white/[0.12]">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/30 to-amber-500/30 border border-white/10 flex items-center justify-center">
-                          <MapPin
-                            className="w-6 h-6 text-primary-300"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-white">Tokyo</p>
-                          <p className="text-sm text-white/75">
-                            7-day adventure
-                          </p>
-                        </div>
-                      </div>
-                      <div className="space-y-3">
-                        {[
-                          "Day 1: Arrival & Shibuya",
-                          "Day 2: Traditional Tokyo",
-                          "Day 3: Mount Fuji Day Trip",
-                        ].map((day, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-3 p-3 bg-white/[0.04] border border-white/[0.04] rounded-lg"
-                          >
-                            <div className="w-8 h-8 rounded-lg bg-primary-700 text-white flex items-center justify-center text-sm font-bold">
-                              {i + 1}
-                            </div>
-                            <span className="text-sm text-white/80">{day}</span>
-                          </div>
-                        ))}
+        {/* ─── Points & Cards Playbooks (Asymmetric Editorial Grid) ─── */}
+        <section
+          className="py-14 lg:py-20 border-t border-[#DCE5E3]/90"
+          aria-labelledby="points-playbooks-heading"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Independent Research · 139 Card &amp; Loyalty Guides
+                  </span>
+                </div>
+                <h2
+                  id="points-playbooks-heading"
+                  className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#0B2228]"
+                >
+                  Points &amp; Credit Card Playbooks
+                </h2>
+              </div>
+              <Link
+                href="/blog/category/money"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#143D46] hover:text-primary-700"
+              >
+                <span>All card &amp; loyalty guides</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-12">
+              {/* Featured Lead Card */}
+              <Link
+                href={`/blog/${FEATURED_CARD_PLAYBOOK.slug}`}
+                data-surface="dark"
+                className="group lg:col-span-5 flex flex-col justify-between rounded-3xl bg-[#0B2228] p-7 text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                <div>
+                  <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    {FEATURED_CARD_PLAYBOOK.tag}
+                  </span>
+                  <h3 className="font-editorial mt-5 text-2xl sm:text-3xl font-bold leading-tight text-white group-hover:text-emerald-200 transition-colors">
+                    {FEATURED_CARD_PLAYBOOK.title}
+                  </h3>
+                  <p className="mt-4 text-sm leading-relaxed text-[#EFF5F3]/80">
+                    {FEATURED_CARD_PLAYBOOK.excerpt}
+                  </p>
+                </div>
+                <div className="mt-8 flex items-center justify-between border-t border-white/15 pt-4 text-xs font-semibold">
+                  <span className="text-emerald-300">
+                    {FEATURED_CARD_PLAYBOOK.metric}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-white">
+                    Read comparison
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+
+              {/* Structured Hairline Editorial List */}
+              <div className="lg:col-span-7 divide-y divide-[#DCE5E3] rounded-3xl border border-[#C9D6D4] bg-white px-5 sm:px-7">
+                {POINTS_PLAYBOOKS.map((guide, index) => (
+                  <Link
+                    key={guide.slug}
+                    href={`/blog/${guide.slug}`}
+                    className="group flex items-center justify-between gap-4 py-4 sm:py-5 transition-colors"
+                  >
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="text-xs font-bold tabular-nums text-[#53676C]">
+                        0{index + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="inline-block text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+                          {guide.tag}
+                        </span>
+                        <h3 className="font-editorial mt-0.5 text-base sm:text-lg font-bold text-[#0B2228] group-hover:text-primary-700 transition-colors">
+                          {guide.title}
+                        </h3>
                       </div>
                     </div>
-                  </div>
-                </div>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[#53676C] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-700"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         </section>
+
+        {/* ─── Owned Audience Newsletter + Editorial Independence ─── */}
+        <section
+          id="newsletter-signup"
+          className="scroll-mt-24 py-12 lg:py-16 bg-[#EFF5F3]/50 border-t border-[#DCE5E3]"
+        >
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <NewsletterCTA source="landing" className="my-0" />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#C9D6D4] bg-white px-6 py-4 text-xs text-[#53676C]">
+              <div className="flex items-start sm:items-center gap-3">
+                <ShieldCheck
+                  className="h-5 w-5 shrink-0 text-[#143D46]"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed">
+                  <strong className="text-[#0B2228]">
+                    Editorial Independence:
+                  </strong>{" "}
+                  Faroway may earn a commission when you apply through verified
+                  partner links. Partner status never influences Keep-vs-Cancel
+                  verdicts, calculator rankings, or Wait recommendations.
+                </p>
+              </div>
+              <Link
+                href="/disclosure"
+                className="inline-flex min-h-11 items-center -my-2 shrink-0 font-semibold text-[#143D46] hover:text-primary-700 underline"
+              >
+                Read Disclosure
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
-      {/* ─── Footer ──────────────────────────────────────────────────────── */}
       <Footer />
     </div>
   );

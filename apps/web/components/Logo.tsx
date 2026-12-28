@@ -77,7 +77,7 @@ export function Logo({
       <Link
         href={href}
         aria-label={href === "/" ? "Faroway home" : "Faroway"}
-        className={`inline-flex items-center gap-2.5 group hover:opacity-90 transition-opacity ${className}`}
+        className={`inline-flex min-h-11 items-center gap-2.5 group hover:opacity-90 transition-opacity ${className}`}
       >
         {content}
       </Link>
