@@ -1,6 +1,7 @@
 import { ViatorContentPolicy } from "@/components/trips/ViatorContentPolicy";
 import { SkipToContent } from "@/components/SkipToContent";
 import { isViatorContentEnabled } from "@/lib/affiliates/viator-policy";
+import { buildSitewideJsonLd } from "@/lib/seo/sitewide-jsonld";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
@@ -130,53 +131,8 @@ export const viewport: Viewport = {
 };
 
 // JSON-LD Structured Data
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Faroway",
-  url: baseUrl,
-  logo: `${baseUrl}/icon.png`,
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "customer service",
-    email: "support@faroway.ai",
-  },
-};
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Faroway",
-  url: baseUrl,
-  description:
-    "AI-powered travel planning platform for personalized day-by-day itineraries",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${baseUrl}/create?destination={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
-
-const softwareApplicationSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Faroway",
-  url: `${baseUrl}/create`,
-  applicationCategory: "TravelApplication",
-  operatingSystem: [
-    "Web",
-    ...(process.env.NEXT_PUBLIC_APP_STORE_URL ? ["iOS"] : []),
-    ...(process.env.NEXT_PUBLIC_PLAY_STORE_URL ? ["Android"] : []),
-  ].join(", "),
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-};
+const [organizationSchema, websiteSchema, softwareApplicationSchema] =
+  buildSitewideJsonLd(baseUrl);
 
 export default function RootLayout({
   children,
