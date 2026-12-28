@@ -601,26 +601,40 @@ export interface PointsToolOffer {
 }
 
 /**
+ * Master opt-in switch for credit card & companion tool affiliate links.
+ * Defaults to false so zero promotional links render until explicitly enabled.
+ */
+export function isCardPromotionsEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_CARD_PROMOTIONS_ENABLED === "true";
+}
+
+/**
  * Client-safe points companion tools (reads only validated NEXT_PUBLIC_* env vars
  * so SSR and client hydration always produce identical HTML).
  */
 export function getPointsToolOffers(): PointsToolOffer[] {
-  const seatsUrl = parseAllowedOfferUrl(
-    process.env.NEXT_PUBLIC_AFFILIATE_SEATS_AERO_URL,
-    ["seats.aero"],
-  );
-  const cardPointersUrl = parseAllowedOfferUrl(
-    process.env.NEXT_PUBLIC_AFFILIATE_CARDPOINTERS_URL,
-    ["cardpointers.com"],
-  );
-  const pointMeUrl = parseAllowedOfferUrl(
-    process.env.NEXT_PUBLIC_AFFILIATE_POINTME_URL,
-    ["point.me"],
-  );
-  const wiseUrl = parseAllowedOfferUrl(
-    process.env.NEXT_PUBLIC_AFFILIATE_WISE_URL,
-    ["wise.com", "wise.prf.hn"],
-  );
+  const promotionsEnabled = isCardPromotionsEnabled();
+  const seatsUrl = promotionsEnabled
+    ? parseAllowedOfferUrl(process.env.NEXT_PUBLIC_AFFILIATE_SEATS_AERO_URL, [
+        "seats.aero",
+      ])
+    : null;
+  const cardPointersUrl = promotionsEnabled
+    ? parseAllowedOfferUrl(process.env.NEXT_PUBLIC_AFFILIATE_CARDPOINTERS_URL, [
+        "cardpointers.com",
+      ])
+    : null;
+  const pointMeUrl = promotionsEnabled
+    ? parseAllowedOfferUrl(process.env.NEXT_PUBLIC_AFFILIATE_POINTME_URL, [
+        "point.me",
+      ])
+    : null;
+  const wiseUrl = promotionsEnabled
+    ? parseAllowedOfferUrl(process.env.NEXT_PUBLIC_AFFILIATE_WISE_URL, [
+        "wise.com",
+        "wise.prf.hn",
+      ])
+    : null;
 
   return [
     {

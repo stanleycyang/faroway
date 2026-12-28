@@ -38,7 +38,9 @@ const ALLOWED_TRAVELPAYOUTS_DRIVE_HOSTS = new Set([
 export function getTravelpayoutsDriveScriptUrl(
   env: Record<string, string | undefined> = process.env,
 ): string | null {
-  if (env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED === "false") {
+  // Opt-in only: keep third-party affiliate script injection disabled by default
+  // until explicitly enabled after legal/entity & consent review.
+  if (env.NEXT_PUBLIC_TRAVELPAYOUTS_DRIVE_ENABLED !== "true") {
     return null;
   }
   const raw =

@@ -18,6 +18,7 @@ import {
   calculateCardMatches,
   getIssuerDisclaimer,
   getPointsToolOffers,
+  isCardPromotionsEnabled,
   MAX_MONTHLY_CATEGORY_SPEND,
   parseCardOfferUrl,
   sanitizeSpend,
@@ -605,9 +606,10 @@ export function HotelPointsCalculator({
             const ratesAndFeesUrl = match.card.ratesAndFeesEnvVar
               ? getConfiguredCardOfferUrl(match.card.ratesAndFeesEnvVar)
               : null;
-            // Amex publisher rules require an official Rates & Fees link alongside any active offer CTA.
+            // Master promotions gate + Amex Rates & Fees fail-closed check
             const offerUrl =
-              match.card.issuer === "American Express" && !ratesAndFeesUrl
+              !isCardPromotionsEnabled() ||
+              (match.card.issuer === "American Express" && !ratesAndFeesUrl)
                 ? null
                 : rawOfferUrl;
             const issuerDisclaimer = getIssuerDisclaimer(match.card.issuer);

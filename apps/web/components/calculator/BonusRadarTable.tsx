@@ -18,6 +18,7 @@ import {
 } from "@/lib/monetization/wallet-xray";
 import {
   AMEX_REQUIRED_DISCLAIMER,
+  isCardPromotionsEnabled,
   parseCardOfferUrl,
 } from "@/lib/monetization/card-catalog";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -60,17 +61,17 @@ function statusBadge(status: BonusRadarStatus): {
   switch (status) {
     case "apply_now":
       return {
-        label: "Apply Now · Elevated",
+        label: "Above Historical Avg",
         classes: "bg-emerald-50 text-emerald-900 border-emerald-200",
       };
     case "solid":
       return {
-        label: "Solid Offer",
+        label: "Standard Range",
         classes: "bg-[#EFF5F3] text-[#143D46] border-[#C9D6D4]",
       };
     case "wait":
       return {
-        label: "Wait · Below High",
+        label: "Below Historical High",
         classes: "bg-amber-50 text-amber-900 border-amber-200",
       };
   }
@@ -210,9 +211,10 @@ export function BonusRadarTable() {
     const ratesAndFeesUrl = row.ratesAndFeesEnvVar
       ? parseCardOfferUrl(PUBLIC_CARD_OFFER_URLS[row.ratesAndFeesEnvVar])
       : null;
-    // Amex publisher rules require an official Rates & Fees link alongside any active offer CTA.
+    // Master promotions gate + Amex Rates & Fees fail-closed check
     const offerUrl =
-      row.issuer === "American Express" && !ratesAndFeesUrl
+      !isCardPromotionsEnabled() ||
+      (row.issuer === "American Express" && !ratesAndFeesUrl)
         ? null
         : rawOfferUrl;
     const isExpanded = alertCardName === row.name;

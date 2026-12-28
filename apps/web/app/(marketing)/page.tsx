@@ -214,7 +214,7 @@ export default function LandingPage() {
                             -$185/yr
                           </span>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-rose-200">
-                            Cancel / Downgrade
+                            Review at Renewal
                           </p>
                         </div>
                       </div>
@@ -308,7 +308,7 @@ export default function LandingPage() {
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
                   <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Apply Now vs. Wait · Historical Benchmark</span>
+                  <span>Historical Range · Educational Benchmark</span>
                 </div>
                 <h2
                   id="bonus-radar-heading"
@@ -547,11 +547,13 @@ export default function LandingPage() {
                 />
                 <p className="leading-relaxed">
                   <strong className="text-[#0B2228]">
-                    Editorial Independence:
+                    Editorial Independence &amp; Educational Use:
                   </strong>{" "}
-                  Faroway may earn a commission when you apply through verified
-                  partner links. Partner status never influences Keep-vs-Cancel
-                  verdicts, calculator rankings, or Wait recommendations.
+                  All calculator outputs and estimates on Faroway are for
+                  informational and educational purposes only—not financial,
+                  legal, or tax advice. Card promotions are paused by default;
+                  when partner links are active, partner status never influences
+                  calculator math or historical benchmarks.
                 </p>
               </div>
               <Link
