@@ -7,7 +7,6 @@
 
 import {
   TRAVEL_CARDS_2027,
-  parseSafePublicHttpsUrl,
   sanitizeSpend,
   type TravelCardOffer,
 } from "./card-catalog";
@@ -681,7 +680,3 @@ export const BONUS_RADAR_2027: readonly BonusRadarEntry[] = [
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_AMEX_GOLD",
   },
 ];
-
-export function getProCheckoutUrl(): string | null {
-  return parseSafePublicHttpsUrl(process.env.NEXT_PUBLIC_PRO_CHECKOUT_URL);
-}

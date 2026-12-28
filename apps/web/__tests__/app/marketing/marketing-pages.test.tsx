@@ -54,10 +54,13 @@ describe("Marketing & Legal Pages", () => {
     expect(html).toContain("Stop overpaying annual fees.");
     expect(html).toContain("Wallet X-Ray");
     expect(html).toContain("2027 Welcome Bonus Radar");
+    expect(html).toContain("CardPointers");
+    expect(html).toContain("Seats.aero");
     expect(html).toContain('href="/disclosure"');
     expect(html).toContain(
       'href="/blog/hilton-honors-credit-card-benefits-comparison"',
     );
+    expect(html).not.toContain("Founding Member Annual Plan");
     expect(html).not.toContain("China, Taiwan &amp; Undercovered East Asia");
     expect(html).not.toContain("Choose your trip, then sign in");
     expect(html).not.toContain("Sign in to generate");

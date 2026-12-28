@@ -5,11 +5,8 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  Bell,
   BookOpen,
-  CalendarClock,
   CheckCircle2,
-  CreditCard,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -21,7 +18,7 @@ import { CardCFOWorkbench } from "@/components/calculator/CardCFOWorkbench";
 import { BonusRadarTable } from "@/components/calculator/BonusRadarTable";
 import { NewsletterCTA } from "@/components/blog/NewsletterCTA";
 import { TravelpayoutsDriveScript } from "@/components/affiliates/TravelpayoutsDriveScript";
-import { getProCheckoutUrl } from "@/lib/monetization/wallet-xray";
+import { getPointsToolOffers } from "@/lib/monetization/card-catalog";
 import {
   HOMEPAGE_H1_EMPHASIS,
   HOMEPAGE_H1_LEAD,
@@ -83,26 +80,8 @@ const POINTS_PLAYBOOKS = [
   },
 ];
 
-const PRO_CAPABILITIES = [
-  {
-    icon: CalendarClock,
-    title: "Monthly & Quarterly Credit Reminders",
-    desc: "Automatic reminders before use-it-or-lose-it Uber, Resy, Hilton, Saks, and airline credits expire.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "30-Day Renewal Audits & Retention Scripts",
-    desc: "Know whether to keep, ask for a retention bonus, or downgrade before a $325–$695 fee hits your statement.",
-  },
-  {
-    icon: Bell,
-    title: "All-Time-High Bonus & 30% Transfer Alerts",
-    desc: "Get notified the day a watched card spikes above its baseline bonus or a transfer partner launches a 20–40% bonus.",
-  },
-];
-
 export default function LandingPage() {
-  const proCheckoutUrl = getProCheckoutUrl();
+  const companionTools = getPointsToolOffers();
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] antialiased text-[#0B2228] overflow-x-clip">
@@ -353,11 +332,11 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ─── Faroway Pro: Founding Member Autopilot Card CFO ─── */}
+        {/* ─── 100% Free Companion Stack (Passive Partner Recommendations) ─── */}
         <section
-          id="faroway-pro"
+          id="partner-stack"
           className="scroll-mt-24 py-12 lg:py-16"
-          aria-labelledby="faroway-pro-heading"
+          aria-labelledby="partner-stack-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="relative overflow-hidden rounded-3xl bg-[#0B2228] p-7 sm:p-10 lg:p-12 text-white shadow-xl">
@@ -365,93 +344,90 @@ export default function LandingPage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(232,122,93,0.14),transparent_50%)]"
               />
-              <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-7">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
-                    <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Faroway Pro · Founding Member Rate</span>
-                  </span>
-                  <h2
-                    id="faroway-pro-heading"
-                    className="font-editorial mt-4 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white"
-                  >
-                    Put your credits, renewals &amp; bonus alerts on autopilot.
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-[#EFF5F3]/80">
-                    Catching just one forgotten $50 quarterly credit or
-                    downgrading one negative-ROI card pays for Faroway Pro 4×
-                    over in your first year.
-                  </p>
-
-                  <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                    {PRO_CAPABILITIES.map((cap) => {
-                      const CapIcon = cap.icon;
-                      return (
-                        <div
-                          key={cap.title}
-                          className="rounded-2xl border border-white/12 bg-white/[0.05] p-4"
-                        >
-                          <CapIcon
-                            className="h-4 w-4 text-emerald-300"
-                            aria-hidden="true"
-                          />
-                          <h3 className="mt-2.5 text-sm font-bold text-white">
-                            {cap.title}
-                          </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-[#EFF5F3]/75">
-                            {cap.desc}
-                          </p>
-                        </div>
-                      );
-                    })}
+              <div className="relative">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-6">
+                  <div className="max-w-2xl">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>100% Free Tools · Companion Stack</span>
+                    </span>
+                    <h2
+                      id="partner-stack-heading"
+                      className="font-editorial mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white"
+                    >
+                      Put credit tracking &amp; award searches on autopilot.
+                    </h2>
+                    <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#EFF5F3]/80">
+                      Faroway&apos;s calculators and Wallet X-Ray stay
+                      completely free—no subscriptions or paywalls. For
+                      automated Amex/Chase offer activation, live award-seat
+                      alerts, and zero-markup foreign spend, these are the four
+                      specialist tools we use alongside our math.
+                    </p>
                   </div>
+                  <Link
+                    href="/disclosure"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-4 shrink-0"
+                  >
+                    <span>Partner link disclosure</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
 
-                <div className="lg:col-span-5">
-                  <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 sm:p-7">
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
-                      Founding Member Annual Plan
-                    </p>
-                    <div className="mt-2 flex items-baseline gap-2 tabular-nums">
-                      <span className="font-editorial text-4xl sm:text-5xl font-bold text-white">
-                        $39
-                      </span>
-                      <span className="text-sm text-[#EFF5F3]/75">/ year</span>
-                      <span className="ml-auto rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFF5EE]">
-                        Locked for life
-                      </span>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#EFF5F3]/80">
-                      All Wallet X-Ray &amp; Free Nights calculators stay free
-                      forever. Pro adds saved card stacks, renewal countdowns,
-                      retention scripts, and instant spike alerts.
-                    </p>
+                <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {companionTools.map((tool) => (
+                    <div
+                      key={tool.id}
+                      className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/[0.06] p-5 transition-colors hover:border-emerald-300/40 hover:bg-white/[0.09]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-editorial text-xl font-bold text-white">
+                            {tool.name}
+                          </h3>
+                          {tool.isAffiliate && (
+                            <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                              Partner
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-[#EFF5F3]/85">
+                          {tool.tagline}
+                        </p>
+                        <p className="mt-3 text-[11px] font-medium text-emerald-200/90">
+                          Best for: {tool.bestFor}
+                        </p>
+                      </div>
 
-                    <div className="mt-5">
-                      {proCheckoutUrl ? (
-                        <a
-                          href={proCheckoutUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-400 hover:bg-emerald-300 px-5 py-3 text-sm font-bold text-[#0B2228] transition-colors"
-                        >
-                          <span>Lock In $39/yr Founding Member</span>
-                          <ArrowUpRight
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      ) : (
-                        <a
-                          href="#newsletter-signup"
-                          className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-400 hover:bg-emerald-300 px-5 py-3 text-sm font-bold text-[#0B2228] transition-colors"
-                        >
-                          <Bell className="h-4 w-4" aria-hidden="true" />
-                          <span>Join Free Alerts &amp; Pro Early Access</span>
-                        </a>
-                      )}
+                      <div className="mt-5 pt-4 border-t border-white/10">
+                        {tool.url ? (
+                          <a
+                            href={tool.url}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 px-4 py-2 text-xs font-bold text-[#0B2228] transition-colors"
+                          >
+                            <span>Try {tool.name}</span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        ) : (
+                          <Link
+                            href="/calculator"
+                            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white transition-colors"
+                          >
+                            <span>Compare in Calculator</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
