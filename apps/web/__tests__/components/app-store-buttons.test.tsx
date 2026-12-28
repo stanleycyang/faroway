@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe("AppStoreButtons", () => {
-  test("renders direct /create web planner CTA without mailto dead end or raw phone emoji when store links are unset", async () => {
+  test("renders direct /#wallet-xray Card CFO CTA without mailto dead end or raw phone emoji when store links are unset", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_STORE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_PLAY_STORE_URL", "");
     vi.resetModules();
@@ -25,9 +25,9 @@ describe("AppStoreButtons", () => {
     const { AppStoreButtons } = await import("@/components/AppStoreButtons");
     const html = renderToStaticMarkup(<AppStoreButtons variant="solid" />);
 
-    expect(html).toContain('href="/create"');
-    expect(html).toContain("Plan on Web — Free");
-    expect(html).toContain("Live on Web · Mobile Preview");
+    expect(html).toContain('href="/#wallet-xray"');
+    expect(html).toContain("Audit My Cards — Free");
+    expect(html).toContain("100% Free · Zero Bank Logins");
     expect(html).toContain("bg-primary-700");
     expect(html).not.toContain("mailto:");
     expect(html).not.toContain("📱");

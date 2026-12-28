@@ -16,7 +16,10 @@ import {
   type BonusRadarEntry,
   type BonusRadarStatus,
 } from "@/lib/monetization/wallet-xray";
-import { parseCardOfferUrl } from "@/lib/monetization/card-catalog";
+import {
+  AMEX_REQUIRED_DISCLAIMER,
+  parseCardOfferUrl,
+} from "@/lib/monetization/card-catalog";
 import { useHydrated } from "@/hooks/useHydrated";
 
 const PUBLIC_CARD_OFFER_URLS: Record<string, string | undefined> = {
@@ -40,6 +43,12 @@ const PUBLIC_CARD_OFFER_URLS: Record<string, string | undefined> = {
     process.env.NEXT_PUBLIC_CARD_OFFER_VENTURE_X,
   NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD:
     process.env.NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD,
+  NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS:
+    process.env.NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS,
+  NEXT_PUBLIC_CARD_RATES_AMEX_GOLD:
+    process.env.NEXT_PUBLIC_CARD_RATES_AMEX_GOLD,
+  NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM:
+    process.env.NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM,
 };
 
 const DRAWER_ID = "bonus-radar-alert-drawer";
@@ -195,7 +204,17 @@ export function BonusRadarTable() {
   };
 
   const renderActionControl = (row: BonusRadarEntry, fullWidth = false) => {
-    const offerUrl = parseCardOfferUrl(PUBLIC_CARD_OFFER_URLS[row.offerEnvVar]);
+    const rawOfferUrl = parseCardOfferUrl(
+      PUBLIC_CARD_OFFER_URLS[row.offerEnvVar],
+    );
+    const ratesAndFeesUrl = row.ratesAndFeesEnvVar
+      ? parseCardOfferUrl(PUBLIC_CARD_OFFER_URLS[row.ratesAndFeesEnvVar])
+      : null;
+    // Amex publisher rules require an official Rates & Fees link alongside any active offer CTA.
+    const offerUrl =
+      row.issuer === "American Express" && !ratesAndFeesUrl
+        ? null
+        : rawOfferUrl;
     const isExpanded = alertCardName === row.name;
     const widthClass = fullWidth ? "w-full justify-center" : "";
 
@@ -229,18 +248,33 @@ export function BonusRadarTable() {
 
     if (offerUrl) {
       return (
-        <a
-          href={offerUrl}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-700 hover:bg-primary-800 px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap ${widthClass}`}
+        <div
+          className={`flex flex-col gap-1 ${fullWidth ? "items-stretch" : "items-end"}`}
         >
-          <span>
-            Check Offer
-            <span className="sr-only"> for {row.name}</span>
-          </span>
-          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </a>
+          <a
+            href={offerUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-700 hover:bg-primary-800 px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap ${widthClass}`}
+          >
+            <span>
+              Check Offer
+              <span className="sr-only"> for {row.name}</span>
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+          {ratesAndFeesUrl ? (
+            <a
+              href={ratesAndFeesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-semibold text-[#143D46] underline hover:text-primary-700"
+            >
+              See Rates &amp; Fees
+              <span className="sr-only"> for {row.name}</span>
+            </a>
+          ) : null}
+        </div>
       );
     }
 
@@ -427,6 +461,21 @@ export function BonusRadarTable() {
           </tbody>
         </table>
       </div>
+
+      {/* Issuer Terms & Non-Endorsement Footnote */}
+      <p className="mt-3 text-[11px] leading-relaxed text-[#53676C]">
+        {AMEX_REQUIRED_DISCLAIMER} Bonus ranges and estimated values are
+        informational only—not financial, legal, or tax advice. Verify live
+        welcome offers, rates, and fees directly with each card issuer before
+        applying.{" "}
+        <Link
+          href="/disclosure"
+          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+        >
+          Advertiser Disclosure
+        </Link>
+        .
+      </p>
 
       {/* Inline Spike Alert Drawer (keyboard Escape, scroll-into-view, focus transfer) */}
       {alertCardName && (

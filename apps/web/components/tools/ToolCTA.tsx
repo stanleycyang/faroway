@@ -8,8 +8,8 @@ interface ToolCTAProps {
 }
 
 export function ToolCTA({
-  title = "Ready to Plan Your Trip?",
-  description = "Bring your places, dates, and travel style together in a thoughtful itinerary.",
+  title = "Cover Your Next Trip With Points",
+  description = "Model your monthly dining, grocery, and travel spend to see which 2027 travel cards deliver real Year-1 net value after annual fees.",
   destination,
 }: ToolCTAProps) {
   return (
@@ -22,15 +22,13 @@ export function ToolCTA({
           {description}
         </p>
         <Link
-          href={
-            destination
-              ? `/create?destination=${encodeURIComponent(destination)}`
-              : "/create"
-          }
-          className="inline-flex items-center gap-2 bg-[#FAF8F3] hover:bg-[#EFF5F3] text-[#143D46] px-8 py-4 rounded-full text-lg font-semibold shadow-xl hover:shadow-2xl motion-safe:hover:-translate-y-0.5 transition-all"
+          href="/calculator"
+          className="inline-flex min-h-11 items-center gap-2 bg-[#FAF8F3] hover:bg-[#EFF5F3] text-[#143D46] px-8 py-4 rounded-full text-lg font-semibold shadow-xl hover:shadow-2xl motion-safe:hover:-translate-y-0.5 transition-all"
         >
           <Sparkles className="w-5 h-5" aria-hidden="true" />
-          Start planning
+          {destination
+            ? `Model Points for ${destination}`
+            : "Open 2027 Points Calculator"}
         </Link>
       </div>
     </section>

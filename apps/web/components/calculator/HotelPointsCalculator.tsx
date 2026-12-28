@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   calculateCardMatches,
+  getIssuerDisclaimer,
   getPointsToolOffers,
   MAX_MONTHLY_CATEGORY_SPEND,
   parseCardOfferUrl,
@@ -87,6 +88,18 @@ function getConfiguredCardOfferUrl(envVar: string): string | null {
       process.env.NEXT_PUBLIC_CARD_OFFER_VENTURE_X,
     NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD:
       process.env.NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD,
+    NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS:
+      process.env.NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS,
+    NEXT_PUBLIC_CARD_RATES_HILTON_ASPIRE:
+      process.env.NEXT_PUBLIC_CARD_RATES_HILTON_ASPIRE,
+    NEXT_PUBLIC_CARD_RATES_HILTON_NO_FEE:
+      process.env.NEXT_PUBLIC_CARD_RATES_HILTON_NO_FEE,
+    NEXT_PUBLIC_CARD_RATES_AMEX_GOLD:
+      process.env.NEXT_PUBLIC_CARD_RATES_AMEX_GOLD,
+    NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM:
+      process.env.NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM,
+    NEXT_PUBLIC_CARD_RATES_DELTA_GOLD:
+      process.env.NEXT_PUBLIC_CARD_RATES_DELTA_GOLD,
   };
   return parseCardOfferUrl(map[envVar]);
 }
@@ -586,7 +599,18 @@ export function HotelPointsCalculator({
           )}
 
           {visibleMatches.map((match, idx) => {
-            const offerUrl = getConfiguredCardOfferUrl(match.card.offerEnvVar);
+            const rawOfferUrl = getConfiguredCardOfferUrl(
+              match.card.offerEnvVar,
+            );
+            const ratesAndFeesUrl = match.card.ratesAndFeesEnvVar
+              ? getConfiguredCardOfferUrl(match.card.ratesAndFeesEnvVar)
+              : null;
+            // Amex publisher rules require an official Rates & Fees link alongside any active offer CTA.
+            const offerUrl =
+              match.card.issuer === "American Express" && !ratesAndFeesUrl
+                ? null
+                : rawOfferUrl;
+            const issuerDisclaimer = getIssuerDisclaimer(match.card.issuer);
             const isTop = idx === 0;
             const isNegative = match.firstYearNetValueUsd < 0;
             const totalPositiveUsd =
@@ -799,6 +823,30 @@ export function HotelPointsCalculator({
                     </Link>
                   </div>
                 </div>
+
+                {(issuerDisclaimer || ratesAndFeesUrl) && (
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[#53676C]">
+                    {issuerDisclaimer ? <span>{issuerDisclaimer}</span> : null}
+                    {ratesAndFeesUrl ? (
+                      <>
+                        {issuerDisclaimer ? " " : null}
+                        <a
+                          href={ratesAndFeesUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                        >
+                          See Rates &amp; Fees
+                          <span className="sr-only">
+                            {" "}
+                            for {match.card.name}
+                          </span>
+                        </a>
+                        .
+                      </>
+                    ) : null}
+                  </p>
+                )}
               </div>
             );
           })}
@@ -958,9 +1006,11 @@ export function HotelPointsCalculator({
             <p>
               <strong>Estimates &amp; Disclosure:</strong> Valuations (0.6¢
               Hilton, 0.8¢ Marriott, 1.8¢ Hyatt/Amex, 1.9¢ Chase) and welcome
-              bonuses are conservative editorial estimates; verify live rates,
-              fees, and terms directly with each issuer. Faroway may earn a
-              commission from partner links at no cost to you.{" "}
+              bonuses are conservative editorial estimates for informational and
+              educational purposes only—not financial, legal, or tax advice.
+              Verify live rates, fees, and terms directly with each issuer.
+              Faroway may earn a commission from partner links at no cost to
+              you.{" "}
               <Link
                 href="/disclosure"
                 className="font-semibold text-[#143D46] underline hover:text-primary-700"

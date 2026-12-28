@@ -599,15 +599,28 @@ export default async function BlogPostPage({
               {isFinancialContent && (
                 <aside
                   role="note"
+                  aria-label="Advertiser and financial disclosure"
                   className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
                 >
-                  <strong>
-                    {isDatedFinancialContent
-                      ? `This article references ${referencedYear} terms. `
-                      : "Financial terms can change. "}
-                  </strong>
-                  Verify current fees, rates, rewards, and coverage directly
-                  with the card issuer before making a financial decision.
+                  <p>
+                    <strong>
+                      {isDatedFinancialContent
+                        ? `Advertiser & Editorial Disclosure — This article references ${referencedYear} terms. `
+                        : "Advertiser & Editorial Disclosure — Financial terms can change. "}
+                    </strong>
+                    Faroway is an independent publisher and may earn a
+                    commission from partner links at no extra cost to you.
+                    Content is for educational purposes only—not financial,
+                    legal, or tax advice. Verify live rates, fees, and welcome
+                    offers directly with the card issuer before applying.{" "}
+                    <Link
+                      href="/disclosure"
+                      className="font-semibold text-[#143D46] underline hover:text-primary-700"
+                    >
+                      Read our Disclosure
+                    </Link>
+                    .
+                  </p>
                 </aside>
               )}
               <ProseWrapper html={contentBeforeMid} />

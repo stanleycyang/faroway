@@ -46,22 +46,22 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "Faroway - AI-Powered Travel Planning",
+    default: "Faroway — Travel Credit Card CFO, Annual Fee Audit & Points Math",
     template: "%s | Faroway",
   },
   description:
-    "Plan trips with AI. Get personalized day-by-day itineraries with places to stay, eat, and explore.",
+    "Audit travel credit card annual fees, compare 2027 welcome bonuses, and calculate real free hotel nights — 100% free with zero bank logins.",
   keywords: [
-    "AI travel planner",
-    "trip planning app",
-    "travel itinerary generator",
-    "vacation planner",
-    "AI itinerary",
-    "personalized travel",
-    "trip itinerary",
-    "travel planning",
-    "holiday planner",
-    "destination guide",
+    "travel credit card calculator",
+    "annual fee audit",
+    "hotel points calculator",
+    "credit card welcome bonus tracker",
+    "Hilton Honors credit card",
+    "World of Hyatt points",
+    "Chase Sapphire points",
+    "Amex Platinum credits",
+    "travel rewards math",
+    "destination guides",
   ],
   authors: [{ name: "Faroway Team" }],
   creator: "Faroway",
@@ -76,22 +76,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: baseUrl,
     siteName: "Faroway",
-    title: "Faroway - AI-Powered Travel Planning",
+    title: "Faroway — Travel Credit Card CFO & Points Math",
     description:
-      "Create personalized travel itineraries with AI. Review hotels, activities, restaurants, and partner options.",
+      "Audit credit card annual fees, track 2027 welcome bonus spikes, and model real free hotel nights with zero bank logins.",
     images: [
       {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "Faroway - Plan a Trip with AI",
+        alt: "Faroway — Travel Credit Card CFO & Points Math",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Faroway - AI-Powered Travel Planning",
-    description: "Create personalized day-by-day travel itineraries with AI.",
+    title: "Faroway — Travel Credit Card CFO & Points Math",
+    description:
+      "Audit annual fees, track 2027 bonus spikes, and model free hotel nights with deterministic math.",
     images: ["/api/og"],
   },
   robots: {
@@ -149,28 +150,16 @@ const websiteSchema = {
   name: "Faroway",
   url: baseUrl,
   description:
-    "AI-powered travel planning platform for personalized day-by-day itineraries",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${baseUrl}/create?destination={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
+    "Independent travel credit card CFO, annual-fee auditor, and 2027 hotel points calculator",
 };
 
 const softwareApplicationSchema = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Faroway",
-  url: `${baseUrl}/create`,
-  applicationCategory: "TravelApplication",
-  operatingSystem: [
-    "Web",
-    ...(process.env.NEXT_PUBLIC_APP_STORE_URL ? ["iOS"] : []),
-    ...(process.env.NEXT_PUBLIC_PLAY_STORE_URL ? ["Android"] : []),
-  ].join(", "),
+  "@type": "WebApplication",
+  name: "Faroway Card CFO & Points Calculator",
+  url: `${baseUrl}/calculator`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Web",
   offers: {
     "@type": "Offer",
     price: "0",

@@ -141,11 +141,11 @@ export function QuizResults({
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Link
-                      href={`/create?destination=${encodeURIComponent(result.destination.name)}`}
-                      className="inline-flex items-center gap-2 bg-[#143D46] hover:bg-[#0E2C33] text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:-translate-y-0.5"
+                      href="/calculator"
+                      className="inline-flex min-h-11 items-center gap-2 bg-[#143D46] hover:bg-[#0E2C33] text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:-translate-y-0.5"
                     >
                       <Sparkles className="w-4 h-4" aria-hidden="true" />
-                      Plan My {result.destination.name} Trip
+                      Model Free Nights for {result.destination.name}
                     </Link>
 
                     {validStay?.url && (

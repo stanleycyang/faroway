@@ -524,11 +524,11 @@ export const CLUSTERS: ClusterDefinition[] = [
       },
     ],
     cta: {
-      title: "Plan Your Group Trip",
+      title: "Cover Group Hotel Costs With Points",
       description:
-        "Faroway makes group travel easy with shared itineraries, collaborative planning, and smart coordination tools.",
-      buttonText: "Start Planning Together",
-      buttonHref: "/create",
+        "Model how welcome bonuses and everyday dining or grocery spend translate into free hotel nights for your next group trip.",
+      buttonText: "Open 2027 Points Calculator",
+      buttonHref: "/calculator",
     },
     seo: {
       title: "Group Travel Guides — Plan Trips Together Effortlessly",
@@ -608,11 +608,11 @@ export const CLUSTERS: ClusterDefinition[] = [
       },
     ],
     cta: {
-      title: "Let AI Find Your Best Trip",
+      title: "Audit Your Travel Cards in 60 Seconds",
       description:
-        "Faroway uses AI to find optimal routes, timing, and deals — so you get insider-level planning without the research.",
-      buttonText: "Plan My Trip",
-      buttonHref: "/create",
+        "Check whether your annual fees pay for themselves and spot elevated 2027 welcome offers before applying.",
+      buttonText: "Run Free Wallet X-Ray",
+      buttonHref: "/#wallet-xray",
     },
     seo: {
       title: "Insider Travel Tips, Tricks & Deals — Expert Secrets",

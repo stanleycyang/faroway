@@ -22,6 +22,7 @@ import {
   type CardAuditVerdict,
 } from "@/lib/monetization/wallet-xray";
 import {
+  AMEX_REQUIRED_DISCLAIMER,
   MAX_MONTHLY_CATEGORY_SPEND,
   sanitizeSpend,
   type CardChain,
@@ -726,6 +727,21 @@ export function WalletXRayAuditor({
             </div>
           </div>
         </div>
+
+        {/* Legal & Editorial Footnote */}
+        <p className="mt-4 text-[11px] leading-relaxed text-[#53676C]">
+          Wallet X-Ray runs locally in your browser with zero bank logins or
+          card numbers. Annual-fee break-even figures are editorial estimates
+          for informational purposes only—not financial, legal, or tax advice.{" "}
+          {AMEX_REQUIRED_DISCLAIMER}{" "}
+          <Link
+            href="/disclosure"
+            className="font-semibold text-[#143D46] underline hover:text-primary-700"
+          >
+            Advertiser Disclosure
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

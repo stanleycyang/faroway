@@ -49,7 +49,6 @@ function keepValidLinks(links: AffiliateLinkResult[]): AffiliateLinkResult[] {
 export function BlogAffiliateSection({
   postSlug,
   destinationLabel,
-  plannerHref,
   isFinancialContent,
   stays,
   activities,
@@ -182,11 +181,11 @@ export function BlogAffiliateSection({
               </h2>
             </div>
             <Link
-              href={plannerHref}
+              href="/calculator"
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#143D46] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0E2C33]"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Plan this trip with Faroway
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Calculate Free Nights
             </Link>
           </div>
 

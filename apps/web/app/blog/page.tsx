@@ -28,14 +28,14 @@ export async function generateMetadata({
   const canonical = page > 1 ? `/blog?page=${page}` : "/blog";
   const pageLabel = page > 1 ? ` — Page ${page}` : "";
   return {
-    title: `Travel Blog — Tips, Guides & Inspiration${pageLabel}`,
+    title: `Travel Blog — Credit Card Math, Points & Destination Guides${pageLabel}`,
     description:
-      "Expert travel tips, destination guides, budget hacks, and AI-powered planning advice. Everything you need to plan your next adventure.",
+      "Independent travel credit card breakdowns, hotel points math, annual-fee audits, and destination guides.",
     alternates: { canonical },
     openGraph: {
-      title: `Faroway Travel Blog — Tips, Guides & Inspiration${pageLabel}`,
+      title: `Faroway Travel Blog — Credit Cards, Points & Guides${pageLabel}`,
       description:
-        "Expert travel tips, destination guides, and AI-powered planning advice.",
+        "Independent travel credit card breakdowns, hotel points math, and destination guides.",
       type: "website",
       url: canonical,
     },
@@ -75,7 +75,7 @@ export default async function BlogIndex({
     "@type": "CollectionPage",
     name: "Faroway Travel Blog",
     description:
-      "Expert travel tips, destination guides, budget hacks, and AI-powered planning advice.",
+      "Independent travel credit card breakdowns, hotel points math, annual-fee audits, and destination guides.",
     url: `${baseUrl}/blog`,
     isPartOf: { "@type": "WebSite", name: "Faroway", url: baseUrl },
   };
@@ -113,8 +113,8 @@ export default async function BlogIndex({
             Travel Blog
           </h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Expert tips, destination guides, and insights to help you travel
-            smarter with AI.
+            Independent travel credit card math, hotel points strategies, and
+            destination guides to help you travel better for less.
           </p>
         </div>
 

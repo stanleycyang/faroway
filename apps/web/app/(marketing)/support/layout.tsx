@@ -2,23 +2,23 @@ import type { Metadata } from "next";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
 
+const description =
+  "Get help with Faroway’s Wallet X-Ray, 2027 points calculators, Bonus Radar alerts, affiliate disclosures, bookings, and privacy requests.";
+
 export const metadata: Metadata = {
   title: "Support & FAQ — Faroway Help Center",
-  description:
-    "Get help with Faroway. Browse support topics, read FAQs about AI trip planning, offline access, bookings, privacy, and more. Contact our support team.",
+  description,
   alternates: { canonical: "/support" },
   openGraph: {
     title: "Support & FAQ — Faroway Help Center",
-    description:
-      "Get help with Faroway. Browse support topics, read FAQs about AI trip planning, offline access, bookings, and more.",
+    description,
     type: "website",
     url: `${baseUrl}/support`,
   },
   twitter: {
     card: "summary_large_image",
     title: "Support & FAQ — Faroway Help Center",
-    description:
-      "Get help with Faroway. Browse support topics, read FAQs about AI trip planning, offline access, bookings, and more.",
+    description,
   },
 };
 

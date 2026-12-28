@@ -24,14 +24,14 @@ export function AppStoreButtons({
   if (!HAS_MOBILE_STORE_LINKS) {
     return (
       <div className={`flex flex-wrap gap-3 ${className}`}>
-        <Link href="/create" className={buttonClass}>
+        <Link href="/#wallet-xray" className={buttonClass}>
           <Sparkles aria-hidden="true" className="w-5 h-5 flex-shrink-0" />
           <span className="text-left">
             <span className="block text-[10px] uppercase tracking-wider text-white/90">
-              Live on Web · Mobile Preview
+              100% Free · Zero Bank Logins
             </span>
             <span className="block text-base leading-tight">
-              Plan on Web — Free
+              Audit My Cards — Free
             </span>
           </span>
         </Link>

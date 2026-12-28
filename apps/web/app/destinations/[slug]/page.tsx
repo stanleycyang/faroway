@@ -429,11 +429,11 @@ export default async function DestinationGuidePage({
 
             <div className="text-center mt-10">
               <Link
-                href={`/create?destination=${encodeURIComponent(dest.name)}`}
-                className="inline-flex items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5"
+                href="/calculator"
+                className="inline-flex min-h-11 items-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5"
               >
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-                Create My {dest.name} Itinerary — Free
+                <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                Calculate Free Hotel Nights for {dest.name}
               </Link>
             </div>
           </div>
@@ -463,21 +463,21 @@ export default async function DestinationGuidePage({
         </section>
 
         {/* ─── Bottom CTA ───────────────────────────────────────────────── */}
-        <section className="bg-[#143D46] py-16">
+        <section data-surface="dark" className="bg-[#143D46] py-16">
           <div className="container mx-auto px-6 max-w-4xl text-center">
             <h2 className="font-editorial text-3xl md:text-4xl font-bold text-white mb-4">
-              Ready for {dest.name}?
+              Cover your {dest.name} stay with points
             </h2>
             <p className="text-lg text-[#EFF5F3]/90 mb-8 max-w-xl mx-auto">
-              Faroway creates a personalized {dest.name} itinerary tailored to
-              your style — ready in minutes and free to start.
+              Audit your current travel cards or calculate how many free hotel
+              nights your monthly spend unlocks for {dest.name}.
             </p>
             <Link
-              href={`/create?destination=${encodeURIComponent(dest.name)}`}
-              className="inline-flex items-center gap-2 bg-[#FAF8F3] text-[#143D46] hover:bg-[#EFF5F3] px-8 py-4 rounded-full text-lg font-semibold shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all"
+              href="/calculator"
+              className="inline-flex min-h-11 items-center gap-2 bg-[#FAF8F3] text-[#143D46] hover:bg-[#EFF5F3] px-8 py-4 rounded-full text-base sm:text-lg font-semibold shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all"
             >
-              <Sparkles className="w-5 h-5" aria-hidden="true" />
-              Plan My {dest.name} Trip
+              <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+              Calculate Free Nights for {dest.name}
             </Link>
           </div>
         </section>

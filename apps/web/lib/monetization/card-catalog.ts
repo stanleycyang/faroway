@@ -39,6 +39,17 @@ export interface TravelCardOffer {
   highlights: readonly string[];
   guideSlug: string;
   offerEnvVar: string;
+  ratesAndFeesEnvVar?: string;
+}
+
+export const AMEX_REQUIRED_DISCLAIMER =
+  "Terms apply to American Express benefits and offers. Enrollment may be required for select benefits.";
+
+export function getIssuerDisclaimer(
+  issuer: TravelCardOffer["issuer"],
+): string | null {
+  if (issuer === "American Express") return AMEX_REQUIRED_DISCLAIMER;
+  return null;
 }
 
 export function parseSafePublicHttpsUrl(raw?: string | null): string | null {
@@ -156,6 +167,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "hilton-honors-credit-card-benefits-comparison",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_HILTON_SURPASS",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_HILTON_SURPASS",
   },
   {
     id: "hilton-aspire",
@@ -180,6 +192,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "hilton-honors-credit-card-benefits-comparison",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_HILTON_ASPIRE",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_HILTON_ASPIRE",
   },
   {
     id: "hilton-no-fee",
@@ -203,6 +216,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "hilton-honors-credit-card-benefits-comparison",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_HILTON_NO_FEE",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_HILTON_NO_FEE",
   },
   {
     id: "world-of-hyatt",
@@ -297,6 +311,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "amex-gold-card-complete-guide-rewards-benefits",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_AMEX_GOLD",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_AMEX_GOLD",
   },
   {
     id: "amex-platinum",
@@ -320,6 +335,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "fine-hotels-resorts-amex-platinum-guide",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_AMEX_PLATINUM",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_AMEX_PLATINUM",
   },
   {
     id: "venture-x",
@@ -368,6 +384,7 @@ export const TRAVEL_CARDS_2027: readonly TravelCardOffer[] = [
     ],
     guideSlug: "delta-skymiles-credit-card-best-choice",
     offerEnvVar: "NEXT_PUBLIC_CARD_OFFER_DELTA_GOLD",
+    ratesAndFeesEnvVar: "NEXT_PUBLIC_CARD_RATES_DELTA_GOLD",
   },
 ];
 
