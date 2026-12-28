@@ -15,8 +15,8 @@ export function Footer() {
               <Logo size="md" variant="light" asLink={true} />
             </div>
             <p className="text-[#EFF5F3]/80 text-sm mb-4 leading-relaxed">
-              Independent 2027 travel points calculators, hotel loyalty math,
-              and first-timer Asia field guides.
+              Independent travel credit card CFO — annual fee audits, statement
+              credit tracking, live 2027 bonus radar, and free hotel night math.
             </p>
             <AppStoreButtons />
           </div>
@@ -29,6 +29,15 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-[#EFF5F3]/80">
               <li>
                 <Link
+                  href="/#wallet-xray"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  Wallet X-Ray Fee Auditor
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/calculator"
                   prefetch={false}
                   className="hover:text-white transition-colors"
@@ -38,29 +47,20 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/#bonus-radar"
+                  prefetch={false}
+                  className="hover:text-white transition-colors"
+                >
+                  2027 Apply-or-Wait Radar
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/blog/category/money"
                   prefetch={false}
                   className="hover:text-white transition-colors"
                 >
-                  Points &amp; Credit Cards
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/blog/category/guides"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  China &amp; Asia Guides
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/destinations"
-                  prefetch={false}
-                  className="hover:text-white transition-colors"
-                >
-                  Destinations
+                  Points &amp; Credit Card Guides
                 </Link>
               </li>
               <li>

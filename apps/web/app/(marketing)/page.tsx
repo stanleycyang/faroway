@@ -2,24 +2,26 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
+  Bell,
   BookOpen,
-  Calculator,
-  Compass,
+  CalendarClock,
+  CheckCircle2,
   CreditCard,
-  Globe,
-  MapPin,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
-  TrainFront,
-  Wifi,
+  TrendingUp,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { HotelPointsCalculator } from "@/components/calculator/HotelPointsCalculator";
+import { CardCFOWorkbench } from "@/components/calculator/CardCFOWorkbench";
+import { BonusRadarTable } from "@/components/calculator/BonusRadarTable";
 import { NewsletterCTA } from "@/components/blog/NewsletterCTA";
 import { TravelpayoutsDriveScript } from "@/components/affiliates/TravelpayoutsDriveScript";
+import { getProCheckoutUrl } from "@/lib/monetization/wallet-xray";
 import {
   HOMEPAGE_H1_EMPHASIS,
   HOMEPAGE_H1_LEAD,
@@ -38,126 +40,76 @@ const VALUATION_BENCHMARKS = [
   { program: "Hilton", value: "0.6¢" },
 ];
 
-const FEATURED_POINTS_LEAD = {
+const FEATURED_CARD_PLAYBOOK = {
   slug: "hilton-honors-credit-card-benefits-comparison",
-  category: "2027 Flagship Comparison",
-  title: "Hilton Honors Credit Cards: No-Fee vs. Surpass vs. Aspire Math",
-  summary:
-    "Side-by-side 2027 breakeven math on quarterly Hilton credits, automatic Gold vs. Diamond breakfast perks, and uncapped Free Night Rewards.",
-  stats: [
-    { label: "Cards Compared", value: "3 Tiers" },
-    { label: "Top Free Night", value: "Uncapped" },
-    { label: "Fee Range", value: "$0 – $550" },
-  ],
+  tag: "2027 Deep Dive · Hotel Cards",
+  title:
+    "Hilton Honors Credit Cards: No-Fee vs. Surpass vs. Aspire — Exact Breakeven Math",
+  excerpt:
+    "Side-by-side Year-1 and Year-2 valuation math showing exactly when the $150 Surpass and $550 Aspire beat a $0 card—and when to downgrade.",
+  metric: "3–6 Free Nights / Yr",
 };
 
-const POINTS_DISPATCHES = [
+const POINTS_PLAYBOOKS = [
   {
     slug: "hotel-loyalty-programs-ranked",
-    category: "Hotel Loyalty",
-    title: "Hotel Loyalty Programs Ranked: Honest 2027 Math",
-    summary:
-      "Hyatt vs. Hilton vs. Marriott—cents-per-point valuations and elite perks that actually clear the bar.",
+    title: "Hotel Loyalty Programs Ranked: Hilton vs. Hyatt vs. Marriott",
+    tag: "Loyalty Math",
   },
   {
     slug: "how-to-get-free-hotel-rooms",
-    category: "Free Nights",
     title: "How to Get Free Hotel Stays: 10 Legitimate Strategies",
-    summary:
-      "Anniversary certificates, 5th-night-free awards, and transfer sweet spots that cut lodging to $0.",
+    tag: "Free Nights",
   },
   {
-    slug: "amex-platinum-digital-entertainment-credit-guide",
-    category: "Amex Platinum",
-    title: "Amex Platinum Credits & Fine Hotels + Resorts Playbook",
-    summary:
-      "Offsetting a $695 annual fee without forcing unnatural spending—every statement credit audited.",
+    slug: "fine-hotels-resorts-amex-platinum-guide",
+    title: "Amex Platinum Fine Hotels + Resorts & Credits Audit",
+    tag: "Amex",
   },
   {
     slug: "marriott-bonvoy-credit-card-free-night-guide",
-    category: "Marriott Bonvoy",
-    title: "Marriott Bonvoy Free Night Awards & Top-Off Guide",
-    summary:
-      "Turning 35k, 50k, and 85k anniversary certificates into high-value stays across Asia and Europe.",
+    title: "Marriott Bonvoy Free Night Awards & 35k–85k Sweet Spots",
+    tag: "Marriott",
+  },
+  {
+    slug: "chase-travel-portal-vs-transfer-partners",
+    title: "Chase Ultimate Rewards: Portal vs. Hyatt & Airline Transfers",
+    tag: "Chase",
   },
   {
     slug: "delta-skymiles-credit-card-best-choice",
-    category: "Airlines",
-    title: "Delta SkyMiles Credit Cards: Which Tier Pays Off?",
-    summary:
-      "TakeOff 15 award discounts, free checked bags, and Companion Certificate math compared honestly.",
+    title: "Delta SkyMiles Credit Cards: Which Tier Actually Pays Off?",
+    tag: "Airlines",
   },
 ];
 
-const FEATURED_ASIA_CITIES = [
+const PRO_CAPABILITIES = [
   {
-    slug: "shenzhen-itinerary-3-days-first-time-visitors",
-    secondarySlug: "where-to-stay-in-shenzhen-first-time-visitors",
-    region: "China · Guangdong",
-    city: "Shenzhen",
-    title: "3 Days in Shenzhen + Futian vs. Nanshan vs. Shekou Stay Guide",
-    summary:
-      "Tech skylines, coastal promenades, border rail from Hong Kong, and exact metro-adjacent neighborhoods for first-timers.",
-    tag: "Most Read",
+    icon: CalendarClock,
+    title: "Monthly & Quarterly Credit Reminders",
+    desc: "Automatic reminders before use-it-or-lose-it Uber, Resy, Hilton, Saks, and airline credits expire.",
   },
   {
-    slug: "qingdao-food-guide-first-time-visitors",
-    secondarySlug: "qingdao-itinerary-3-days-first-time-visitors",
-    region: "China · Shandong",
-    city: "Qingdao",
-    title: "Qingdao Food & Coastal Playbook: Markets, Seafood & What to Skip",
-    summary:
-      "German-era hills, fresh shellfish markets, Tsingtao taprooms, and how to order without reading Mandarin.",
-    tag: "Food & Coast",
-  },
-];
-
-const ASIA_REGIONAL_INDEX = [
-  {
-    slug: "xiamen-food-guide-first-time-visitors",
-    region: "China · Fujian",
-    title: "Xiamen Food Guide: Satay Noodles, Night Markets & Gulangyu",
-    tag: "Food Guide",
+    icon: ShieldCheck,
+    title: "30-Day Renewal Audits & Retention Scripts",
+    desc: "Know whether to keep, ask for a retention bonus, or downgrade before a $325–$695 fee hits your statement.",
   },
   {
-    slug: "where-to-stay-in-kunming-first-time-visitors",
-    region: "China · Yunnan",
-    title: "Where to Stay in Kunming: Green Lake, Old Town & Trade-Offs",
-    tag: "Where to Stay",
-  },
-  {
-    slug: "where-to-stay-in-hangzhou-first-time-visitors",
-    region: "China · Zhejiang",
-    title: "Where to Stay in Hangzhou: West Lake vs. Hubin vs. Longjing",
-    tag: "Where to Stay",
-  },
-  {
-    slug: "sanya-food-guide-first-time-visitors",
-    region: "China · Hainan",
-    title: "Sanya First-Timer Food Guide: Tropical Seafood & Beachfront Eats",
-    tag: "Food Guide",
-  },
-  {
-    slug: "taiwan-east-coast-road-trip-itinerary-first-time",
-    region: "Taiwan · East Coast",
-    title: "Taiwan East Coast & Taitung: Scenic Coastal Route",
-    tag: "Road Trip",
-  },
-  {
-    slug: "izu-peninsula-travel-guide-first-time-visitors",
-    region: "Japan · Shizuoka",
-    title: "Izu Peninsula Guide: Onsen, Coastlines & Rail Access",
-    tag: "Off-Path Japan",
+    icon: Bell,
+    title: "All-Time-High Bonus & 30% Transfer Alerts",
+    desc: "Get notified the day a watched card spikes above its baseline bonus or a transfer partner launches a 20–40% bonus.",
   },
 ];
 
 export default function LandingPage() {
+  const proCheckoutUrl = getProCheckoutUrl();
+
   return (
     <div className="min-h-screen bg-[#FAF8F3] antialiased text-[#0B2228] overflow-x-clip">
       <TravelpayoutsDriveScript />
       <Header />
       <main id="main-content" tabIndex={-1}>
-        {/* ─── Architectural Split Hero (Silicon-Valley Editorial Precision) ─── */}
+        {/* ─── Architectural Split Hero (Travel Credit Card CFO) ─── */}
         <section className="relative pt-24 pb-12 lg:pt-32 lg:pb-16">
           <div
             aria-hidden="true"
@@ -173,10 +125,10 @@ export default function LandingPage() {
                     className="h-3.5 w-3.5 shrink-0 text-primary-700"
                     aria-hidden="true"
                   />
-                  <span>2027 Edition · Independent Math</span>
+                  <span>Independent Travel Card CFO · Zero Bank Logins</span>
                 </div>
 
-                <h1 className="font-editorial mt-5 text-4xl sm:text-5xl lg:text-[3.75rem] font-bold leading-[1.04] tracking-[-0.03em] text-[#0B2228]">
+                <h1 className="font-editorial mt-5 text-4xl sm:text-5xl lg:text-[3.7rem] font-bold leading-[1.04] tracking-[-0.03em] text-[#0B2228]">
                   {HOMEPAGE_H1_LEAD} {HOMEPAGE_H1_TAIL}{" "}
                   <span className="italic text-[#143D46]">
                     {HOMEPAGE_H1_EMPHASIS}
@@ -184,136 +136,161 @@ export default function LandingPage() {
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-[#53676C]">
-                  Skip generic AI itineraries. Model your real monthly spend to
-                  unlock free Hilton, Hyatt, and Marriott nights—or use our
-                  practical field guides for China, Taiwan, and East Asia.
+                  Most travel cardholders quietly bleed $300–$900/year to
+                  forgotten statement credits, negative-ROI renewals, and
+                  average sign-up bonuses. Audit your stack with honest math and
+                  know exactly when to keep, downgrade, or apply.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
-                    href="#points-calculator"
+                    href="#wallet-xray"
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-primary-900/15 transition-colors hover:bg-primary-800"
                   >
-                    <Calculator className="h-4 w-4" aria-hidden="true" />
-                    <span>Calculate Free Nights</span>
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Audit My Cards</span>
                   </a>
                   <a
-                    href="#asia-guides"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#647D80] bg-white px-5 py-3 text-sm font-semibold text-[#0B2228] transition-colors hover:bg-[#EFF5F3]"
+                    href="#bonus-radar"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#143D46] bg-white px-6 py-3 text-sm font-semibold text-[#143D46] transition-colors hover:bg-[#EFF5F3]"
                   >
-                    <Compass className="h-4 w-4" aria-hidden="true" />
-                    <span>China &amp; Asia Guides</span>
+                    <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                    <span>2027 Bonus Radar</span>
                   </a>
-                  <Link
-                    href="/disclosure"
-                    className="inline-flex min-h-11 items-center gap-1.5 px-2 text-xs font-semibold text-[#53676C] hover:text-[#0B2228]"
-                  >
-                    <ShieldCheck
-                      className="h-4 w-4 text-[#0F766E]"
-                      aria-hidden="true"
-                    />
-                    <span>Editorial Policy</span>
-                  </Link>
                 </div>
 
-                {/* Hairline 2027 Point Valuation Ticker */}
-                <div className="mt-8 border-t border-[#C9D6D4] pt-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#53676C] mb-2.5">
-                    2027 Conservative Point Benchmarks
-                  </p>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs tabular-nums">
-                    {VALUATION_BENCHMARKS.map((b) => (
+                {/* Live 2027 Valuation Ticker */}
+                <div className="mt-8 border-t border-[#DCE5E3] pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#53676C]">
+                      2027 Baseline Point Valuations
+                    </span>
+                    <Link
+                      href="/disclosure"
+                      className="text-[11px] font-semibold text-[#143D46] underline decoration-[#C9D6D4] underline-offset-4 hover:text-primary-700"
+                    >
+                      Methodology &amp; Disclosure
+                    </Link>
+                  </div>
+                  <dl className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {VALUATION_BENCHMARKS.map((item) => (
                       <div
-                        key={b.program}
-                        className="flex items-baseline gap-1.5"
+                        key={item.program}
+                        className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-2"
                       >
-                        <span className="font-medium text-[#53676C]">
-                          {b.program}
-                        </span>
-                        <span className="font-bold text-[#0B2228]">
-                          {b.value}
-                        </span>
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#53676C] truncate">
+                          {item.program}
+                        </dt>
+                        <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#0B2228]">
+                          {item.value}
+                        </dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
                 </div>
               </div>
 
-              {/* Right 5 cols: Signature Dark Obsidian-Teal Year-1 Value Specimen */}
+              {/* Right 5 cols: Obsidian-Teal Wallet X-Ray Specimen Card */}
               <div className="lg:col-span-5">
-                <div className="relative overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#0B2228] p-6 sm:p-7 text-white shadow-[0_24px_64px_-20px_rgba(11,34,40,0.45)]">
+                <div className="relative rounded-3xl bg-[#0B2228] p-6 sm:p-7 text-white shadow-2xl shadow-[#0B2228]/20 ring-1 ring-white/10">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-[#F97066]/15 blur-3xl"
+                    className="pointer-events-none absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_top_right,rgba(232,122,93,0.16),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(15,118,110,0.22),transparent_55%)]"
                   />
                   <div className="relative">
-                    <div className="flex items-center justify-between gap-2 border-b border-white/12 pb-4">
+                    <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#EFF5F3]/75">
-                          Live Model Specimen
+                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300">
+                          Sample Wallet X-Ray
                         </p>
-                        <p className="font-editorial mt-1 text-lg font-bold text-[#FFF5EE]">
-                          $2,650 / mo Everyday Spend
+                        <p className="mt-1 text-sm font-semibold text-[#FFF5EE]">
+                          3-Card Stack · $940/yr Fees
                         </p>
                       </div>
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold text-emerald-300 whitespace-nowrap">
-                        3+ Free Nights
+                      <span className="rounded-full border border-amber-300/30 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 tabular-nums">
+                        $699 unused
                       </span>
                     </div>
 
-                    {/* Stacked Ledger Rows */}
-                    <dl className="mt-5 space-y-3 text-sm tabular-nums">
-                      <div className="flex items-center justify-between">
-                        <dt className="text-[#EFF5F3]/80">
-                          Annual spend points earned
-                        </dt>
-                        <dd className="font-semibold text-white">+$648</dd>
+                    {/* 3 Concrete Card Audit Rows */}
+                    <div className="mt-5 space-y-3 text-sm tabular-nums">
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3">
+                        <div>
+                          <p className="font-semibold text-white">
+                            Amex Platinum
+                          </p>
+                          <p className="text-[11px] text-rose-200">
+                            $695 fee · 2 of 6 credits used
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-300">
+                            <ShieldAlert
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            -$185/yr
+                          </span>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-rose-200">
+                            Cancel / Downgrade
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <dt className="text-[#EFF5F3]/80">
-                          Typical Year-1 welcome bonus
-                        </dt>
-                        <dd className="font-semibold text-emerald-300">
-                          +$780
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <dt className="text-[#EFF5F3]/80">
-                          Recurring credits (60% haircut)
-                        </dt>
-                        <dd className="font-semibold text-[#FFF5EE]">+$120</dd>
-                      </div>
-                      <div className="flex items-center justify-between border-b border-white/12 pb-3">
-                        <dt className="text-[#EFF5F3]/80">Card annual fee</dt>
-                        <dd className="font-semibold text-rose-300">-$150</dd>
-                      </div>
-                      <div className="flex items-baseline justify-between pt-1">
-                        <dt className="text-xs font-bold uppercase tracking-[0.12em] text-[#EFF5F3]/80">
-                          Estimated Year-1 Net Value
-                        </dt>
-                        <dd className="font-editorial text-3xl font-bold text-emerald-300">
-                          +$1,398
-                        </dd>
-                      </div>
-                    </dl>
 
-                    {/* Visual proportion bar */}
-                    <div
-                      aria-hidden="true"
-                      className="mt-5 flex h-2 w-full overflow-hidden rounded-full bg-white/10"
-                    >
-                      <div className="h-full w-[42%] bg-[#EFF5F3]" />
-                      <div className="h-full w-[50%] bg-emerald-400" />
-                      <div className="h-full w-[8%] bg-[#F97066]" />
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3">
+                        <div>
+                          <p className="font-semibold text-white">
+                            Sapphire Preferred
+                          </p>
+                          <p className="text-[11px] text-emerald-200">
+                            $95 fee · Hyatt 1:1 transfers
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
+                            <CheckCircle2
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            +$214/yr
+                          </span>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                            Keep
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-amber-300/25 bg-amber-400/10 px-4 py-3">
+                        <div>
+                          <p className="font-semibold text-white">
+                            Hilton Surpass
+                          </p>
+                          <p className="text-[11px] text-amber-200">
+                            $150 fee · $200/yr credit unused
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300">
+                            <AlertTriangle
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            +$48/yr
+                          </span>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                            Optimize
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-2 text-xs text-[#EFF5F3]/75">
-                      <span>Example: Hilton Honors Surpass</span>
+                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/12 pt-4 text-xs text-[#EFF5F3]/80">
+                      <span>No affiliate bias in verdicts</span>
                       <a
-                        href="#points-calculator"
-                        className="inline-flex items-center gap-1 font-semibold text-[#FFF5EE] hover:text-[#F97066] transition-colors"
+                        href="#wallet-xray"
+                        className="inline-flex items-center gap-1 font-semibold text-white hover:text-emerald-300"
                       >
-                        <span>Customize below</span>
+                        <span>Run your stack</span>
                         <ArrowRight
                           className="h-3.5 w-3.5"
                           aria-hidden="true"
@@ -324,113 +301,246 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* Interactive Flagship Calculator Workbench */}
-            <div id="points-calculator" className="mt-12 lg:mt-14 scroll-mt-24">
-              <HotelPointsCalculator
-                variant="full"
-                newsletterSource="landing"
+        {/* ─── Interactive Card CFO Workbench (Tab 1: Wallet X-Ray | Tab 2: Next Card) ─── */}
+        <section
+          id="wallet-xray"
+          className="scroll-mt-24 py-10 lg:py-14"
+          aria-label="Travel Credit Card CFO Workbench"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <CardCFOWorkbench />
+          </div>
+        </section>
+
+        {/* ─── 2027 Apply-Now vs. Wait Welcome Bonus Radar ─── */}
+        <section
+          id="bonus-radar"
+          className="scroll-mt-24 py-14 lg:py-20 border-t border-[#DCE5E3]/90"
+          aria-labelledby="bonus-radar-heading"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Apply Now vs. Wait · Historical Benchmark</span>
+                </div>
+                <h2
+                  id="bonus-radar-heading"
+                  className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#0B2228]"
+                >
+                  2027 Welcome Bonus Radar
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-[#53676C]">
+                  Card blogs push every card every day. We compare current
+                  public ranges against 24-month highs—and tell you plainly when
+                  to wait for a spike.
+                </p>
+              </div>
+              <Link
+                href="/calculator"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#143D46] hover:text-primary-700"
+              >
+                <span>Open Full Points Calculator</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <BonusRadarTable />
+          </div>
+        </section>
+
+        {/* ─── Faroway Pro: Founding Member Autopilot Card CFO ─── */}
+        <section
+          id="faroway-pro"
+          className="scroll-mt-24 py-12 lg:py-16"
+          aria-labelledby="faroway-pro-heading"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden rounded-3xl bg-[#0B2228] p-7 sm:p-10 lg:p-12 text-white shadow-xl">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_50%),radial-gradient(circle_at_bottom_left,rgba(232,122,93,0.14),transparent_50%)]"
               />
+              <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-7">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+                    <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Faroway Pro · Founding Member Rate</span>
+                  </span>
+                  <h2
+                    id="faroway-pro-heading"
+                    className="font-editorial mt-4 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white"
+                  >
+                    Put your credits, renewals &amp; bonus alerts on autopilot.
+                  </h2>
+                  <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-[#EFF5F3]/80">
+                    Catching just one forgotten $50 quarterly credit or
+                    downgrading one negative-ROI card pays for Faroway Pro 4×
+                    over in your first year.
+                  </p>
+
+                  <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                    {PRO_CAPABILITIES.map((cap) => {
+                      const CapIcon = cap.icon;
+                      return (
+                        <div
+                          key={cap.title}
+                          className="rounded-2xl border border-white/12 bg-white/[0.05] p-4"
+                        >
+                          <CapIcon
+                            className="h-4 w-4 text-emerald-300"
+                            aria-hidden="true"
+                          />
+                          <h3 className="mt-2.5 text-sm font-bold text-white">
+                            {cap.title}
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-[#EFF5F3]/75">
+                            {cap.desc}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 sm:p-7">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
+                      Founding Member Annual Plan
+                    </p>
+                    <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                      <span className="font-editorial text-4xl sm:text-5xl font-bold text-white">
+                        $39
+                      </span>
+                      <span className="text-sm text-[#EFF5F3]/75">/ year</span>
+                      <span className="ml-auto rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFF5EE]">
+                        Locked for life
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#EFF5F3]/80">
+                      All Wallet X-Ray &amp; Free Nights calculators stay free
+                      forever. Pro adds saved card stacks, renewal countdowns,
+                      retention scripts, and instant spike alerts.
+                    </p>
+
+                    <div className="mt-5">
+                      {proCheckoutUrl ? (
+                        <a
+                          href={proCheckoutUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-400 hover:bg-emerald-300 px-5 py-3 text-sm font-bold text-[#0B2228] transition-colors"
+                        >
+                          <span>Lock In $39/yr Founding Member</span>
+                          <ArrowUpRight
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      ) : (
+                        <a
+                          href="#newsletter-signup"
+                          className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-400 hover:bg-emerald-300 px-5 py-3 text-sm font-bold text-[#0B2228] transition-colors"
+                        >
+                          <Bell className="h-4 w-4" aria-hidden="true" />
+                          <span>Join Free Alerts &amp; Pro Early Access</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ─── Section 2: 2027 Points & Free-Night Playbooks (Asymmetric Editorial) ─── */}
+        {/* ─── Points & Cards Playbooks (Asymmetric Editorial Grid) ─── */}
         <section
-          id="points-guides"
-          aria-labelledby="points-guides-heading"
-          className="border-t border-[#C9D6D4] bg-white py-16 lg:py-24"
+          className="py-14 lg:py-20 border-t border-[#DCE5E3]/90"
+          aria-labelledby="points-playbooks-heading"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span>Travel Points &amp; Hotel Loyalty</span>
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F766E]">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Independent Research · 139 Card &amp; Loyalty Guides
+                  </span>
                 </div>
                 <h2
-                  id="points-guides-heading"
+                  id="points-playbooks-heading"
                   className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#0B2228]"
                 >
-                  2027 Card &amp; Free-Night Playbooks
+                  Points &amp; Credit Card Playbooks
                 </h2>
-                <p className="mt-2 text-sm sm:text-base text-[#53676C]">
-                  Straight math on hotel certificates, annual-fee breakevens,
-                  and transfer partners—written without affiliate hype.
-                </p>
               </div>
               <Link
                 href="/blog/category/money"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#647D80] bg-[#FAF8F3] px-5 py-2 text-sm font-semibold text-[#0B2228] hover:bg-[#EFF5F3] transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#143D46] hover:text-primary-700"
               >
-                <span>All Money &amp; Points Guides</span>
+                <span>All card &amp; loyalty guides</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12">
-              {/* Featured Lead Dispatch (5 cols, Dark Architectural Card) */}
+              {/* Featured Lead Card */}
               <Link
-                href={`/blog/${FEATURED_POINTS_LEAD.slug}`}
-                className="group lg:col-span-5 flex flex-col justify-between rounded-[1.5rem] bg-[#0B2228] p-7 sm:p-8 text-white transition-transform hover:-translate-y-0.5"
+                href={`/blog/${FEATURED_CARD_PLAYBOOK.slug}`}
+                className="group lg:col-span-5 flex flex-col justify-between rounded-3xl bg-[#0B2228] p-7 text-white shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div>
-                  <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#FFF5EE]">
-                    {FEATURED_POINTS_LEAD.category}
+                  <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    {FEATURED_CARD_PLAYBOOK.tag}
                   </span>
-                  <h3 className="font-editorial mt-5 text-2xl sm:text-3xl font-bold leading-snug text-[#FFF5EE] group-hover:text-[#F97066] transition-colors">
-                    {FEATURED_POINTS_LEAD.title}
+                  <h3 className="font-editorial mt-5 text-2xl sm:text-3xl font-bold leading-tight text-white group-hover:text-emerald-200 transition-colors">
+                    {FEATURED_CARD_PLAYBOOK.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#EFF5F3]/80">
-                    {FEATURED_POINTS_LEAD.summary}
+                  <p className="mt-4 text-sm leading-relaxed text-[#EFF5F3]/80">
+                    {FEATURED_CARD_PLAYBOOK.excerpt}
                   </p>
                 </div>
-
-                <div className="mt-8">
-                  <div className="grid grid-cols-3 gap-3 border-y border-white/15 py-4">
-                    {FEATURED_POINTS_LEAD.stats.map((s) => (
-                      <div key={s.label}>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#EFF5F3]/70">
-                          {s.label}
-                        </p>
-                        <p className="mt-1 text-sm font-bold text-white tabular-nums">
-                          {s.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#FFF5EE]">
-                    <span>Read full breakdown</span>
-                    <ArrowUpRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
+                <div className="mt-8 flex items-center justify-between border-t border-white/15 pt-4 text-xs font-semibold">
+                  <span className="text-emerald-300">
+                    {FEATURED_CARD_PLAYBOOK.metric}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-white">
+                    Read comparison
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
               </Link>
 
-              {/* 5 Hairline Editorial Rows (7 cols) */}
-              <div className="lg:col-span-7 divide-y divide-[#DCE5E3] rounded-[1.5rem] border border-[#C9D6D4] bg-[#FAF8F3] px-5 sm:px-7">
-                {POINTS_DISPATCHES.map((guide) => (
+              {/* Structured Hairline Editorial List */}
+              <div className="lg:col-span-7 divide-y divide-[#DCE5E3] rounded-3xl border border-[#C9D6D4] bg-white px-5 sm:px-7">
+                {POINTS_PLAYBOOKS.map((guide, index) => (
                   <Link
                     key={guide.slug}
                     href={`/blog/${guide.slug}`}
-                    className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-5 transition-colors"
+                    className="group flex items-center justify-between gap-4 py-4 sm:py-5 transition-colors"
                   >
-                    <div className="min-w-0 flex-1">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
-                        {guide.category}
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="text-xs font-bold tabular-nums text-[#53676C]">
+                        0{index + 1}
                       </span>
-                      <h3 className="font-editorial mt-1 text-lg sm:text-xl font-bold text-[#0B2228] group-hover:text-primary-700 transition-colors">
-                        {guide.title}
-                      </h3>
-                      <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#53676C]">
-                        {guide.summary}
-                      </p>
+                      <div className="min-w-0">
+                        <span className="inline-block text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+                          {guide.tag}
+                        </span>
+                        <h3 className="font-editorial mt-0.5 text-base sm:text-lg font-bold text-[#0B2228] group-hover:text-primary-700 transition-colors">
+                          {guide.title}
+                        </h3>
+                      </div>
                     </div>
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#C9D6D4] bg-white text-[#143D46] group-hover:border-[#0B2228] group-hover:bg-[#0B2228] group-hover:text-white transition-colors">
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[#53676C] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-700"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ))}
               </div>
@@ -438,217 +548,36 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ─── Section 3: China & East Asia First-Timer Field Guides ─── */}
+        {/* ─── Owned Audience Newsletter + Editorial Independence ─── */}
         <section
-          id="asia-guides"
-          aria-labelledby="asia-guides-heading"
-          className="border-t border-[#C9D6D4] bg-[#FAF8F3] py-16 lg:py-24 scroll-mt-20"
+          id="newsletter-signup"
+          className="scroll-mt-24 py-12 lg:py-16 bg-[#EFF5F3]/50 border-t border-[#DCE5E3]"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-800">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  <span>First-Timer Field Guides</span>
-                </div>
-                <h2
-                  id="asia-guides-heading"
-                  className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#0B2228]"
-                >
-                  China, Taiwan &amp; Undercovered East Asia
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-[#53676C]">
-                  Neighborhood trade-offs, local food spots, high-speed rail
-                  logistics, and Great-Firewall eSIM checklists for cities
-                  Western guidebooks skip.
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <NewsletterCTA source="landing" />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#C9D6D4] bg-white px-6 py-4 text-xs text-[#53676C]">
+              <div className="flex items-start sm:items-center gap-3">
+                <ShieldCheck
+                  className="h-5 w-5 shrink-0 text-[#143D46]"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed">
+                  <strong className="text-[#0B2228]">
+                    Editorial Independence:
+                  </strong>{" "}
+                  Faroway may earn a commission when you apply through verified
+                  partner links. Partner status never influences Keep-vs-Cancel
+                  verdicts, calculator rankings, or Wait recommendations.
                 </p>
               </div>
               <Link
-                href="/blog/category/guides"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#647D80] bg-white px-5 py-2 text-sm font-semibold text-[#0B2228] hover:bg-[#EFF5F3] transition-colors"
+                href="/disclosure"
+                className="shrink-0 font-semibold text-[#143D46] hover:text-primary-700 underline"
               >
-                <span>Browse All Field Guides</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Read Disclosure
               </Link>
             </div>
-
-            {/* Featured Top-2 City Cards (Shenzhen & Qingdao) */}
-            <div className="grid gap-5 md:grid-cols-2 mb-6">
-              {FEATURED_ASIA_CITIES.map((item) => (
-                <div
-                  key={item.slug}
-                  className="flex flex-col justify-between rounded-[1.5rem] border border-[#C9D6D4] bg-white p-6 sm:p-7 shadow-xs"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#53676C]">
-                        {item.region}
-                      </span>
-                      <span className="rounded-full bg-[#EFF5F3] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#0F766E] shrink-0 whitespace-nowrap">
-                        {item.tag}
-                      </span>
-                    </div>
-                    <h3 className="font-editorial mt-3 text-2xl font-bold leading-snug text-[#0B2228]">
-                      <Link
-                        href={`/blog/${item.slug}`}
-                        className="hover:text-primary-700 transition-colors"
-                      >
-                        {item.title}
-                      </Link>
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#53676C]">
-                      {item.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#DCE5E3] pt-4">
-                    <Link
-                      href={`/blog/${item.slug}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#0B2228] px-4 py-2 text-xs font-semibold text-white hover:bg-[#143D46] transition-colors"
-                    >
-                      <span>Read {item.city} Guide</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href={`/blog/${item.secondarySlug}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#647D80] bg-[#FAF8F3] px-4 py-2 text-xs font-semibold text-[#0B2228] hover:bg-[#EFF5F3] transition-colors"
-                    >
-                      <span>Companion Guide</span>
-                      <ArrowUpRight
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* 6-City Regional Index */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-              {ASIA_REGIONAL_INDEX.map((guide) => (
-                <Link
-                  key={guide.slug}
-                  href={`/blog/${guide.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#C9D6D4] bg-white p-5 transition-all hover:border-[#0B2228]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#53676C]">
-                        {guide.region}
-                      </span>
-                      <span className="rounded-full bg-[#EFF5F3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#143D46] shrink-0 whitespace-nowrap">
-                        {guide.tag}
-                      </span>
-                    </div>
-                    <h3 className="font-editorial mt-3 text-lg font-bold leading-snug text-[#0B2228] group-hover:text-primary-700 transition-colors">
-                      {guide.title}
-                    </h3>
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#143D46]">
-                    <span>Open guide</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* Practical China Readiness Rail */}
-            <div className="grid gap-5 sm:grid-cols-3 rounded-2xl bg-[#0B2228] p-6 text-white">
-              <div className="flex items-start gap-3">
-                <Wifi
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#F97066]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#FFF5EE]">
-                    Great-Firewall eSIMs
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#EFF5F3]/80">
-                    Every China guide includes tested roaming eSIM setup so
-                    Google Maps &amp; WhatsApp work on arrival.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <TrainFront
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#F97066]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#FFF5EE]">
-                    Bullet Trains &amp; Hotels
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#EFF5F3]/80">
-                    District-by-district hotel trade-offs plus passport-friendly
-                    high-speed rail booking tips.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Globe
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#F97066]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#FFF5EE]">
-                    Alipay &amp; WeChat Ready
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#EFF5F3]/80">
-                    Built-in first-timer cheat sheets for linking foreign cards
-                    and ordering like a local.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Section 4: Utility Directory + Owned-Audience Newsletter ─── */}
-        <section className="border-t border-[#C9D6D4] bg-white py-16">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C9D6D4] bg-[#FAF8F3] p-6">
-              <div className="flex items-start gap-3">
-                <BookOpen
-                  className="mt-1 h-5 w-5 shrink-0 text-[#143D46]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h2 className="font-editorial text-xl font-bold text-[#0B2228]">
-                    Explore More Free Travel Utilities
-                  </h2>
-                  <p className="mt-1 text-sm text-[#53676C]">
-                    Trip cost estimators, interactive scratch-off world map,
-                    visa rules, and 42 destination playbooks.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href="/tools"
-                  className="inline-flex min-h-11 items-center rounded-full border border-[#647D80] bg-white px-4 py-2 text-xs font-semibold text-[#0B2228] hover:bg-[#EFF5F3]"
-                >
-                  All Tools
-                </Link>
-                <Link
-                  href="/destinations"
-                  className="inline-flex min-h-11 items-center rounded-full border border-[#647D80] bg-white px-4 py-2 text-xs font-semibold text-[#0B2228] hover:bg-[#EFF5F3]"
-                >
-                  Destinations
-                </Link>
-                <Link
-                  href="/blog"
-                  className="inline-flex min-h-11 items-center rounded-full bg-[#0B2228] px-4 py-2 text-xs font-semibold text-white hover:bg-[#143D46]"
-                >
-                  Full Archive
-                </Link>
-              </div>
-            </div>
-
-            <NewsletterCTA source="landing" />
           </div>
         </section>
       </main>

@@ -7,22 +7,22 @@ import {
 } from "@/lib/seo/homepage";
 
 describe("homepage SEO copy", () => {
-  it("uses the 2027 travel points & Asia guides homepage title", () => {
+  it("uses the 2027 travel credit card CFO homepage title", () => {
     expect(HOMEPAGE_TITLE).toBe(
-      "Faroway — 2027 Travel Points Calculator, Free Hotel Nights & Asia Guides",
+      "Faroway — Travel Credit Card CFO, Annual Fee Auditor & 2027 Points Calculator",
     );
   });
 
-  it("describes free hotel nights, travel credit cards, and Asia guides cleanly", () => {
+  it("describes annual fee audits, statement credits, welcome bonuses, and free hotel nights cleanly", () => {
+    expect(HOMEPAGE_DESCRIPTION).toContain("annual fees");
     expect(HOMEPAGE_DESCRIPTION).toContain("free Hilton, Hyatt, and Marriott");
-    expect(HOMEPAGE_DESCRIPTION).toContain("China");
     expect(HOMEPAGE_DESCRIPTION.length).toBeGreaterThanOrEqual(130);
-    expect(HOMEPAGE_DESCRIPTION.length).toBeLessThanOrEqual(180);
+    expect(HOMEPAGE_DESCRIPTION.length).toBeLessThanOrEqual(185);
   });
 
-  it("puts free hotel nights and Asia trips in the H1 without unverified timing claims", () => {
-    expect(homepageH1Text()).toContain("free hotel nights");
-    expect(homepageH1Text()).toContain("Asia trips");
+  it("puts annual fees, credits, and free nights in the H1 without unverified timing claims", () => {
+    expect(homepageH1Text()).toContain("annual fees");
+    expect(homepageH1Text()).toContain("free night");
     expect(HOMEPAGE_TITLE).not.toMatch(/60/);
     expect(HOMEPAGE_DESCRIPTION).not.toMatch(/60/);
     expect(homepageH1Text()).not.toMatch(/60/);
@@ -46,7 +46,7 @@ describe("homepage SEO copy", () => {
           url: "/api/og",
           width: 1200,
           height: 630,
-          alt: "Faroway — Travel Points Calculator & Asia Guides",
+          alt: "Faroway — Travel Credit Card CFO & 2027 Points Calculator",
         },
       ],
     });

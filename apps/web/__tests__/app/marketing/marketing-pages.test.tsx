@@ -46,21 +46,19 @@ import TermsOfServicePage from "@/app/(marketing)/terms/page";
 import { Footer } from "@/components/Footer";
 
 describe("Marketing & Legal Pages", () => {
-  test("LandingPage renders Warm Paper canvas, 2027 Free Hotel Nights calculator, Asia guides, Lucide icons, and no raw OS emojis", () => {
+  test("LandingPage renders Warm Paper canvas, Wallet X-Ray CFO, Bonus Radar, Card Playbooks, and no raw OS emojis", () => {
     const html = renderToStaticMarkup(<LandingPage />);
 
     expect(html).toContain("bg-[#FAF8F3]");
     expect(html).toContain("<h1");
-    expect(html).toContain("Free Hotel Nights");
-    expect(html).toContain("China, Taiwan &amp; Undercovered East Asia");
+    expect(html).toContain("Stop overpaying annual fees.");
+    expect(html).toContain("Wallet X-Ray");
+    expect(html).toContain("2027 Welcome Bonus Radar");
     expect(html).toContain('href="/disclosure"');
     expect(html).toContain(
       'href="/blog/hilton-honors-credit-card-benefits-comparison"',
     );
-    expect(html).toContain(
-      'href="/blog/shenzhen-itinerary-3-days-first-time-visitors"',
-    );
-
+    expect(html).not.toContain("China, Taiwan &amp; Undercovered East Asia");
     expect(html).not.toContain("Choose your trip, then sign in");
     expect(html).not.toContain("Sign in to generate");
     expect(html).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);

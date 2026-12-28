@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("landing page renders editorial hero, calculator, and guide links cleanly when remote images are blocked", async ({
+test("landing page renders Card CFO hero, Wallet X-Ray workbench, and Bonus Radar cleanly when remote images are blocked", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -10,12 +10,13 @@ test("landing page renders editorial hero, calculator, and guide links cleanly w
     timeout: 20_000,
   });
   await expect(
-    page.getByRole("link", { name: /calculate free nights/i }).first(),
+    page.getByRole("link", { name: /audit my cards/i }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /china & asia guides/i }).first(),
+    page.getByRole("link", { name: /2027 bonus radar/i }).first(),
   ).toBeVisible();
-  await expect(page.locator("#points-calculator")).toBeVisible();
+  await expect(page.locator("#wallet-xray")).toBeVisible();
+  await expect(page.locator("#bonus-radar")).toBeVisible();
 });
 
 test("planner photos recover across selected destination, recommendations and summary", async ({

@@ -5,6 +5,11 @@ import {
   isCardOfferCompliantSlug,
   parseSafePublicHttpsUrl,
 } from "@/lib/monetization/card-catalog";
+import {
+  BONUS_RADAR_2027,
+  auditWallet,
+  getDefaultCheckedCreditIds,
+} from "@/lib/monetization/wallet-xray";
 import { buildAiraloUrl } from "@/lib/affiliates/essentials";
 import { extractBlogMonetizationContext } from "@/components/blog/blog-context";
 import { splitArticleHtmlForMidInsert } from "@/lib/blog/split-html";
@@ -198,5 +203,38 @@ describe("v2 Travel Points Calculator, Compliance Guard & Asia Context", () => {
     const tpTrip =
       "https://tp.media/r?marker=12345&p=4110&u=https%3A%2F%2Fwww.trip.com%2Fhotels%2Flist%3Fkeyword%3DShenzhen";
     expect(isAllowedAffiliateUrl(tpTrip)).toBe(true);
+  });
+
+  it("audits credit card annual fees honestly (Keep vs Optimize vs Cancel) and flags unused credits", () => {
+    const defaultAudit = auditWallet({
+      selectedCardIds: ["amex-platinum", "chase-sapphire-preferred"],
+      checkedCreditIds: getDefaultCheckedCreditIds(),
+      monthlyWalletSpendUsd: 2500,
+    });
+    expect(defaultAudit.cards).toHaveLength(2);
+    expect(defaultAudit.totalAnnualFeesUsd).toBe(790);
+
+    const plat = defaultAudit.cards.find((c) => c.card.id === "amex-platinum")!;
+    expect(plat.verdict).toBe("cancel_or_downgrade");
+    expect(plat.netAnnualValueUsd).toBeLessThan(0);
+    expect(plat.unusedCreditsUsd).toBeGreaterThan(0);
+    expect(plat.replacementCard?.id).toBe("venture-x");
+
+    const csp = defaultAudit.cards.find(
+      (c) => c.card.id === "chase-sapphire-preferred",
+    )!;
+    expect(csp.verdict).toBe("keep");
+    expect(csp.netAnnualValueUsd).toBeGreaterThan(0);
+
+    const emptyAudit = auditWallet({
+      selectedCardIds: [],
+      checkedCreditIds: [],
+      monthlyWalletSpendUsd: 2000,
+    });
+    expect(emptyAudit.totalAnnualFeesUsd).toBe(0);
+    expect(emptyAudit.walletScore).toBe(0);
+
+    expect(BONUS_RADAR_2027.some((b) => b.status === "apply_now")).toBe(true);
+    expect(BONUS_RADAR_2027.some((b) => b.status === "wait")).toBe(true);
   });
 });

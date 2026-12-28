@@ -7,10 +7,10 @@ import { Logo } from "./Logo";
 import { useUser } from "@/hooks/useUser";
 
 const NAV_ITEMS = [
+  { label: "Wallet X-Ray", href: "/#wallet-xray" },
   { label: "Card Calculator", href: "/calculator" },
-  { label: "Points & Cards", href: "/blog/category/money" },
-  { label: "Asia Guides", href: "/blog/category/guides" },
-  { label: "Tools", href: "/tools" },
+  { label: "Bonus Radar", href: "/#bonus-radar" },
+  { label: "Card Guides", href: "/blog/category/money" },
   { label: "Blog", href: "/blog" },
 ];
 
@@ -139,15 +139,15 @@ export function Header() {
               )}
 
               <Link
-                href="/calculator"
+                href="/#wallet-xray"
                 className="inline-flex min-h-11 items-center gap-1.5 bg-[#0B2228] hover:bg-[#143D46] text-[#FFF5EE] px-3 sm:px-4 xl:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap"
               >
                 <Calculator
                   className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="xl:hidden">Calculator</span>
-                <span className="hidden xl:inline">Free Nights Calculator</span>
+                <span className="xl:hidden">Audit Cards</span>
+                <span className="hidden xl:inline">Audit My Cards</span>
               </Link>
 
               <button
@@ -210,12 +210,12 @@ export function Header() {
                   </Link>
                 )}
                 <Link
-                  href="/calculator"
+                  href="/#wallet-xray"
                   onClick={closeMenu}
                   className="mx-3 mt-2 inline-flex min-h-11 items-center justify-center gap-2 bg-primary-700 hover:bg-primary-800 text-white px-5 py-2.5 rounded-full text-sm font-semibold shadow-sm"
                 >
                   <Calculator className="w-4 h-4" aria-hidden="true" />
-                  Free Nights Calculator
+                  Audit My Cards
                 </Link>
               </div>
             </div>
