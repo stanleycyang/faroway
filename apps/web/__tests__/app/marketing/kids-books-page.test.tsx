@@ -47,6 +47,10 @@ describe("Faroway Junior Explorer Kids Books page & blog embed", () => {
 
     expect(html).toContain('id="main-content"');
     expect(html).toContain("Paris Field Book");
+    expect(html).toContain("Gaspard the Friendly Gargoyle");
+    expect(html).toContain("The Case of the Missing Golden Croissant");
+    expect(html).toContain("Coloring Scene");
+    expect(html).toContain("Paris Métro Maze");
     expect(html).toContain(
       'href="/downloads/faroway-paris-junior-explorer-sample.pdf"',
     );

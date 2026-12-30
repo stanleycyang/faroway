@@ -44,9 +44,10 @@ export function KidsBookPromoCard({ cityLabel }: KidsBookPromoCardProps) {
               : "Traveling with kids? Preview our Paris Junior Explorer Field Book"}
           </h3>
           <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#53676C]">
-            16 watercolor-illustrated pages of Flight Bingo, Bakery Bingo,
-            Gargoyle scavenger hunts, cut-out French cards, and an Official
-            Explorer Certificate—zero screens, zero batteries.
+            Starring Gaspard the Gargoyle—16 illustrated pages of picture-icon
+            Flight &amp; Bakery Bingo, a full-page Paris coloring scene, a
+            solvable Métro maze, 12 museum-line “Would You Rather” cards, and a
+            6-clue Golden Croissant mystery.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2.5">

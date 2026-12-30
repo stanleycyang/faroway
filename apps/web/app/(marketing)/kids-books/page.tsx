@@ -19,12 +19,13 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://www.faroway.ai";
 export const metadata: Metadata = {
   title: "Junior Explorer: Paris Kids Travel Activity Book (Printable PDF)",
   description:
-    "A 16-page watercolor-illustrated printable Paris travel field book for kids ages 5–11. Scavenger hunts, Bakery Bingo, Flight Bingo, pocket French cards, puzzles, and Explorer Certificate.",
+    "A 16-page watercolor-illustrated printable Paris mystery & activity book for kids ages 5–11. Starring Gaspard the Gargoyle with picture-icon Flight & Bakery Bingo, a full-page Paris coloring scene, Métro maze, 12 museum-line Would You Rather cards, and Detective Certificate.",
   alternates: { canonical: "/kids-books" },
   openGraph: {
-    title: "Faroway Junior Explorer — Paris Printable Kids Travel Book",
+    title:
+      "Faroway Junior Explorer — Paris Printable Kids Mystery & Activity Book",
     description:
-      "16 illustrated, screen-free pages of Paris scavenger hunts, Bakery Bingo, pocket French, and flight puzzles. Download a free 3-page sample PDF.",
+      "Buy 2+ hours of screen-free plane quiet & zero museum-line meltdowns. 16 illustrated pages starring Gaspard the Gargoyle, picture-icon Bingo, full-page coloring, Métro maze & mystery trail. Free 3-page sample PDF.",
     type: "website",
     url: `${baseUrl}/kids-books`,
     images: [
@@ -32,42 +33,42 @@ export const metadata: Metadata = {
         url: "/images/kids-books/paris/cover.jpg",
         width: 1100,
         height: 1424,
-        alt: "Faroway Junior Explorer Paris Field Book Cover",
+        alt: "Faroway Junior Explorer Paris Field Book Cover starring Gaspard the Gargoyle",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Faroway Junior Explorer — Paris Printable Kids Travel Book",
+    title: "Faroway Junior Explorer — Paris Printable Kids Mystery Book",
     description:
-      "16 illustrated pages of Paris scavenger hunts, Bakery Bingo, flight games & explorer badges. Free 3-page PDF sample.",
+      "16 illustrated pages starring Gaspard the Gargoyle: picture-icon Flight & Bakery Bingo, full-page coloring scene, Paris Métro maze & 6-clue mystery. Free 3-page PDF sample.",
     images: ["/images/kids-books/paris/cover.jpg"],
   },
 };
 
 const CHAPTERS = [
   {
-    pages: "Pages 01–03",
-    title: "Passport, Backpack & Flight Survival",
-    desc: "Self-portrait Explorer ID, kid-owned daypack checklist, Sky-High Flight Bingo, window sketchpad, and 3-round tic-tac-toe.",
+    pages: "Pages 01–04",
+    title: "Passport, Backpack Tag, Flight Bingo & Coloring",
+    desc: "30-second parent quick-start, cut-out backpack luggage tag, Gaspard’s mystery brief, picture-icon Flight Bingo, and a full-page Paris coloring scene.",
     Icon: Compass,
   },
   {
-    pages: "Pages 04–05",
-    title: "Paris Map & Cut-Out French Cards",
-    desc: "Kid-friendly 6-zone Seine map, 5 fun Paris facts, and 10 dashed cut-out French phrase cards with easy pronunciation.",
+    pages: "Pages 05–08",
+    title: "Solo Bakery Mission, French Cards & Clues #1–#3",
+    desc: "3-step “Order Your Own Croissant” confidence card, 10 cut-out phonetic French cards, Gargoyle & Eiffel hunts, and picture-icon Bakery Bingo.",
     Icon: Map,
   },
   {
-    pages: "Pages 06–11",
-    title: "6 Neighborhood Scavenger Hunts",
-    desc: "Île de la Cité Gargoyle Hunt, Eiffel Detective, Parisian Bakery Bingo, Louvre & Sailboats, Montmartre Steps, and Métro Hunt.",
+    pages: "Pages 09–12",
+    title: "Louvre, Montmartre, Métro Maze & Wait-Buster Cards",
+    desc: "Louvre sailboats & Montmartre step-counter quests, a real solvable Paris Métro tunnel maze, and 12 museum-line “Would You Rather: Paris” cards.",
     Icon: Sparkles,
   },
   {
-    pages: "Pages 12–16",
-    title: "Puzzles, Postcard, Journal & Certificate",
-    desc: "12-word Paris Word Search, Secret Eiffel Cipher, cut-out postcard, 5-day trip log, 6 color-in badges, and Master Certificate.",
+    pages: "Pages 13–16",
+    title: "Mystery Lock Finale, Postcard, Log & Certificate",
+    desc: "12-word Paris Word Search, Gaspard’s 6-letter Golden Lock decoder, cut-out postcard, 5-day log with color-in badges, and Master Detective Certificate.",
     Icon: Award,
   },
 ];
@@ -94,19 +95,19 @@ const UPCOMING_CITIES = [
 const FAQS = [
   {
     q: "What ages is the Paris Field Book designed for?",
-    a: "Ages 5–11. Younger kids (5–7) love the illustrated Bakery Bingo, Flight Bingo, drawing frames, and color-in mission badges with a parent reading clues aloud. Older kids (8–11) can tackle the 355-point scavenger hunts, French phonetics, Word Search, and Secret Eiffel Code independently.",
+    a: "Ages 5–11. Younger kids (5–7) and pre-readers love the picture-icon Flight & Bakery Bingo boards, the full-page Paris line-art coloring spread, spotting hidden mini-Gaspards, and coloring mission badges. Older kids (8–11) dive into the 6-clue Missing Golden Croissant mystery, solo French bakery mission, solvable Paris Métro maze, and Word Search independently.",
   },
   {
-    q: "How do I print it at home?",
-    a: "It’s formatted for standard US Letter (8.5 × 11 in) and scales cleanly onto A4 with Fit to Page. Print single-sided or double-sided in color (warm ink-friendly paper background) and clip onto a lightweight travel clipboard or fold into a folder.",
+    q: "How do I print it at home—do I need a color printer?",
+    a: "Color OR black-and-white! Every page uses high-contrast typography, clean vector icons, and a pure white line-art coloring spread so it looks sharp on any home printer (US Letter 8.5 × 11 in or A4 with Fit to Page). Clip it onto a lightweight travel clipboard with 6 colored pencils and you’re done in 30 seconds.",
   },
   {
     q: "Can I print more than one copy if I have two or three kids?",
     a: "Yes! Every download includes a personal & family print license—print as many copies as you need for siblings on your trip.",
   },
   {
-    q: "Do I need an app or internet connection in Paris?",
-    a: "Zero Wi-Fi, zero batteries, zero screen time. Print it before your flight, pack 6 colored pencils, and hand it to your explorer at the gate.",
+    q: "How does it actually help during long museum lines and flights?",
+    a: "Zero Wi-Fi, zero batteries, zero screen time. Pages 3–4 (Picture Flight Bingo + Full-Page Coloring Scene) keep kids busy at the gate and in the air, Page 12 gives you 12 silly “Would You Rather: Paris” wait-buster cards for queues and cafés, and the 6-clue mystery pulls kids enthusiastically from Notre-Dame to the Eiffel Tower and Montmartre.",
   },
 ];
 
@@ -129,11 +130,12 @@ export default function KidsBooksPage() {
                 Inside the 16-Page Field Book
               </p>
               <h2 className="font-editorial mt-2 text-3xl sm:text-4xl font-bold text-[#0B2228]">
-                Every page works on the plane or on the streets of Paris
+                One connected mystery from gate to Eiffel Tower
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#53676C]">
-                Built for real family pacing—short visual clues that turn walks
-                between cafés, museums, and Métro stops into a game.
+                Instead of random worksheets, Gaspard the Gargoyle turns your
+                flight, museum queues, and neighborhood walks into one playful
+                6-clue adventure.
               </p>
             </div>
 
@@ -173,11 +175,12 @@ export default function KidsBooksPage() {
               />
               <div>
                 <h3 className="font-editorial text-lg font-bold">
-                  Original Watercolor Art
+                  Built for Ages 5–11 (Even Pre-Readers)
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[#EFF5F3]/80">
-                  Custom French picture-book vignettes on warm, ink-conscious
-                  cream pages—zero generic clip art.
+                  Picture-icon Bingo, a full-page coloring spread, and hidden
+                  mini-Gaspards hook younger kids while older siblings solve the
+                  6-clue mystery.
                 </p>
               </div>
             </div>
@@ -188,11 +191,11 @@ export default function KidsBooksPage() {
               />
               <div>
                 <h3 className="font-editorial text-lg font-bold">
-                  Print Unlimited Family Copies
+                  Crisp in Color or Black &amp; White
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[#EFF5F3]/80">
-                  Buy once, print for every child in your household on US Letter
-                  or A4. Clip to a clipboard and go.
+                  30-second prep on any home printer (US Letter or A4). Buy
+                  once, print unlimited copies for every child in your family.
                 </p>
               </div>
             </div>
@@ -203,11 +206,12 @@ export default function KidsBooksPage() {
               />
               <div>
                 <h3 className="font-editorial text-lg font-bold">
-                  Instant Keepsake Souvenir
+                  2+ Hours of Plane &amp; Queue Peace
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-[#EFF5F3]/80">
-                  Finished with their own gargoyle drawings, 5-day trip log,
-                  colored badges, and signed Master Certificate.
+                  Designed for real travel bottlenecks—long flights, café waits,
+                  and museum lines—ending in a frame-worthy Master Detective
+                  Certificate.
                 </p>
               </div>
             </div>

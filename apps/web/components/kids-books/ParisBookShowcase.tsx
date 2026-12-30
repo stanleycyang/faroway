@@ -33,45 +33,63 @@ const PARIS_SPREADS: readonly BookSpread[] = [
     pageLabel: "Page 01 / 16",
     title: "Illustrated Cover",
     caption:
-      "Hand-painted watercolor Paris cover with Explorer Name & Trip Dates badge box.",
+      "Hand-painted watercolor Paris cover introducing Gaspard the Gargoyle and The Case of the Missing Golden Croissant.",
     image: "/images/kids-books/paris/cover.jpg",
-    alt: "Faroway Junior Explorer Paris Field Book illustrated watercolor cover",
+    alt: "Faroway Junior Explorer Paris Field Book illustrated watercolor cover starring Gaspard the Gargoyle",
   },
   {
     id: "flight-bingo",
     pageLabel: "Page 03 / 16",
-    title: "Sky-High Flight Bingo",
+    title: "Icon Flight Bingo",
     caption:
-      "4x4 airplane survival bingo, window view sketchpad, and 3-round tic-tac-toe tournament.",
+      "Gaspard's mystery brief plus picture-icon 4x4 plane survival bingo (works for 5-year-old pre-readers), window sketchpad, and tic-tac-toe.",
     image: "/images/kids-books/paris/flight-bingo.jpg",
-    alt: "Sky-High Flight Bingo and airplane window sketchpad activity page",
+    alt: "Gaspard's Mystery Brief and Picture-Icon Sky-High Flight Bingo activity page",
+  },
+  {
+    id: "coloring-page",
+    pageLabel: "Page 04 / 16",
+    title: "Coloring Scene",
+    caption:
+      "Full-page pure black-and-white Paris street scene with Gaspard on a Seine bridge, the Eiffel Tower, café cat, and a spot-and-count side quest.",
+    image: "/images/kids-books/paris/coloring-page.jpg",
+    alt: "Full-page black-and-white Paris street line-art coloring page starring Gaspard",
   },
   {
     id: "gargoyle-hunt",
     pageLabel: "Page 06 / 16",
-    title: "Gargoyle & Bridge Hunt",
+    title: "Gargoyle Hunt",
     caption:
-      "75-point Île de la Cité & Notre-Dame architectural scavenger hunt plus gargoyle sketch box.",
+      "75-point Île de la Cité & Notre-Dame scavenger hunt, design Gaspard's best friend, hidden mini-Gaspard, and Secret Clue #1.",
     image: "/images/kids-books/paris/gargoyle-hunt.jpg",
-    alt: "The Great Gargoyle and Bridge Hunt scavenger hunt page with Notre-Dame watercolor",
+    alt: "The Great Gargoyle and Bridge Hunt scavenger hunt page with Notre-Dame watercolor and Secret Clue #1",
   },
   {
     id: "bakery-bingo",
     pageLabel: "Page 08 / 16",
-    title: "Parisian Bakery Bingo",
+    title: "Picture Bakery Bingo",
     caption:
-      "Spot croissants, macarons, wicker café chairs, and rate your best Paris bakery out of 5 stars.",
+      "No-reading-needed picture-icon Bakery Bingo for corner boulangeries plus Secret Clue #3 toward cracking the mystery.",
     image: "/images/kids-books/paris/bakery-bingo.jpg",
-    alt: "The Great Parisian Bakery Bingo page with watercolor corner boulangerie",
+    alt: "The Great Parisian Picture Bakery Bingo page with watercolor corner boulangerie",
+  },
+  {
+    id: "metro-maze",
+    pageLabel: "Page 11 / 16",
+    title: "Paris Métro Maze",
+    caption:
+      "Solvable underground Paris Métro tunnel maze from the Eiffel Tower to the Secret Bakery, plus street spotter and Secret Clue #6.",
+    image: "/images/kids-books/paris/metro-maze.jpg",
+    alt: "The Great Paris Métro Maze puzzle page with underground tunnel paths and street spotter",
   },
   {
     id: "certificate",
     pageLabel: "Page 16 / 16",
-    title: "Official Certificate",
+    title: "Detective Certificate",
     caption:
-      "Frame-worthy Master Paris Junior Explorer certificate with grown-up signature line and seal.",
+      "Frame-worthy Master Paris Junior Detective certificate stamped with Gaspard's official seal and grown-up co-explorer signature line.",
     image: "/images/kids-books/paris/certificate.jpg",
-    alt: "Official Certificate of Paris Exploration award page",
+    alt: "Official Master Paris Detective Certificate award page with Gaspard seal",
   },
 ];
 
@@ -304,10 +322,12 @@ export function ParisBookShowcase() {
           </h1>
 
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#53676C]">
-            Turn a 10-hour flight and cobblestone walking days into a
-            screen-free treasure hunt. Sixteen custom watercolor-illustrated
-            pages of neighborhood scavenger hunts, Parisian Bakery Bingo, pocket
-            French cards, puzzles, and an official Explorer Certificate.
+            Buy 2+ hours of screen-free plane quiet and zero museum-line
+            meltdowns. Guided by <strong>Gaspard the Friendly Gargoyle</strong>,
+            kids crack <em>The Case of the Missing Golden Croissant</em> across
+            16 custom-illustrated pages of picture-icon Bingo, a full-page
+            coloring scene, a solvable Paris Métro maze, 12 “Would You Rather”
+            wait-buster cards, and a Master Detective Certificate.
           </p>
         </div>
 
@@ -322,9 +342,9 @@ export function ParisBookShowcase() {
                 Download the Free 3-Page Sample PDF
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-[#374B50]">
-                Includes the full watercolor Cover, Sky-High Flight Bingo, and
-                The Great Parisian Bakery Bingo—ready to print on US Letter or
-                A4.
+                Includes the full watercolor Cover, Gaspard’s Mystery Brief +
+                Picture Flight Bingo, and Picture Parisian Bakery Bingo—prints
+                crisply in color or black-and-white on US Letter or A4.
               </p>
             </div>
             <a
@@ -374,14 +394,14 @@ export function ParisBookShowcase() {
 
           <ul className="mt-4 grid gap-2 sm:grid-cols-2 text-xs sm:text-sm text-[#1E2F34]">
             {[
-              "6 neighborhood scavenger hunts",
-              "10 cut-out phonetic French cards",
-              "Sky-High Flight & Bakery Bingo",
-              "Solvable Word Search & Secret Code",
-              "Printable Paris Postcard & 5-Day Log",
-              "6 Collectible Badges & Certificate",
-              "Print unlimited copies for your kids",
-              "30-day no-questions refund guarantee",
+              "6-clue Missing Golden Croissant mystery arc",
+              "Picture-icon Flight & Bakery Bingo (ages 5+)",
+              "Full-page Paris line-art coloring spread",
+              "Solvable Paris Métro maze + Word Search",
+              "12 museum-line “Would You Rather” cards",
+              "Solo French bakery card + 10 cut-out cards",
+              "Cut-out backpack tag, postcard & 5-day log",
+              "Prints crisp in color or B&W · Family license",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <Check
