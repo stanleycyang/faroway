@@ -68,6 +68,15 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/kids-books"
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center hover:text-white transition-colors"
+                >
+                  Kids Explorer Field Books
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/tools"
                   prefetch={false}
                   className="inline-flex min-h-11 items-center hover:text-white transition-colors"

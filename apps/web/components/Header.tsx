@@ -9,7 +9,7 @@ import { useUser } from "@/hooks/useUser";
 const NAV_ITEMS = [
   { label: "Wallet X-Ray", href: "/#wallet-xray" },
   { label: "Card Calculator", href: "/calculator" },
-  { label: "Bonus Radar", href: "/#bonus-radar" },
+  { label: "Kids Books", href: "/kids-books" },
   { label: "Card Guides", href: "/blog/category/money" },
   { label: "Blog", href: "/blog" },
 ];

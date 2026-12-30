@@ -32,6 +32,7 @@ import {
   type BlogEssentialEntry,
 } from "@/components/blog/BlogAffiliateSection";
 import { MidArticleMonetization } from "@/components/blog/MidArticleMonetization";
+import { KidsBookPromoCard } from "@/components/blog/KidsBookPromoCard";
 import { extractBlogMonetizationContext } from "@/components/blog/blog-context";
 import { splitArticleHtmlForMidInsert } from "@/lib/blog/split-html";
 import { buildAsiaEssentialsBundle } from "@/lib/monetization/offers";
@@ -786,6 +787,19 @@ export default async function BlogPostPage({
                 <ProseWrapper html={contentAfterMid} dropCap={false} />
               ) : null}
               <RelatedDestinations matches={destinationLinks} />
+
+              {!isFinancialContent &&
+              /\b(paris|with[\s-]kids|family|toddlers?|children)\b/i.test(
+                `${post.slug} ${post.title}`,
+              ) ? (
+                <KidsBookPromoCard
+                  cityLabel={
+                    /paris/i.test(`${post.slug} ${post.title}`)
+                      ? "Paris"
+                      : monetization.destinationLabel
+                  }
+                />
+              ) : null}
 
               <BlogAffiliateSection
                 postSlug={post.slug}
